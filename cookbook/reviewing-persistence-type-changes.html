@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实操手册：审阅持久化类型变更 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-2">开发操作手册</a></nav><article>
+<h1 id="实操手册审阅持久化类型变更">实操手册：审阅持久化类型变更</h1>
+<h2 id="概述">概述</h2>
+<p>在已安装依赖的贡献者检出目录中修改会话持久化类型声明后，使用本教程。提供双语兼容性说明，再用一条命令分类变更并生成记录。<a href="../persistence-changes/README.html">记录参考</a>解释文件和自动规则。所有比较输入都在检出目录中；不需要基线分支或网络访问。</p>
+<h2 id="目录">目录</h2>
+<ul>
+<li><a href="#generate">可选：检查变更</a></li>
+<li><a href="#acknowledge">1. 记录变更</a></li>
+<li><a href="#verify">2. 检查、提交并推送</a></li>
+<li><a href="#competing-records">更新尚未接受的记录</a></li>
+<li><a href="#dev-note">开发备注</a></li>
+</ul>
+<hr>
+<p><a id="generate"></a></p>
+<h2 id="可选检查变更">可选：检查变更</h2>
+<p>若需在记录前预览，在仓库根目录运行：</p>
+<pre><code>pnpm --silent run verify-persistence-changes --json
+</code></pre>
+<p>消费 JSON 时使用 <code>--silent</code>：否则 pnpm 会把生命周期失败文本追加到标准输出。失败命令仍以退出码 1 结束。</p>
+<p>阅读报告中的根、路径、变更种类和兼容性评审要求。被引用类型可能影响多个事件摘要；检查每个受影响的根。在历史覆盖新 schema 之前，验证会失败。陈旧生成清单也会导致验证失败；记录命令会刷新它。若重排字段或联合类型分支后 <code>changes</code> 为空，运行 <code>pnpm run gen-persistence-catalog</code> 并重新检查。即使复制的声明或源码位置产生目录 diff，未变的摘要也无需新增确认记录。</p>
+<p>要独立于确认历史评审 PR，先将 base 和 head 的目录保存为本地 JSON 文件，再运行：</p>
+<pre><code>pnpm --silent run persistence-review --before .artifacts/base.schema.json --after docs/persistence-schema.json
+</code></pre>
+<p>记录决策不会使转换从此比较中消失。<code>--check</code> 仅比较当前源码与已确认历史；记录完成后，它不能替代 base/head 评审，也不能证明人类已评审该变更。</p>
+<p>在报告旁记录这些文件对应的 commit。添加 <code>--json</code> 可获取结构化输出。此只读比较将共享变更与受影响的根类型归组，使用实际字面量 <code>kind</code>/<code>form</code> 值代替联合类型位置。无法唯一匹配的候选项保留为独立的新增与删除。兼容性部分复制每个根类型的权威分类结果；结构说明不替代确认检查。当前目录标签和声明名称是描述元数据；结构锚点和指纹标识类型。</p>
+<p>所有清单都使用<a href="../persistence-changes/README.html#files-and-ownership">节点表布局</a>；两个比较输入都必须由当前工具生成。<code>formatVersion</code> 标识规范化规则；存储布局不改变根指纹，也不需要确认记录。</p>
+<p><a id="acknowledge"></a></p>
+<h2 id="1-记录变更">1. 记录变更</h2>
+<p>先检查<a href="../session-format-status.html#finalization-record">已接受基线</a>，保留其锁定记录。按<a href="../persistence-changes/README.html#compatibility-rules">兼容性规则</a>评估两个读取方向。若有安全解释或拒绝的证据，结构差异可以保留同一版本，不会自动要求更高的写入器版本。</p>
+<p>编写包含 <code>en</code> 和 <code>zh</code> 的本地 JSON 文件，两者分别包含 <code>summary</code>、<code>compatibility</code> 和 <code>verification</code> 字符串。以下输入描述一个经过验证的钩子审计字段从必选改为可选的变更。用你所做变更的事实替换说明和测试证据；CLI（命令行界面）不会证明这些声明。</p>
+<p>将输入保存为 <code>.artifacts/persistence-change.prose.json</code>，必要时创建该被忽略的目录：</p>
+<pre><code>{
+  "en": {
+    "summary": "Makes the persisted hook audit decision optional.",
+    "compatibility": "Existing records remain valid. Hook execution consumes HookOutput instead of replaying this audit field. Producers still write decisions, and absence does not imply pass.",
+    "verification": "pnpm exec vitest run packages/experimental/hook-protocol/tests/events.spec.ts: 10 tests passed."
+  },
+  "zh": {
+    "summary": "将持久化的钩子审计决策改为可选。",
+    "compatibility": "已有记录仍然有效。钩子执行消费 HookOutput，不回放此审计字段。写入方仍然记录决策，缺失不代表 pass。",
+    "verification": "pnpm exec vitest run packages/experimental/hook-protocol/tests/events.spec.ts：10 个测试通过。"
+  }
+}
+</code></pre>
+<p>用日期和描述性短名替换示例 id：</p>
+<pre><code>pnpm --silent run persistence-changes --record 2026-09-11-poc-optional --prose .artifacts/persistence-change.prose.json --json
+</code></pre>
+<p>命令在写入前验证历史与双语说明、推断已明确允许的同版本决策，并检查显式兼容性决策。它生成记录对、完整的 after schema、两个目录、机器清单与配对记录。提交前检查说明及返回的 <code>changes</code>、<code>roots</code>、<code>files</code>。省略 <code>--prose</code> 会生成未完成草稿；说明填写完成前，验证会拒绝它们。</p>
+<p>对于标为 <code>requiresCompatibilityReview</code> 的变更，在确认记录的兼容性部分说明两个方向的读取器行为，并在验证部分记录已执行的检查。证据支持保持版本时，提供 <code>--decision same-version</code>；记录或更新被标记的变更时，若头版本未变且缺少显式决策，会以 <code>decision-required</code> 失败。仅凭结构差异不会推断升版本。实际头版本递增可以推断出 <code>version-bump</code>。若有效判别信息无法阻止不安全解释，遵循<a href="adding-a-session-format-version.html">添加会话格式版本</a>，并选择 <code>--decision version-bump</code>。该记录必须包含自身的 <code>SessionHeader.version</code> 递增转换；无关的历史升版本不能授权它。日常变更不创建另一条基线。</p>
+<p><a id="verify"></a></p>
+<h2 id="2-检查提交并推送">2. 检查、提交并推送</h2>
+<p>根据<a href="../testing.html">测试政策</a>选择变更所属模块的行为检查，再运行文档检查：</p>
+<pre><code>pnpm run doc-sync
+</code></pre>
+<p><code>doc-sync</code> 检查持久化清单和目录新鲜度、完整历史及双语配对。记录命令的 <code>ok: true</code> 不能替代这些检查，也不能替代所属模块的行为与迁移测试。JSON 失败响应保留 <code>ok: false</code>、诊断 <code>code</code> 和退出码 1。结构化变更包含稳定种类和逐根的变更前后摘要，自动化无需解析描述文本。</p>
+<p>记录生成负责其目录和记录的双语对；包 README 或其他双语页面的编辑仍遵循常规配对流程。审阅并暂存预期差异，然后正常提交和推送。暂存 lint、配对、空白 hooks，以及 pre-push Host/Client 类型检查仍须执行。</p>
+<p><a id="competing-records"></a></p>
+<h2 id="更新尚未接受的记录">更新尚未接受的记录</h2>
+<p>记录后源码再次变化时，审阅兼容性说明，并刷新同一条尚未接受的末端记录：</p>
+<pre><code>pnpm --silent run persistence-changes --update 2026-09-11-poc-optional --prose .artifacts/persistence-change.prose.json --json
+</code></pre>
+<p>命令刷新机器声明、schema、目录和配对。没有 <code>--prose</code> 时，它保留已有说明。根据完整转换重新评估说明，并为任何被标记的同版本更新提供 <code>--decision same-version</code>。更新会拒绝初始基线、其他记录所依赖的记录，以及已被定稿检查点锁定的记录。定稿检查点之外，目录不会推断审阅接受状态：保留已接受历史，并创建后继。</p>
+<p>集成产生竞争末端记录时，根据剩余历史更新尚未接受的记录，再重新评估最终差异。无关根的确认无需刷新。<a href="../../../.agents/notes/implemented/process/2026-09-11-persistence-type-history.zh.md">机制决策</a>解释为何保留完整快照和逐根前驱。</p>
+<p>若已有属性的值类型变化需要评审，先修改说明文件中的兼容性与验证部分，解释实际的新转换及已执行检查。不要为不同变更复用先前必选改可选的说明。然后使用该说明与显式同版本选择更新记录：</p>
+<pre><code>pnpm --silent run persistence-changes --update 2026-09-11-poc-optional --decision same-version --prose .artifacts/persistence-change.prose.json --json
+</code></pre>
+<p><a id="dev-note"></a></p>
+<h2 id="开发备注">开发备注</h2>
+<details>
+<summary>维护者的工作上下文——点击展开</summary>
+<p>无。</p>
+</details>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E6%A6%82%E8%BF%B0">概述</a></li>
+<li class="h2"><a href="#%E7%9B%AE%E5%BD%95">目录</a></li>
+<li class="h2"><a href="#%E5%8F%AF%E9%80%89%E6%A3%80%E6%9F%A5%E5%8F%98%E6%9B%B4">可选：检查变更</a></li>
+<li class="h2"><a href="#1-%E8%AE%B0%E5%BD%95%E5%8F%98%E6%9B%B4">1. 记录变更</a></li>
+<li class="h2"><a href="#2-%E6%A3%80%E6%9F%A5%E6%8F%90%E4%BA%A4%E5%B9%B6%E6%8E%A8%E9%80%81">2. 检查、提交并推送</a></li>
+<li class="h2"><a href="#%E6%9B%B4%E6%96%B0%E5%B0%9A%E6%9C%AA%E6%8E%A5%E5%8F%97%E7%9A%84%E8%AE%B0%E5%BD%95">更新尚未接受的记录</a></li>
+<li class="h2"><a href="#%E5%BC%80%E5%8F%91%E5%A4%87%E6%B3%A8">开发备注</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内置配置关闭 agent 中断 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="内置配置关闭-agent-中断">内置配置关闭 agent 中断</h1>
+<h2 id="变更">变更</h2>
+<p>base 组合包及 Web 的 <code>standard</code>、<code>cordis</code>、<code>ptc</code> preset 现在为各自的 <code>tool-subagent-control</code> 行设置 <code>config.interrupt: false</code>。使用这些配置的模型不再获得 <code>interrupt_agent</code>，也包括 Team 模式。消息、发现、收件箱等待和 subagent 服务的中断 API 仍然可用。插件自身的默认值仍为 <code>true</code>；省略该设置的独立组合仍提供中断工具。</p>
+<h2 id="迁移">迁移</h2>
+<p>保留 <code>interrupt: false</code> 可维持内置行为。如需恢复中断工具：</p>
+<ol>
+<li>
+<p>编辑 <code>$DSH_HOME/profiles/&lt;profile&gt;/cordis.patch.yml</code>。对于 <code>headless</code>、<code>sdk</code>、<code>acp</code> 等基于 base 的 profile，追加：</p>
+<pre><code>- id: tool-subagent-control
+  config:
+    interrupt: true
+</code></pre>
+</li>
+<li>
+<p>对于 <code>web</code> 或 <code>desktop</code>，改为覆盖需要启用的声明行：<code>preset-standard</code>、<code>preset-cordis</code> 或 <code>preset-ptc</code>。从已安装的 <code>@deepseek-ai/dsh-web-app</code> 组合包的 <code>presets/&lt;name&gt;.patch.yml</code> 中复制该声明的完整 <code>config</code>（源码：<a href="../../../../../packages/bundle/web-app/presets/standard.patch.yml">standard</a>、<a href="../../../../../packages/bundle/web-app/presets/cordis.patch.yml">cordis</a>、<a href="../../../../../packages/bundle/web-app/presets/ptc.patch.yml">ptc</a>）。如果 profile 已经覆盖该声明，编辑已有覆盖以保留自定义配置。patch 会替换整个 <code>config</code>：保留 <code>id</code>、<code>order</code> 和完整的 <code>plugins</code> 列表，包括 <code>delegation</code> 组。在该组的 <code>config</code> 内，将 <code>tool-subagent-control</code> 行的 <code>config.interrupt</code> 改为 <code>true</code>。以声明的外层 ID 为 patch 目标，写法参见<a href="../../../../../packages/preset/agent-preset/skills/dsh-doc/references/compositions.md#change-a-shipped-preset">修改内置 preset</a>。顶层以 <code>tool-subagent-control</code> 为目标的 patch 无法修改 preset 内的子行，只会修改已禁用的 Host 行。保持该 Host 行禁用。</p>
+</li>
+<li>
+<p>重启 profile，并使用修改后的 preset 创建新 Session；已有 Session 保留原 preset 修订。确认模型的工具定义包含 <code>interrupt_agent</code>、<code>send_message</code>、<code>list_agents</code> 和 <code>wait_agent</code>。</p>
+</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

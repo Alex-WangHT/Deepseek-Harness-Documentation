@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>会话与 Session 规则 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-7">防御性编程与审查</a></nav><article>
+<h1 id="会话与-session-规则">会话与 Session 规则</h1>
+<p>关于读取 Session、持有 Session、计算会话节点与渲染它们的规则。数据模型与各类型语义见 <a href="../subsystems/session-projection.html">session-projection.zh.md</a> 与 <a href="../subsystems/conversation.html">conversation.zh.md</a>。</p>
+<h2 id="projection-是唯一的读取与计算路径">Projection 是唯一的读取与计算路径</h2>
+<p>Session 数据一律经 Projection 读取与计算。客户端读投影值，而不是拉 Session 日志；属于该会话的计算以注册单元的形式运行并<strong>推送</strong>结果，而不是按需重算。同一个问题若有两个答案——一个拉取、一个推送——两者就会分叉，渲染可能显示出 Session 日志已不再支持的值。</p>
+<ul>
+<li>判定条件：客户端渲染的每个 Session 派生值都在渲染位置经投影读取取得，每个新增的会话内计算都注册为单元、其结果以已发布值的形式到达客户端。组件自己拉取 Session 数据、或读者按需触发一次计算，都属违规。</li>
+<li>State 与 View：单元折叠 host 侧 State，并在其上声明客户端可见的 View，二者分工写在注册里。<code>ProjectionDefinition</code> 的字段与驱动它们的注册表归 <a href="../subsystems/session-projection.html#ctxsessionprojections--sessionprojectionregistry">session-projection.zh.md</a>。</li>
+<li>版本：<code>stateVersion</code> 从 1 起。遵循<a href="../../../packages/session/session-projection/README.zh.md">检查点版本规则</a>：状态字段或折叠变化需要递增版本，但经过测试、保留历史含义且旧检查点加后缀恢复与全量回放一致的可选字段扩展除外。同一 key 以不同版本注册两次会抛错，而不是合并。</li>
+<li>计算策略：单元默认全量计算。收窄某个单元的计算范围需要对应领域专家确认，绝不能由实现者自行决定。</li>
+<li>边界：非完全 projection 渲染可用于某些 key 的界面可用性展示，例如在连接中的 Session 应答之前先画缓存块。它绝不参与对外可见结果的判定，那些结果等标准 projection 值。</li>
+</ul>
+<p>在渲染位置读取、并以注册代替拉取，两者都合规：</p>
+<pre><code>// The client reads the published value; it never fetches Session data itself.
+function PlanChip({ useProjection }: PlanChipProps) {
+  const plan = useProjection('plan')
+  return plan === undefined ? null : &lt;Chip label={plan.label} /&gt;
+}
+
+// The computation is a registered unit; the registry drives it and publishes changes.
+const planDefinition: ProjectionDefinition&lt;'plan', typeof emptyPlan&gt; = {
+  key: 'plan',
+  stateVersion: 1,
+  init: () =&gt; emptyPlan,
+  apply: (state, event) =&gt; foldPlan(state, event),
+  wire: { viewSchema: planSchema, view: planView },
+}
+</code></pre>
+<p>自行发请求拉取同一个值，就破坏了唯一读面：</p>
+<pre><code>function PlanChip() {
+  const [plan, setPlan] = useState&lt;Plan&gt;()
+  useEffect(() =&gt; {
+    void fetchSessionPlan(sessionId).then(setPlan)   // a second read path beside Projection
+  }, [sessionId])
+  return plan === undefined ? null : &lt;Chip label={plan.label} /&gt;
+}
+</code></pre>
+<p>拉取到的副本与推送值互相矛盾，版本检查也无法说明 Session 当前持有的是哪一个。</p>
+<h2 id="冷读是最后手段">冷读是最后手段</h2>
+<p>可用的缓存要先于原始日志被读取；只有没有任何投影覆盖该数据时才走冷读。「小会话可以全读」这一例外已移除、不再考虑。当缓存与正式数据不完全对等时，缺失或过期要产出显式结果，而不是静默改走重路径。</p>
+<ul>
+<li>判定条件：Session 读取先查 projection 缓存，行缺失时为调用方留下显式状态；缓存判断的 <code>else</code> 分支直接打开完整日志，即属违规。</li>
+<li>回退语义：缺失意味着什么由调用方决定，并写进返回值。不存在按缓存大小或 Session 大小开出的例外，也没有对应的批准人。</li>
+<li>边界：这条限制是前端的。host 侧「禁止 fork 冷读」的绝对化表述不成立，因为 host 可能需要打开前端打不开的日志。</li>
+</ul>
+<p>先读已存储的投影行，缺失仍是一个由调用方渲染的状态：</p>
+<pre><code>// The listing reads stored projection rows; a miss remains an explicit state.
+type ListingView =
+  | { kind: 'cached'; snapshot: ProjectionSnapshot }
+  | { kind: 'unknown' }
+
+function readListing(header: SessionHeader, keys: readonly ProjectionKey[]): ListingView {
+  const cached = ctx.sessionProjectionCache.cachedSnapshot(header, keys)
+  return cached === undefined ? { kind: 'unknown' } : { kind: 'cached', snapshot: cached }
+}
+// Opening the complete log is a separate operation the caller names, never this fallback.
+</code></pre>
+<p>缓存判断落回完整日志，就等于把慢路径变成常规路径：</p>
+<pre><code>function readListing(header: SessionHeader, session: Session): ListingView {
+  const cached = ctx.sessionProjectionCache.cachedSnapshot(header)
+  if (cached !== undefined) return { kind: 'cached', snapshot: cached }
+  return coldReadCompleteLog(session)   // every miss pays the full-log read
+}
+</code></pre>
+<p>现在每次缺失都在前台读完整日志，于是慢会话在每次列表读取时都慢，而不只是在那条主动请求它的路径上慢。</p>
+<h2 id="持有与回收遵循同一条生命周期判据">持有与回收遵循同一条生命周期判据</h2>
+<p>客户端经显式引用（<code>SessionReference</code>）持有 Session，引用计数归零即释放。闲置回收只看那一条生命周期判据——零引用且无在途——绝不按业务状态枚举「哪些 Session 可以回收」，因为那份清单要靠每个新增状态的业务功能自己去维护。隐式持有者不可见，回收便判断不了谁还在使用该 Session。</p>
+<ul>
+<li>判定条件：判据 = <code>refCount == 0 &amp;&amp; inflight == 0</code>。代码是否在「获取 → 使用」的时间窗口内通过一份可审计 retain / release 的引用来持有 Session？模块级 Session 对象或全局 current id 都属违规。</li>
+<li>边界：强制的是统一判据与不做业务状态枚举这两点；释放触发本身靠人工核对，因此仅凭人工核对不构成打回理由。</li>
+<li>归口：<code>retain</code>、<code>release</code>、<code>ready</code> 与 teardown 顺序归 <a href="../../../packages/api/session-controller/README.zh.md#client-references">Session Controller 的 client references</a>。消息里携带的 source session mention 是另一种类型，归 <a href="../subsystems/session-reference.html">session-reference.zh.md</a>。</li>
+</ul>
+<p>经显式引用持有并在 teardown 释放的视图合规：</p>
+<pre><code>class SidebarSessionView implements Disposable {
+  private readonly reference: SessionReference
+
+  constructor(readonly id: SessionId, sessions: ISessions) {
+    this.reference = sessions.retain(id, { source: 'sidebarView', facets: { conversation: true } })
+    void this.reference.ready.catch((error: unknown) =&gt; { console.error('opening failed:', error) })
+  }
+
+  [Symbol.dispose](): void {
+    this.reference.release()   // the last reference releases the Session
+  }
+}
+</code></pre>
+<p>模块状态缓存 Session 对象，会把所有持有者对回收器隐藏：</p>
+<pre><code>let currentSessionId: SessionId | undefined
+const sessionCache = new Map&lt;SessionId, Session&gt;()
+
+export function remember(session: Session): void {
+  currentSessionId = session.id
+  sessionCache.set(session.id, session)
+}
+
+export function reclaimIdle(): void {
+  if (state === 'idle' || state === 'closed') reclaim()   // a newly added state is missed
+}
+</code></pre>
+<p>没有人能数清谁仍在使用该 Session，下一个新增的 Session 状态也会漏出枚举、永远不被回收。</p>
+<h2 id="保留的摘录不会让来源字符串常驻内存">保留的摘录不会让来源字符串常驻内存</h2>
+<p>Session 事件、工具结果的 <code>meta</code>，以及其他在 Session 生命周期内保留的值，若取自大型临时字符串（例如解码后的文件文本或命令输出）的摘录，都要先复制该摘录。在 V8 中，长度不少于 13 个字符的 <code>slice</code>、<code>substring</code>、<code>split</code> 片段或正则表达式捕获可能引用整个父字符串，拼接结果会引用其各个组成部分，而 <code>Session.append</code> 复制对象，不复制字符串存储。因此，<code>meta</code> 中保留的一行 200 个字符的文本可能让一个 16 MB 的文件一直留在内存中，直到 Session 关闭。</p>
+<ul>
+<li>判定条件：被保留的字符串是否可能是某个更大字符串的摘录，而该更大字符串本应被垃圾回收？摘录在保留之前用 <code>Buffer.from(text, 'utf16le').toString('utf16le')</code> 复制；测试丢弃一个分配在堆上的来源字符串、强制垃圾回收，并检查堆内存用量不随来源大小增长。</li>
+<li>边界：该规则适用于存活时间超过本次操作的摘录。来源本身被保留，或值来自 <code>JSON.parse</code>、<code>TextDecoder</code> 或 <code>Buffer#toString</code> 时，该规则不适用。<code>String()</code>、<code>slice(0)</code>、<code>trim()</code>、<code>'' + text</code> 和 <code>join</code> 可能返回输入字符串本身，不算复制。</li>
+<li>归口：截取摘录的代码负责复制；Session 在 append 时不复制字符串。</li>
+</ul>
+<p>返回行由 slice 拼成时，<code>read</code> 工具把它复制一次：</p>
+<pre><code>const line = lineHasSlice ? Buffer.from(lineBuffer, 'utf16le').toString('utf16le') : lineBuffer
+</code></pre>
+<p>保留 slice 会把解码后的文件一并保留：</p>
+<pre><code>const line = lineBuffer // may be a slice of the whole decoded file
+</code></pre>
+<h2 id="节点计算是增量的流式发布是合批的">节点计算是增量的，流式发布是合批的</h2>
+<p>新增节点计算要说明其复杂度；高频流式 chunk 绝不立即发布、也不做全量计算。每个 chunk 全量重算并立即发布，等于把整个节点集合压进帧预算，转写区便会堵在流后面。追加速路径的开销——在 <code>D</code> 个已注册 Definition 下执行 <code>D</code> 次匹配与一次常量级 Context key 查找——以及发布节拍取值（<code>none</code>、<code>animation-frame</code>、<code>immediate</code>）归 <a href="../subsystems/conversation.html#definition-and-typed-chat-payload">conversation.zh.md</a>。</p>
+<ul>
+<li>判定条件：单个 chunk 计算了多少——受影响子树的增量，而不是事件窗口——以及结果何时发布——合批策略，而不是每个 chunk 发布一次。</li>
+<li>边界：本条约束实现；节拍本身不构成打回理由，改动按它声明的节拍与所用的已发布路径评判。</li>
+<li>高频路径上禁止：<code>immediate</code> 发布，以及每个 chunk 做一次全量重算。</li>
+<li>边界：结构性或终态变化可以 <code>immediate</code> 发布，因为节拍是按单次发布选择的。只有高频 delta 路径受合批约束。</li>
+</ul>
+<p>只更新一个 Context 并请求合批发布的 chunk 合规：</p>
+<pre><code>const assistantDefinition: ConversationNodeDefinition&lt;AssistantState&gt; = {
+  kind: 'assistant-step',
+  target: 'chat',
+  match: event =&gt; matchAssistant(event),
+  start: (_context, match) =&gt; initialState(match),
+  update: (context, match) =&gt; appendChunk(context.state, match.event),   // increment, not the window
+  publication: () =&gt; 'animation-frame',   // high-frequency deltas coalesce; never immediate
+  buildViewNode: context =&gt; assistantNode(context),
+}
+</code></pre>
+<p>每个 chunk 重建整个节点集合并立即发布：</p>
+<pre><code>function onChunk(chunk: AssistantLiveChunk): void {
+  const nodes = buildNodesFromCompleteWindow(session)   // full recompute per chunk
+  target.publish(nodes, { publication: 'immediate' })   // and an immediate publish
+}
+</code></pre>
+<p>每个 chunk 都要在帧预算内做一次全窗口重建，于是分组与渲染都堵在流后面。</p>
+<h2 id="节点构建与分组引擎不承载业务规则">节点构建与分组引擎不承载业务规则</h2>
+<p>业务规则绝不进入分组引擎，业务诉求也绝不改变构建产物的形态。<code>ProcessState</code>、分组产物层级，以及 <code>conversation-nodes/process-groups.ts</code> 里的分组语义集合都属基础设施：引擎只认枚举化的落位语义（如成组 / 独立 / 回复），由调用方算出该用哪一个。引擎内的业务特判会改变所有使用方共享的产物结构，并把业务条件带上分组计算路径。</p>
+<ul>
+<li>判定条件：引擎内部是否存在业务条件？新增 <code>ProcessState</code> 字段、增删分组产物层级、为某个业务改变分组语义，都属违规；落位判定归算出枚举值的调用方。</li>
+<li>边界：架构分层、其开销与既有业务预期，就是业务不得重做分组设计的原因。</li>
+<li>边界：携带新落位含义的新枚举值才是受支持的扩展，无论调用方在哪里算出它。</li>
+<li>例外与批准人：无默认例外。改动该基础设施须经对应领域专家确认。分组 Definition 类型归 <a href="../subsystems/conversation.html#group-definitions">conversation.zh.md</a>。</li>
+</ul>
+<p>调用方决定业务含义，并把引擎据以落位的枚举值传进去：</p>
+<pre><code>// Business judgment stays in the caller.
+function placementOf(command: CommandView): NodePlacement {
+  return isHandoff(command) ? 'reply' : 'grouped'
+}
+
+// The engine consumes the enum as data; it reads no business condition.
+function groupEntries(commands: readonly CommandView[]): readonly NodePlacement[] {
+  return commands.map(placementOf)
+}
+</code></pre>
+<p>业务条件写进引擎自己的计算过程：</p>
+<pre><code>// The grouping engine asks what a node means, not where it goes.
+function placeProcessNode(node: ChatConversationViewNode): GroupPlacement {
+  if (node.kind === 'command' &amp;&amp; isRagMessage(node)) return 'rag'   // business special case
+  return 'grouped'
+}
+</code></pre>
+<p>产物从此承载某一个业务的含义，所有使用方与分组计算都要跟着该功能走。</p>
+<h2 id="节点列表与席位组件不承载业务分支">节点列表与席位组件不承载业务分支</h2>
+<p><code>ChatNodeList</code>、<code>ChatNodeSeat</code> 与 <code>ChatGroupSeat</code> 属基础设施。它们不承载业务判断，也不承载业务专用字段；单一业务绝不改变列表遍历或席位选择。新的节点形态把自己的 kind 贡献给 <code>ChatNodeDataMap</code>，并经 kind 注册面注册 renderer，于是列表继续按 kind 分发，业务语义留在业务模块内。为某个功能加的分支，会让每个节点的渲染都依赖该功能。</p>
+<ul>
+<li>判定条件：在列表或席位组件里加业务分支、给其 props 加业务专用字段，或为单一业务改变列表遍历与席位选择。</li>
+<li>正确出路：业务包把自己的 key merge 进 <code>ChatNodeDataMap</code>，并为该节点 kind 注册 renderer；席位渲染该 kind 已注册的组件。注册纪律归 <a href="../subsystems/slots.html#extension-rules">slots.zh.md</a>。</li>
+<li>边界：对所有业务生效的渲染增强——排序、虚拟化、可访问性——不属于为业务诉求修改。</li>
+<li>例外与批准人：无默认例外；任何例外须经对应领域专家确认。</li>
+</ul>
+<p>声明自己的 kind 并注册 renderer 的业务包，不改动共享列表：</p>
+<pre><code>// The business declares its kind and registers its renderer; the shared list is untouched.
+declare module '@deepseek-ai/dsh-client-ui-chat/client' {
+  interface ChatNodeDataMap { handoff: HandoffData }
+}
+
+const HandoffNodeView = memo(function HandoffNodeView({ node, t }: ChatNodeOwnerProps&lt;'handoff'&gt;) {
+  return &lt;HandoffCard data={node.data} t={t} /&gt;
+})
+
+ctx.slots.inject('conversation.chat.node', () =&gt; ctx.slots.register(
+  { name: 'conversation.chat.node', key: 'handoff', locale: NS }, HandoffNodeView))
+</code></pre>
+<p>把业务分支与业务字段写进共享席位：</p>
+<pre><code>export const ChatNodeSeat = memo(function ChatNodeSeat({ node, handoffFlag }: ChatNodeSeatProps) {
+  if (node.kind === 'user' &amp;&amp; handoffFlag) return &lt;HandoffSeat node={node} /&gt;   // business dispatch
+  return &lt;div data-handoff={handoffFlag}&gt;{renderByKind(node)}&lt;/div&gt;
+})
+</code></pre>
+<p>某个功能的条件从此决定每个节点怎么渲染，下一个功能还得再改一次共享席位。</p>
+<h2 id="markdown-管线不承载业务分支">Markdown 管线不承载业务分支</h2>
+<p><code>AssistantMarkdown</code> 及其渲染管线属基础设施：Markdown 渲染路径里不得出现业务条件，也不得按业务改写节点映射或样式注入规则。展示需求要么在既有链上注册 renderer，要么在数据里表达；官方默认内容也参与同一个注册面，而不是做成「可选 renderer + 宿主内联 fallback」。承载业务特判的管线，再也无法单独评审或单独优化。</p>
+<ul>
+<li>判定条件：<code>AssistantMarkdown</code> 或其 block 映射里出现业务分支——例如 <code>if (isXxxBusiness) renderXxx()</code>——或按某个业务注入样式规则。</li>
+<li>正确出路：在既有链上注册 renderer，或在数据里带上语义字段、由通用 renderer 读取。Component Factory 的注册归 <a href="../../../packages/client/ui-renderer/README.zh.md">ui-renderer README</a>。</li>
+<li>包装展示：需要标准渲染的包装组件调用官方入口并保留其 fallback；绝不重复渲染 Slot，也绝不跨包导入官方私有 React 组件。</li>
+<li>权责边界：宿主只负责位置与调用；插件的状态、清理、控件归插件自己，官方宿主不为某个 contribution 承载业务动作。</li>
+<li><code>labels</code>：可选传入完整 <code>MarkdownLabels</code>，<strong>传入即整体使用</strong>、不与默认值做字段级合并；省略则用官方默认。<code>variant="compact"</code> 由 Factory 固定。</li>
+<li>边界：通用 Markdown 能力——语法支持、性能优化——不属于为业务诉求修改。</li>
+<li>例外与批准人：无默认例外；任何例外须经对应领域专家确认。</li>
+</ul>
+<p>注册进既有单席位、并复用已发布 Factory（而不是自己重渲标准内容）的 contribution：</p>
+<pre><code>// The business contributes its own body into the seat the host already renders.
+ctx.slots.inject('conversation.chat.reasoning.body', () =&gt; ctx.slots.register(
+  { name: 'conversation.chat.reasoning.body', scope: 'session', locale: NS },
+  TranslatedReasoningBody,
+))
+
+// The contribution keeps the standard rendering by calling the published Factory.
+function TranslatedReasoningBody({ text, running, renderFactorySlot, t }: ReasoningBodyProps) {
+  return (
+    &lt;&gt;
+      &lt;p&gt;{t('reasoning.translated')}&lt;/p&gt;
+      {renderFactorySlot('conversation.chat.reasoning.content', { text, running })}
+    &lt;/&gt;
+  )
+}
+</code></pre>
+<p>业务分支写进共享 Markdown 管线：</p>
+<pre><code>export const AssistantMarkdown = memo(function AssistantMarkdown({ blocks, ...props }: AssistantMarkdownProps) {
+  return &lt;&gt;{blocks.map(block =&gt; (
+    isHandoffBlock(block)
+      ? &lt;HandoffBlock block={block} /&gt;   // a business special case in the pipeline
+      : renderBlock(block, props)
+  ))}&lt;/&gt;
+})
+</code></pre>
+<p>每个业务特判都落进同一条共享管线，Markdown 渲染再也无法脱离它如今承载的这些业务去改动或度量。</p>
+<h2 id="用户消息模型与渲染不承载业务字段">用户消息模型与渲染不承载业务字段</h2>
+<p><code>UserMessage</code> 与 UI 侧 <code>user</code> kind 渲染属基础设施：消息模型上不得有业务专用字段，用户消息渲染里不得有业务分支。业务差异经消息 payload 传递——自己可 merge 扩展的 source kind 或某个 content 字段——或经注册的 renderer 表达。为某个业务加的字段，所有消息模型使用方都要处理；下一个业务还会往同一个共享 renderer 里再加一条分支。</p>
+<ul>
+<li>判定条件：<code>UserMessage</code> 上出现业务命名字段，或 <code>user</code> kind 的渲染里出现业务条件。</li>
+<li>正确出路：在 payload 里表达。<code>MessageSourceMap</code> 可经 declaration merging 扩展，因此生产者声明自己的 source kind，而不是加宽 <code>UserMessage</code>；消息模型见 <a href="../subsystems/session.html">session.zh.md</a>。</li>
+<li>边界：通用消息能力——附件、引用、编辑态——不属于为业务诉求修改。</li>
+<li>例外与批准人：无默认例外；任何例外须经对应领域专家确认。</li>
+</ul>
+<p>声明自己的 source kind 的生产者，把业务差异留在 payload 里：</p>
+<pre><code>declare module '@deepseek-ai/dsh-llm' {
+  interface MessageSourceMap {
+    handoff: { kind: 'handoff'; sessionId: SessionId }
+  }
+}
+
+const message = createUserMessage({
+  role: 'user',
+  content: [{ type: 'text', text: prompt }],
+  source: { kind: 'handoff', sessionId: source.id },
+})
+</code></pre>
+<p>共享模型上的业务字段，以及它逼进共享 renderer 的分支：</p>
+<pre><code>interface UserMessage extends MessageBase {
+  readonly role: 'user'
+  readonly handoffKind?: 'handoff' | 'rag'   // one business's field on the shared model
+}
+
+// ...and the renderer branches on it.
+if (message.handoffKind === 'handoff') return &lt;HandoffBubble message={message} /&gt;
+</code></pre>
+<p>消息模型的每个使用方都要处理某一个业务的字段，共享 renderer 则随每个后续业务再长一条分支。</p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#projection-%E6%98%AF%E5%94%AF%E4%B8%80%E7%9A%84%E8%AF%BB%E5%8F%96%E4%B8%8E%E8%AE%A1%E7%AE%97%E8%B7%AF%E5%BE%84">Projection 是唯一的读取与计算路径</a></li>
+<li class="h2"><a href="#%E5%86%B7%E8%AF%BB%E6%98%AF%E6%9C%80%E5%90%8E%E6%89%8B%E6%AE%B5">冷读是最后手段</a></li>
+<li class="h2"><a href="#%E6%8C%81%E6%9C%89%E4%B8%8E%E5%9B%9E%E6%94%B6%E9%81%B5%E5%BE%AA%E5%90%8C%E4%B8%80%E6%9D%A1%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E5%88%A4%E6%8D%AE">持有与回收遵循同一条生命周期判据</a></li>
+<li class="h2"><a href="#%E4%BF%9D%E7%95%99%E7%9A%84%E6%91%98%E5%BD%95%E4%B8%8D%E4%BC%9A%E8%AE%A9%E6%9D%A5%E6%BA%90%E5%AD%97%E7%AC%A6%E4%B8%B2%E5%B8%B8%E9%A9%BB%E5%86%85%E5%AD%98">保留的摘录不会让来源字符串常驻内存</a></li>
+<li class="h2"><a href="#%E8%8A%82%E7%82%B9%E8%AE%A1%E7%AE%97%E6%98%AF%E5%A2%9E%E9%87%8F%E7%9A%84%E6%B5%81%E5%BC%8F%E5%8F%91%E5%B8%83%E6%98%AF%E5%90%88%E6%89%B9%E7%9A%84">节点计算是增量的，流式发布是合批的</a></li>
+<li class="h2"><a href="#%E8%8A%82%E7%82%B9%E6%9E%84%E5%BB%BA%E4%B8%8E%E5%88%86%E7%BB%84%E5%BC%95%E6%93%8E%E4%B8%8D%E6%89%BF%E8%BD%BD%E4%B8%9A%E5%8A%A1%E8%A7%84%E5%88%99">节点构建与分组引擎不承载业务规则</a></li>
+<li class="h2"><a href="#%E8%8A%82%E7%82%B9%E5%88%97%E8%A1%A8%E4%B8%8E%E5%B8%AD%E4%BD%8D%E7%BB%84%E4%BB%B6%E4%B8%8D%E6%89%BF%E8%BD%BD%E4%B8%9A%E5%8A%A1%E5%88%86%E6%94%AF">节点列表与席位组件不承载业务分支</a></li>
+<li class="h2"><a href="#markdown-%E7%AE%A1%E7%BA%BF%E4%B8%8D%E6%89%BF%E8%BD%BD%E4%B8%9A%E5%8A%A1%E5%88%86%E6%94%AF">Markdown 管线不承载业务分支</a></li>
+<li class="h2"><a href="#%E7%94%A8%E6%88%B7%E6%B6%88%E6%81%AF%E6%A8%A1%E5%9E%8B%E4%B8%8E%E6%B8%B2%E6%9F%93%E4%B8%8D%E6%89%BF%E8%BD%BD%E4%B8%9A%E5%8A%A1%E5%AD%97%E6%AE%B5">用户消息模型与渲染不承载业务字段</a></li></ul></nav></aside></main>
+</body>
+</html>

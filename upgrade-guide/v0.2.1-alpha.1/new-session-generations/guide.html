@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>通过新会话创建新的 Agent · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="通过新会话创建新的-agent">通过新会话创建新的 Agent</h1>
+<h2 id="变更">变更</h2>
+<p>在 Web 和 Desktop 中，新会话按当前预设定义创建新的 Session 和 Agent。此前该操作会复用工作区内已有的空 Session，因而可能保留较早的预设定义。</p>
+<p>客户端调用 <code>uiWorkspace.startSession(workspaceId)</code> 采用相同行为。通过 <code>openWorkspace</code> 或 <code>connectWorkspace</code> 重连工作区时仍复用符合条件的空 Session。带草稿准备选项的调用保留已有复用与内容规则。已有 Agent 保留其预设组合；切换组合包后，全局可选工具会在其下一次请求时更新。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>更改预设定义后，通过新会话创建使用当前定义的 Agent。需要保留原预设组合时，继续使用已有 Session。</li>
+<li>重连工作区的客户端集成应使用 <code>openWorkspace</code> 或 <code>connectWorkspace</code>。准备已有草稿时保留显式草稿准备选项。</li>
+<li>确认新 Agent 使用更新后的预设定义；无需重写持久化 Session 文件或 profile patch。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

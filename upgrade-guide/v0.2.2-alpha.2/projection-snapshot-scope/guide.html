@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>投影 snapshot 的计算范围 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="投影-snapshot-的计算范围">投影 snapshot 的计算范围</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-session-projection</code> 的 <code>ctx.sessionProjections.snapshot(session, keys)</code> 只计算它返回的单元：传 <code>keys</code> 时只计算选中的单元，不传时计算每个定义了 <code>wire</code> 的单元、不计算 Host 专用单元。插件不能再依赖调用 <code>snapshot</code> 之后其他单元已经算好。注册表的 <code>cachedSnapshot(session, keys)</code> 已废弃，它只返回其他读取已经算好的值，可能缺少 key。持久化缓存的读取 <code>ctx.sessionProjectionCache.cachedSnapshot(header, keys)</code> 不变。<code>session.list</code> 摘要的 <code>projections</code> 不再携带 <code>contextBreakdown</code> 和 <code>contextPressure</code>，<code>@deepseek-ai/dsh-token-meter</code> 的这两项改为 <code>SessionProjectionSummaryExcluded</code>。读取这些值的插件以及 SDK 或 wire 客户端受影响。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>通过 <code>await ctx.sessionProjections.register(definition)</code> 返回的句柄，用 <code>handle.stateOf(session)</code> 读取自己单元的 Host 状态，不要先调用 <code>snapshot</code> 再读取 cell。</li>
+<li>把对注册表 <code>cachedSnapshot(session, keys)</code> 的调用替换为 <code>snapshot(session, keys)</code>。</li>
+<li>从打开的 Session 读取 <code>contextBreakdown</code> 和 <code>contextPressure</code>，例如 Session 投影 snapshot 或 follow 基线，不要从 <code>session.list</code> 行读取。</li>
+<li>重新构建插件和客户端，确认类型检查通过、<code>cachedSnapshot</code> 没有 <code>no-deprecated</code> 告警，并确认打开的 Session 仍显示上下文用量。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

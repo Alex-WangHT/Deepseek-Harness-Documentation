@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schedule 工具按 RRULE 与目标管理宿主的全部任务 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="schedule-工具按-rrule-与目标管理宿主的全部任务">Schedule 工具按 RRULE 与目标管理宿主的全部任务</h1>
+<h2 id="变更">变更</h2>
+<p>较早时，<code>@deepseek-ai/dsh-tool-schedule</code> 注册 <code>schedule_create</code>、<code>schedule_list</code>、<code>schedule_update</code> 与 <code>schedule_delete</code>。它们只管理调用方 Session 的提醒，<code>schedule_create</code> 接受一个时间选择参数：<code>after_seconds</code>、<code>at</code>、<code>every_seconds</code>、<code>daily</code>、<code>weekly</code> 或 <code>cron</code>。</p>
+<p>现在本包注册 <code>schedule_create</code>、<code>schedule_list</code>、<code>schedule_view</code> 与 <code>schedule_edit</code>：</p>
+<ul>
+<li><code>schedule_create</code> 接受 <code>title</code>、<code>prompt</code>、<code>rrule</code>（一行 <code>DTSTART</code> 与一行 <code>RRULE</code>）和 <code>target</code>（<code>this_session</code>、<code>new_once</code> 或 <code>new</code>）。它不接受任何时间选择参数。</li>
+<li><code>schedule_list</code> 返回一页 <code>{ items, shown, total, limit, offset }</code>，包含活动、暂停与已结束的任务，而不是活动提醒的数组。</li>
+<li><code>schedule_view</code> 按 id 读取一个任务。</li>
+<li>带 <code>action: "update"</code> 的 <code>schedule_edit</code> 取代 <code>schedule_update</code>，并且还能改变 <code>rrule</code> 与 <code>target</code>，或暂停与恢复任务；<code>action: "delete"</code> 取代 <code>schedule_delete</code>。</li>
+<li>每个工具都按 id 读取、改变和删除宿主的任意任务，而不只是调用方 Session 的任务。</li>
+<li>被委派的子 agent 发起的调用返回 <code>subagent_session</code>，消息为 <code>A delegated subagent cannot use scheduled tasks.</code></li>
+</ul>
+<p>已有提醒保留其时间规则与投递方式。已录制的 Session 保留较早的调用与结果，Web transcript 仍会渲染它们。</p>
+<p>受影响的对象：</p>
+<ul>
+<li>让模型调用 <code>schedule_update</code>、<code>schedule_delete</code> 或某个时间选择参数的提示词、skill 与脚本；</li>
+<li>依赖“每个 Session 只看到自己的提醒”的部署；</li>
+<li>从 <code>@deepseek-ai/dsh-schedule</code> 根入口导入 <code>scheduleView</code>，或从根入口或 <code>/client</code> 入口导入 <code>ScheduleView</code>、<code>ScheduleState</code>、<code>ScheduleDeliveryMode</code>、<code>ScheduleCreateValue</code>、<code>ScheduleListValue</code>、<code>ScheduleDeleteRequest</code>、<code>ScheduleDeleteValue</code>、<code>ScheduleTimingChange</code>、<code>ScheduleUpdateContent</code>、<code>ScheduleUpdateMiss</code>、<code>ScheduleUpdateRequest</code>、<code>ScheduleUpdateResult</code> 或 <code>ScheduleUpdateValue</code> 的 TypeScript 代码。</li>
+</ul>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在提示词、skill 与脚本中，把 <code>schedule_update</code> 与 <code>schedule_delete</code> 替换为 <code>schedule_edit</code>，把每个时间选择参数替换为 RRULE，并在创建时提供必填的 <code>target</code>。例如，<code>daily: { time: "09:00:00", time_zone: "Asia/Shanghai" }</code> 变为 <code>rrule: "DTSTART;TZID=Asia/Shanghai:20261013T090000\nRRULE:FREQ=DAILY"</code>；使用 <code>target: "this_session"</code> 将投递保留在调用方 Session。</li>
+<li>如果某个 preset 的 agent 不应管理其他 Session 的任务，从该 preset 中移除 <code>@deepseek-ai/dsh-tool-schedule</code> 这一行。</li>
+<li>在 TypeScript 代码中，写入使用 <code>ScheduleCreateRequest</code>、<code>ScheduleTiming</code>、<code>SchedulePatch</code> 和 <code>ScheduleEditRequest</code>，读取与编辑结果使用 <code>ScheduleViewResult</code>、<code>ScheduleListResult</code> 和 <code>ScheduleEditResult</code>。调用 <code>ScheduleService.view</code>、分页的 <code>list</code> 和 <code>edit</code>，替换 <code>scheduleView</code>、<code>update</code> 和 <code>delete</code>。根入口与 <code>/client</code> 仍导出 <code>ScheduleDeleteResult</code>、<code>ScheduleDeleteChange</code> 和 <code>ScheduleDeleteInactiveResult</code>，但不再导出上述旧请求／结果值类型。<a href="../../../../../packages/schedule/schedule/README.zh.md">Schedule 服务 README</a> 描述了这些 API。</li>
+<li>自定义组合须先提供 <code>tools</code> 和 <code>systemPrompt</code>，再挂载此消费者；注册还会等待 <code>schedule</code>。<code>tool:schedule</code> 区段提供共用授权指令。使用 <code>complete: true</code> 的提示词覆盖时，须自行保留该指令。</li>
+<li>在每个改动过的 preset 下打开一个 Session，确认其工具列表显示这四个工具名。委派一个任务，确认子 agent 调用 Schedule 工具时返回 <code>subagent_session</code>；子 agent 的工具列表包含这四个工具名，详见<a href="../../v0.2.1-alpha.1/subagent-preset-composition/guide.html">通过 preset 配置子 Agent 组装</a>。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

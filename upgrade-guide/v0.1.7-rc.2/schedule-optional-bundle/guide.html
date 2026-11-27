@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schedule 移入“自动化任务”可选 bundle · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="schedule-移入自动化任务可选-bundle">Schedule 移入“自动化任务”可选 bundle</h1>
+<h2 id="变更">变更</h2>
+<p>在 v0.1.7-rc.2 中，<code>@deepseek-ai/dsh-web-app</code> 以 <code>disabled: true</code> 包含 <code>time-context</code>、<code>schedule</code> 和 <code>ui-schedule</code> 三行。在插件管理页或手动开启 Schedule，会向 <code>$DSH_HOME/profiles/&lt;name&gt;/cordis.patch.yml</code> 或 <code>--patch</code> overlay 写入按 id 定位的覆盖项，例如 <code>- id: schedule</code> 加 <code>disabled: false</code>。</p>
+<p>下一版本从 Web 组合中移除这三行。插件管理页“官方”分组中的“自动化任务”，即 <code>@deepseek-ai/dsh-experimental-schedule-bundle</code>，负责插入它们。每个安装都自带该 bundle，默认关闭。</p>
+<p>按 id 开启 Schedule 的 profile 升级后会失去 Schedule：loader 警告 <code>patch: entry schedule not found</code>（<code>time-context</code> 和 <code>ui-schedule</code> 同理），<code>schedule_*</code> 工具和自动化任务页面消失，已存储的提醒不再投递。已存储的任务和投递记录仍保留在磁盘上。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>打开插件管理页，在“官方”分组中找到“自动化任务”并开启。开关会把 <code>@deepseek-ai/dsh-experimental-schedule-bundle</code> 追加到 <code>$DSH_HOME/profiles/&lt;name&gt;/package.json</code> 的 <code>dsh.profile.bundles</code>；手动维护的 profile 需自行添加该条目。</li>
+<li>保留为 <code>schedule</code>、<code>time-context</code> 或 <code>ui-schedule</code> 设置其他字段的覆盖项，例如 <code>deliveryHistoryDays</code>；bundle 插入这些行后它们重新生效。只设置 <code>disabled: false</code> 的覆盖项已无作用，可以删除。</li>
+<li>确认：重启 <code>dsh web</code>，检查启动日志中这三个 id 不再出现 <code>patch: entry ... not found</code> 警告，且侧栏显示“自动化任务”并列出之前存储的提醒。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

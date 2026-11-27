@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026-11-02-team-task-owner-names · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-9">持久化格式与变更记录</a></nav><article>
+<h1 id="2026-11-02-team-task-owner-names">2026-11-02-team-task-owner-names</h1>
+<h2 id="概述">概述</h2>
+<p>为持久化 Team 任务快照增加可选的 ownerName，在认领或重新分配时与 ownerId 一起记录，并在结束归属时一起清除。</p>
+<h2 id="目录">目录</h2>
+<ul>
+<li><a href="#declaration">声明</a></li>
+<li><a href="#compatibility">兼容性</a></li>
+<li><a href="#verification">验证</a></li>
+<li><a href="#dev-note">开发备注</a></li>
+</ul>
+<p><a id="declaration"></a></p>
+<h2 id="声明">声明</h2>
+<pre><code>schemaVersion: 1
+id: 2026-11-02-team-task-owner-names
+baseline: false
+changes:
+  - root: "event:team/task"
+    previous: "2026-09-11-initial"
+    after: "bca0f9cb63d8620b6954bb045b07bb07cb557513a7f0e2e177f5e87f704e7ba7"
+    decision: same-version
+</code></pre>
+<p><a id="compatibility"></a></p>
+<h2 id="兼容性">兼容性</h2>
+<p>当前读取方接受没有 ownerName 的已有任务载荷，直接显示 ownerId，不改写或回填历史日志。新任务记录保留相同的 ownerId 授权和第 2 版任务语义。旧 Team 投影使用严格任务 schema，会拒绝包含 ownerName 的记录，保留最后的有效任务并报告投影失败，不会静默误读归属。Session 格式版本保持不变。agentTeam 投影状态版本保持为 7：缺少 ownerName 的第 7 版检查点仍可复用，后缀回放保留后续任务事件中的名称。第 6 版检查点仍从事件重建。</p>
+<p><a id="verification"></a></p>
+<h2 id="验证">验证</h2>
+<p>聚焦的 Agent Teams 投影、任务板、工具及 JSONL/SQLite 恢复测试通过，覆盖保存的根与嵌套所有者名称、清除归属、历史 ID 回退、拒绝没有 ownerId 的 ownerName、检查点重建，以及不查询后代目录的任务读取和编辑。</p>
+<p><a id="dev-note"></a></p>
+<h2 id="开发备注">开发备注</h2>
+<p>无。</p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E6%A6%82%E8%BF%B0">概述</a></li>
+<li class="h2"><a href="#%E7%9B%AE%E5%BD%95">目录</a></li>
+<li class="h2"><a href="#%E5%A3%B0%E6%98%8E">声明</a></li>
+<li class="h2"><a href="#%E5%85%BC%E5%AE%B9%E6%80%A7">兼容性</a></li>
+<li class="h2"><a href="#%E9%AA%8C%E8%AF%81">验证</a></li>
+<li class="h2"><a href="#%E5%BC%80%E5%8F%91%E5%A4%87%E6%B3%A8">开发备注</a></li></ul></nav></aside></main>
+</body>
+</html>

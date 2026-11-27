@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>viewProfilePackage 接收它打印的字段 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="viewprofilepackage-接收它打印的字段"><code>viewProfilePackage</code> 接收它打印的字段</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-plugin-manager/operations</code> 的 <code>viewProfilePackage(dir, spec, options)</code> 原先打印固定的字段列表：<code>name</code>、<code>version</code>、<code>description</code> 与 <code>dsh</code>。<code>PackageViewOptions</code> 现在要求 <code>fields</code>，即 <code>pnpm view</code> 打印的清单或注册表字段，使同一查询可以读取版本列表和各版本的 peer。直接调用 <code>viewProfilePackage</code> 的代码缺少 <code>fields</code> 时无法通过类型检查，省略它的 JavaScript 调用方会让 <code>pnpm view</code> 不带字段运行。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>
+<p>传入调用原先打印的字段：</p>
+<pre><code>import { viewProfilePackage } from '@deepseek-ai/dsh-plugin-manager/operations'
+
+declare const dir: string, spec: string, timeoutMs: number
+await viewProfilePackage(dir, spec, { fields: ['name', 'version', 'description', 'dsh'], timeoutMs })
+</code></pre>
+</li>
+<li>
+<p>运行类型检查；缺少 <code>fields</code> 属性的每处调用都会被报告。</p>
+</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

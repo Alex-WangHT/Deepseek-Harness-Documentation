@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subagent 工具按名称寻址 agent · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="subagent-工具按名称寻址-agent">Subagent 工具按名称寻址 agent</h1>
+<h2 id="变更">变更</h2>
+<p>新 subagent（子智能体）在创建者的 <code>subagent/catalog</code> 中拥有同级唯一的名称。根为 <code>lead</code>；后代名称是 <code>reviewer/checker</code> 这样的路径。<a href="../../../../../packages/subagent/subagent/README.zh.md#agent-names">subagent 运行时</a>定义名称规则。升级前创建的子级继续以 Session id 作为名称。脚本、PTC、SDK 调用方和 transcript（文本记录）需要适配以下变更：</p>
+<ul>
+<li><code>send_message({ agent_id, message })</code> 改为 <code>send_message({ agent, message })</code>，<code>interrupt_agent({ agent_id })</code> 改为 <code>interrupt_agent({ agent })</code>。<code>agent</code> 接受名称或 Session id。仍传入 <code>agent_id</code> 的调用无法通过参数校验。</li>
+<li><code>subagent</code>、<code>subagent_fork</code> 和 <code>subagent_oar</code> 接受可选的 <code>name</code>。它们返回 <code>started subagent &lt;name&gt;</code>，结果为 <code>{ kind: 'activation', name }</code>。</li>
+<li><code>list_agents</code> 返回 <code>{ name, status, description? }</code> 行，取代含 <code>kind</code>、<code>id</code>、<code>label</code>、<code>parent</code>、<code>depth</code> 和 <code>reason</code> 的行。不可读分支以 <code>status</code> 报告 <code>corrupt</code>、<code>unsupported</code> 或 <code>unavailable</code>。文本行格式为 <code>&lt;name&gt; [&lt;status&gt;] — &lt;description&gt;</code>。</li>
+<li>Team 任务结果以 <code>owner</code>（所有者名称）取代 <code>ownerId</code>。<code>team_task_list</code> 和 <code>team_task_update</code> 的 <code>owner</code> 接受名称。查询无所有者任务时，用 <code>unowned: true</code> 替代 <code>owner: "unowned"</code>。</li>
+<li>本地创建和父级投递的外部创建写入第 3 版 <code>subagent/catalog</code> 载荷。本版本之前的发布会拒绝包含该载荷的目录，因此无法打开升级后创建过 subagent 的 Session。参见<a href="../../../persistence-changes/2026-11-02-subagent-catalog-names.html">持久化确认记录</a>。</li>
+<li><code>SubagentActivation</code> 新增必需字段 <code>name</code>，<code>SubagentActivationSpec</code> 接受可选的 <code>name</code>。</li>
+</ul>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在脚本、PTC 程序和 SDK 调用中，将 <code>send_message</code> 和 <code>interrupt_agent</code> 的 <code>agent_id</code> 参数改名为 <code>agent</code>。传入 <code>list_agents</code> 或启动回执报告的名称；已保存的 Session id 仍可使用。</li>
+<li>更新 <code>list_agents</code> 输出的解析器，读取 <code>name</code>、<code>status</code> 和 <code>description</code>。只有完整命名路径编码创建者：最后一个 <code>/</code> 之前的前缀，不含 <code>/</code> 时为 <code>lead</code>。未命名的子级或祖先导致回退到 Session id；这些行既不提供创建者，也不提供深度。</li>
+<li>更新 Team 任务消费方，读取 <code>owner</code> 而非 <code>ownerId</code>。调用 <code>ctx.agentTeams</code> 的 host 代码仍读取 <code>ownerId</code>；展示时读取 <code>ownerName ?? ownerId</code>。新分配会持久化可选的 <code>ownerName</code>，历史记录保持不变。旧投影会拒绝带名称的任务；参见<a href="../../../persistence-changes/2026-11-02-team-task-owner-names.html">确认记录</a>。</li>
+<li>从委派工具结果读取 <code>name</code> 而非 <code>subagentId</code>。更新包含 <code>agent_id</code> 参数、<code>started subagent &lt;Session id&gt;</code> 回执、身份运行时上下文文本、<code>Agent &lt;Session id&gt; sent a message</code> 署名、<code>Background subagent &lt;Session id&gt;</code> 通知或旧 <code>list_agents</code> 行的录制 transcript 或 fixture。署名和通知现在使用名称。</li>
+<li>构造 <code>SubagentActivation</code> 值时添加 <code>name</code>。读取目录行的代码可读取可选的 <code>name</code> 字段。</li>
+<li>在创建 subagent 之前，升级所有打开同一 Session 存储的进程。旧版本无法打开包含第 3 版目录载荷的 Session。</li>
+<li>验证迁移：以 <code>name: "reviewer"</code> 启动一个 subagent，确认回执为 <code>started subagent reviewer</code>，<code>list_agents</code> 列出 <code>reviewer</code>，且 <code>send_message({ agent: "reviewer", message })</code> 成功。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>working_directory 工具与子代理的 cwd 参数被移除 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="working_directory-工具与子代理的-cwd-参数被移除"><code>working_directory</code> 工具与子代理的 <code>cwd</code> 参数被移除</h1>
+<h2 id="变更">变更</h2>
+<p>模型工具 <code>working_directory</code> 及其包 <code>@deepseek-ai/dsh-tool-working-directory</code> 不再存在；<code>dsh-base</code> 与 <code>dsh-sdk-minimal</code> 组合包不再挂载 <code>tool-working-directory</code> 条目。<code>@deepseek-ai/dsh-tool-subagent</code> 注册的委派工具以及 <code>subagent_oar</code> 不再接受 <code>cwd</code>：子代理从调用方的工作区目录启动。</p>
+<p>Session 的目录现在只通过 Host 操作改变：<code>enter_worktree</code>、新增的 <code>exit_worktree</code>、forge 面板、SDK 的 <code>setWorkingDirectory</code>（Python 中为 <code>set_working_directory</code>），以及目录消失时的恢复。每次变更都记录为 <code>workspace-root/change</code>；<a href="../../../persistence-changes/2026-11-13-workspace-root-change.html">持久化记录</a>说明已存储日志的读法和早期版本读者的行为。已存储的 Session 在原始项目中恢复：早期版本记录的目录变更被忽略。其中记录的 <code>working_directory</code> 调用仍是历史，新的调用返回 <code>unknown tool "working_directory"</code>。</p>
+<p>受影响的对象：期望工具列表中有该工具或该参数的提示词、技能与评测集；引用 <code>tool-working-directory</code> 条目或该包的 profile 与 patch；进入过工作树或模型切换过目录的已存储 Session。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>从 profile、patch 和包清单中移除 <code>tool-working-directory</code> 行与 <code>@deepseek-ai/dsh-tool-working-directory</code> 依赖。仍然引用该条目的 patch 在加载时报告 <code>patch: entry "tool-working-directory" not found</code>。</li>
+<li>在提示词、技能和脚本化的模型轮次中，把 <code>working_directory({ cd })</code> 替换为相对 Session 目录的路径或绝对路径，命令使用 <code>bash</code> 或 <code>pwsh</code> 的 <code>workdir</code> 参数。读取目录改用用户上下文中的 <code>Current working directory:</code> 一行，不再调用 <code>working_directory()</code>。</li>
+<li>离开工作树时调用 <code>exit_worktree()</code>。它把 Session 送回创建或进入该工作树时所在的检出目录。要回到已有的工作树，在创建它的检出目录中调用 <code>enter_worktree({ name })</code>；<a href="../create-worktree-tool-merged/guide.html">工作树工具指南</a>说明该工具。</li>
+<li>从 <code>subagent</code> 与 <code>subagent_oar</code> 调用中移除 <code>cwd</code>，把子目录写进任务。需要其他起始目录的 Host 把自己选定的路径传给 <code>ctx.subagents.start({ cwd })</code>。</li>
+<li>在原始项目中恢复的已存储 Session 里，调用 <code>enter_worktree({ name })</code> 回到它的工作树。</li>
+<li>确认：<code>dsh --profile headless --dump-config</code> 不再列出 <code>tool-working-directory</code> 条目，首个请求的工具列表中既没有 <code>working_directory</code>，<code>subagent</code> 也没有 <code>cwd</code> 属性。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

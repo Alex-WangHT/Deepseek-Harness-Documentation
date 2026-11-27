@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi-ai 请求图片数量 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="pi-ai-请求图片数量">pi-ai 请求图片数量</h1>
+<h2 id="变更">变更</h2>
+<p><code>llm-pi-ai</code> 原先只用 <code>maxRequestImageBytes</code> 限制请求图片，因此在达到该字节上限前会重发每张保留图片。现在每条提供方路由还有 <code>maxRequestImages</code>（默认 50）和 <code>imageOffloadCountQuantum</code>（默认 10）。请求保留的图片多于 <code>maxRequestImages</code> 时，<code>dsh-compaction-image-offload</code> 把最老的 <code>imageOffloadCountQuantum</code> 张图片替换为占位文本并重试。该省略记录在 Session 中，不会回退。这会影响任何 pi-ai 路由上超过 50 张图片的 Session，包括单次请求接受更多图片的提供方。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>核对每个 pi-ai 提供方的单次请求图片上限。上限高于 50 时，在 <code>cordis.patch.yml</code> 的 <code>llm-pi-ai</code> 配置中把 <code>providers.&lt;provider&gt;.maxRequestImages</code> 设为该上限。</li>
+<li>如需改变每次超限省略的图片数，设置 <code>providers.&lt;provider&gt;.imageOffloadCountQuantum</code>；它不得超过 <code>maxRequestImages</code>。</li>
+<li>重新打开 profile 配置，确认保存的数值。参见<a href="../../../../../packages/llm/llm-pi-ai/README.zh.md">提供方配置参考</a>。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

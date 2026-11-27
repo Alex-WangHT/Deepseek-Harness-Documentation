@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>替换 headless startup 时配置策略 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="替换-headless-startup-时配置策略">替换 headless startup 时配置策略</h1>
+<h2 id="变更">变更</h2>
+<p>headless 组合包在激活沙箱策略前，通过 <code>headlessStartup</code> 读取 <code>--add-dir</code>。禁用 <code>headless-startup</code> 的 overlay 也必须从 <code>sandbox-policy</code> 移除该依赖，否则策略及其依赖工具会保持 pending 状态。普通 <code>dsh headless</code> 调用无需修改配置。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>
+<p>在禁用 <code>headless-startup</code> 的 overlay 中直接提供策略。在此替换配置中保留已有策略设置：</p>
+<pre><code>- id: sandbox-policy
+  inject: []
+  config:
+    mode: !!js process.env.DSH_PERMISSION_MODE ?? 'workspace-write'
+    workspaceRoot: !!js process.cwd()
+</code></pre>
+</li>
+<li>
+<p>如果 overlay 保留命令行 startup，但替换了 <code>headless-runner</code> 或 <code>sandbox-policy</code>，请保留 <a href="../../../../../packages/bundle/headless/cordis.patch.yml">headless 组合包</a>中的 <code>headlessStartup</code> 绑定。</p>
+</li>
+<li>
+<p>通过自定义配置档运行一个小任务并确认工具已激活。如果保留 startup，请传入 <code>--add-dir</code>，并检查对所选目录的写入是否成功。</p>
+</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

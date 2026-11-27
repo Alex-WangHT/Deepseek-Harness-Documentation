@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>迁移会话标题提供方 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="迁移会话标题提供方">迁移会话标题提供方</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-session-title-llm</code> 不再导出 <code>registerSessionTitleLlmProvider</code>、<code>generateSessionTitleWithLlm</code> 或 <code>SessionTitleLlmMessageSelector</code>。<code>SessionTitleLlmConfig</code> 现在只包含执行控制（<code>maxInputBytes</code>、<code>maxOutputTokens</code>、<code>timeoutMs</code> 以及可选的 <code>provider</code>/<code>model</code> 对）；<code>targetWords</code> 与 <code>targetCjkCharacters</code> 已移入各提供方自己的 <code>Config</code>。各提供方拥有自己的系统指令、消息封装、标题解析、推理选择与输出解释，直接通过 <code>ctx.sessionTitle.register()</code> 注册，并调用 <code>executeSessionTitleLlm(ctx, config, request, providerId, { system, input, messageSeqs, selectReasoningEffort })</code>。该函数返回组装后的内容块、终止结束原因与所用模型路由。<code>SessionTitleProviderRequest</code> 新增可选的 <code>currentTitle</code> 快照。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>把 <code>registerSessionTitleLlmProvider(...)</code> 调用替换为直接 <code>ctx.sessionTitle.register({ id, automatic, generate })</code>；保持相同的 <code>id</code> 与节奏。</li>
+<li>在 <code>generate(request)</code> 中构建自己的系统提示词与用户输入，传入 <code>selectReasoningEffort</code> 函数，然后用 <code>{ system, input, messageSeqs, selectReasoningEffort }</code> 调用 <code>executeSessionTitleLlm</code>。</li>
+<li>拒绝 <code>tool-calls</code> 或 <code>max-tokens</code> 终止结束原因与工具调用块；从文本块派生标题。</li>
+<li>当策略需要保留已接纳的提供方标题时读取 <code>request.currentTitle</code>；任何标题被接纳前该值为缺省。</li>
+<li>生成一次标题，确认保存的结果以及确切的 <code>session/title-llm-request</code> 记录。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

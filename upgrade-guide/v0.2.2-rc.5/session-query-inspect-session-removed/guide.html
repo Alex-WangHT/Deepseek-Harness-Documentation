@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>移除 ctx.sessionQuery.inspectSession · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="移除-ctxsessionqueryinspectsession">移除 <code>ctx.sessionQuery.inspectSession</code></h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-session-query</code> 的 <code>SessionQueryEngine.inspectSession(sessionId, read, signal?)</code> 已移除。它为冷会话准备一个未发布的 <code>Session</code>，交给同步读取函数，让投影句柄和属主服务可以读取。这个对象不在 Session 存储中，没有 Agent，也不能追加事件。仓库内唯一的调用方 worktree 归档清理，现在经 <code>observeSession</code> 读取投影的对外值。</p>
+<p>调用 <code>ctx.sessionQuery.inspectSession</code> 的第三方插件会受影响：无法通过编译，未标类型的调用会在运行时被拒绝。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在插件中搜索 <code>inspectSession(</code>。</li>
+<li>把每处调用改为观察会话，再按 key 读取投影的对外值：<code>using observation = await ctx.sessionQuery.observeSession(sessionId, { signal })</code>，然后读 <code>observation.projections?.values[key]</code>。活会话与冷会话的值都算到日志末尾，冷会话不会被挂载或恢复运行。</li>
+<li>没有对外视图的状态归属方私有；经属主的服务读取，或请属主补上对外视图。</li>
+<li>运行类型检查；不再有调用时即可通过。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

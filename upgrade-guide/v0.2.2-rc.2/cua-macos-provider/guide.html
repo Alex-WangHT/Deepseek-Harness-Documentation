@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>macOS Computer Use 提供方名称 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="macos-computer-use-提供方名称">macOS Computer Use 提供方名称</h1>
+<h2 id="变更">变更</h2>
+<p>Computer Use 组合会自动加载改名后的 macOS 提供方。直接依赖或覆盖配置使用的名称如下。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>名称</th>
+<th>旧值</th>
+<th>新值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>npm 包</td>
+<td><code>@deepseek-ai/dsh-experimental-cua-macos</code></td>
+<td><code>@deepseek-ai/dsh-cua-macos</code></td>
+</tr>
+<tr>
+<td>Cordis 插件</td>
+<td><code>experimental-cua-macos</code></td>
+<td><code>cua-macos</code></td>
+</tr>
+<tr>
+<td>组合配置行 ID</td>
+<td><code>cua</code></td>
+<td><code>cua-macos</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>后续版本使用新包名发布。将直接依赖和导入改为 <code>@deepseek-ai/dsh-cua-macos</code>，并更新锁文件。如果自定义 Cordis 配置的 <code>name</code> 引用了旧包，也要更新。</li>
+<li>如果主目录或配置档的 <code>cordis.patch.yml</code> 及其他覆盖配置指向组合提供的 macOS 后端，将 <code>id: cua</code> 改为 <code>id: cua-macos</code>。保留完整的 <code>config</code>，包括已设置的 <code>agentPreset</code>、<code>helperPath</code> 和 <code>sourceSigning</code>。如果仍指向组合的旧配置行，<code>--dump-config</code> 会提示 <code>patch: entry "cua" not found</code>，Loader 会跳过这条覆盖配置。如果其他配置也没有指定 <code>sourceSigning</code>，源码构建会使用默认的临时签名，重新构建 helper 后，macOS 可能再次要求授权。自定义组合可以保留自行指定的配置行 ID。</li>
+<li>在 macOS 上启用 Computer Use 后，运行 <code>dsh --profile web --dump-config</code>，将 <code>web</code> 换成实际使用的配置档。检查 <code>cua-macos</code> 行是否加载了新包，以及各项配置是否符合预期。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

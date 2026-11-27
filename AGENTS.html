@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文档编写规范 · DeepSeek Harness</title>
+<link rel="stylesheet" href="help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="index.html">开发帮助</a><a href="index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="index.html">开发帮助</a><span aria-hidden="true">/</span><a href="index.html#category-1">开发与架构</a></nav><article>
+<h1 id="文档编写规范">文档编写规范</h1>
+<p>本页面向维护仓库文档的贡献者，说明文档归属、编辑规则和检查方式。</p>
+<h2 id="文档结构">文档结构</h2>
+<p>教程按完成某个目标所需的顺序组织，先交代前置知识，再逐步引入概念。参考文档先说明查阅范围，再给出当前行为与约定。大段教程与参考应分别成篇。涉及下级模块时，只概述它的职责和主要行为，并链接到负责细节的页面。</p>
+<h2 id="内容归属">内容归属</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>内容</th>
+<th>维护位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>项目常设约定</td>
+<td>根目录及各子目录的 <code>AGENTS.md</code></td>
+</tr>
+<tr>
+<td>系统组成、主循环和扩展点</td>
+<td><a href="architecture.html">架构总览</a></td>
+</tr>
+<tr>
+<td>类型定义、语义和 Cordis 接口</td>
+<td><a href="subsystems/README.html">子系统参考</a></td>
+</tr>
+<tr>
+<td>可执行的开发步骤</td>
+<td><a href="cookbook/extension-cookbook.html">开发操作手册</a></td>
+</tr>
+<tr>
+<td>设计规则和审查检查项</td>
+<td><a href="core-guidelines/README.html">核心规范</a>与<a href="defensive-patterns/README.html">防御性编程</a></td>
+</tr>
+<tr>
+<td>历史格式和持久化类型变更</td>
+<td><a href="persistence-changes/README.html">持久化记录</a></td>
+</tr>
+<tr>
+<td>事故经过、证据和预防措施</td>
+<td><a href="postmortem/README.html">故障复盘</a></td>
+</tr>
+<tr>
+<td>搭建与日常贡献流程</td>
+<td><a href="development.html">开发指南</a></td>
+</tr>
+<tr>
+<td>产品使用</td>
+<td><a href="user/index.html">用户文档</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>接口、命令、工具、配置与持久化目录由生成脚本维护。包级配置、语义、扩展方式及限制由对应包的自述文件维护。维护者在 <a href="../../.agents/notes/README.md">Agent Notes</a> 记录设计依据和验证证据。</p>
+<h2 id="编辑与验证">编辑与验证</h2>
+<ul>
+<li>普通文档说明现行行为。事故经过、决策历史、格式演进和实现状态归入各自的记录页面。</li>
+<li>源稿每段使用一行。围栏代码、表格与列表按结构排版。文档中的 <code>ts</code> 示例纳入类型检查。</li>
+<li>逐字保留类型或公共类声明时，分别使用 <code>ts type-equiv</code> 或 <code>ts public-api</code> 并登记到清单。修改已记录的类型时，同步更新归属子系统的页面。</li>
+<li>成对修改中英文源稿，按<a href="i18n/README.html">配对约定</a>刷新记录。每项事实由所属页面维护，其他页面用链接引用。</li>
+<li>注释与接口说明应记录非显然的行为、时机、所有权、异常及其后果。历史引用使用标签或 PR 编号，当前文件引用使用相对路径。</li>
+<li>篇幅由 <code>scripts/doc-budgets.manifest.json</code> 管理。超限时优先移走下级细节或压缩原文，仍需扩充时在评审中解释清单变更。提交前执行与改动相符的文档检查。</li>
+</ul>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E6%96%87%E6%A1%A3%E7%BB%93%E6%9E%84">文档结构</a></li>
+<li class="h2"><a href="#%E5%86%85%E5%AE%B9%E5%BD%92%E5%B1%9E">内容归属</a></li>
+<li class="h2"><a href="#%E7%BC%96%E8%BE%91%E4%B8%8E%E9%AA%8C%E8%AF%81">编辑与验证</a></li></ul></nav></aside></main>
+</body>
+</html>

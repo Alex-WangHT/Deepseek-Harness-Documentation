@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TerminalBackendCleanupError 改为继承 TerminalError · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="terminalbackendcleanuperror-改为继承-terminalerror"><code>TerminalBackendCleanupError</code> 改为继承 <code>TerminalError</code></h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-terminal</code> 导出的 <code>TerminalBackendCleanupError</code> 由 PTY 后端在启动失败且清理部分资源也失败时抛出。它原先继承 <code>AggregateError</code>，现在继承 <code>TerminalError</code>，因此是带 code <code>CLEANUP_FAILED</code> 的 <code>HarnessError</code>，携带它的工具结果会记录 <code>error.name</code> <code>TerminalBackendCleanupError</code> 和 <code>error.code</code> <code>CLEANUP_FAILED</code>。构造函数、<code>name</code>、<code>spawnError</code>、<code>cleanupError</code> 以及按原顺序排列的 <code>errors</code> 列表不变；<code>errors</code> 的类型由 <code>any[]</code> 改为 <code>readonly unknown[]</code>。<code>cause</code> 新增为同样两个失败组成的 <code>AggregateError</code>。<code>error instanceof AggregateError</code> 现在为 <code>false</code>。</p>
+<p>只构造该错误、读取 <code>spawnError</code> 或 <code>cleanupError</code>、或检查 <code>instanceof TerminalBackendCleanupError</code> 的后端与消费方不受影响。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>把针对该错误的 <code>error instanceof AggregateError</code> 检查改为 <code>error instanceof TerminalBackendCleanupError</code>，或对 <code>TerminalError</code> 检查 <code>error.code === 'CLEANUP_FAILED'</code>。</li>
+<li>TypeScript 代码未经收窄就读取 <code>error.errors</code> 元素成员时，先收窄每个 <code>unknown</code> 元素，或改为读取 <code>spawnError</code> 与 <code>cleanupError</code>。</li>
+<li>在消费项目中运行 <code>pnpm exec tsc --noEmit</code> 确认通过，并检查启动清理失败仍会进入原有的处理路径。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

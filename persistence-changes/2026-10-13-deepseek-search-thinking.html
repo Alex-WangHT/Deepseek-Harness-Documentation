@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026-10-13-deepseek-search-thinking · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-9">持久化格式与变更记录</a></nav><article>
+<h1 id="2026-10-13-deepseek-search-thinking">2026-10-13-deepseek-search-thinking</h1>
+<h2 id="概述">概述</h2>
+<p>为记录的 DeepSeek 搜索请求体新增可选成员 <code>thinking</code>，记录辅助搜索回合关闭了思考模式。</p>
+<h2 id="目录">目录</h2>
+<ul>
+<li><a href="#declaration">声明</a></li>
+<li><a href="#compatibility">兼容性</a></li>
+<li><a href="#verification">验证</a></li>
+<li><a href="#dev-note">开发备注</a></li>
+</ul>
+<p><a id="declaration"></a></p>
+<h2 id="声明">声明</h2>
+<pre><code>schemaVersion: 1
+id: 2026-10-13-deepseek-search-thinking
+baseline: false
+changes:
+  - root: "event:web/deepseek-search-llm-request"
+    previous: "2026-09-11-initial"
+    after: "0c556c9b9f2a96238a6b9bbb99e748206cbff2ed6203041c9571f04ae5802f52"
+    decision: same-version
+</code></pre>
+<p><a id="compatibility"></a></p>
+<h2 id="兼容性">兼容性</h2>
+<p>已有记录仍然有效：缺失表示请求省略了该字段，由 DeepSeek 使用默认值。该事件仅用于日志；没有读取方为行为回放或解释请求体，提供方在每个新请求中写入该成员。</p>
+<p><a id="verification"></a></p>
+<h2 id="验证">验证</h2>
+<p>pnpm exec vitest run packages/web/web-search-deepseek/tests/deepseek.spec.ts：59 个测试通过。</p>
+<p><a id="dev-note"></a></p>
+<h2 id="开发备注">开发备注</h2>
+<p>无。</p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E6%A6%82%E8%BF%B0">概述</a></li>
+<li class="h2"><a href="#%E7%9B%AE%E5%BD%95">目录</a></li>
+<li class="h2"><a href="#%E5%A3%B0%E6%98%8E">声明</a></li>
+<li class="h2"><a href="#%E5%85%BC%E5%AE%B9%E6%80%A7">兼容性</a></li>
+<li class="h2"><a href="#%E9%AA%8C%E8%AF%81">验证</a></li>
+<li class="h2"><a href="#%E5%BC%80%E5%8F%91%E5%A4%87%E6%B3%A8">开发备注</a></li></ul></nav></aside></main>
+</body>
+</html>

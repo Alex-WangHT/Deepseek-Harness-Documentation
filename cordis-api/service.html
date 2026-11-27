@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-4">Cordis 接口参考</a></nav><article>
+<!-- 英文源文件由 scripts/gen-cordis-catalog.ts 生成；本中文文件是通过双语配对维护的经评审对侧。
+     更新时先运行 `pnpm run gen-cordis-catalog` 更新英文，再更新本文件并运行 `pnpm run verify-translation-pairing --write docs/cordis-api/service.md` 重新记录配对。 -->
+<h1 id="service">Service</h1>
+<p>上下文服务的基类。以插件形式加载的子类会将自身注册为 <code>ctx.&lt;name&gt;</code>。</p>
+<p>用于在 <code>ctx</code> 上公开具名 API 的服务基类。</p>
+<p>子类在构造函数中调用 <code>super(ctx, name)</code>。服务会立即注册，并随所属 fiber 自动移除。</p>
+<p><a href="../../../vendor/cordis/src/service.ts#L12">源码</a></p>
+<h3 id="servicename">service.name</h3>
+<pre><code>/** The service name this instance is registered under. */
+public name!: string
+</code></pre>
+<p>此实例注册时使用的服务名称。</p>
+<p><a href="../../../vendor/cordis/src/service.ts#L33">源码</a></p>
+<h2 id="静态成员">静态成员</h2>
+<h3 id="serviceinit">Service.init</h3>
+<pre><code>/** Symbol key of an instance method run after construction (class plugins). */
+static readonly init: unique symbol
+</code></pre>
+<p>构造完成后运行的实例方法所使用的符号键（类插件）。</p>
+<p><a href="../../../vendor/cordis/src/service.ts#L14">源码</a></p>
+<h3 id="servicecheck">Service.check</h3>
+<pre><code>/** Symbol key of the availability predicate passed to `ctx.provide()`. */
+static readonly check: unique symbol
+</code></pre>
+<p>传给 <code>ctx.provide()</code> 的可用性谓词所使用的符号键。</p>
+<p><a href="../../../vendor/cordis/src/service.ts#L16">源码</a></p>
+<h3 id="serviceinvoke">Service.invoke</h3>
+<pre><code>/** Symbol key of the call body making a service callable (e.g. `ctx.logger()`). */
+static readonly invoke: unique symbol
+</code></pre>
+<p>使服务可被调用的调用体所使用的符号键（例如 <code>ctx.logger()</code>）。</p>
+<p><a href="../../../vendor/cordis/src/service.ts#L18">源码</a></p>
+<h3 id="servicemetadata">Service.metadata</h3>
+<pre><code>/** Symbol key of the phantom intercept-metadata type parameter. */
+static readonly metadata: unique symbol
+</code></pre>
+<p>虚设拦截元数据类型参数所使用的符号键。</p>
+<p><a href="../../../vendor/cordis/src/service.ts#L20">源码</a></p>
+<h3 id="serviceextend">Service.extend</h3>
+<pre><code>/** Symbol key of the helper deriving an extended service instance. */
+static readonly extend: unique symbol
+</code></pre>
+<p>用于派生扩展服务实例的辅助方法所使用的符号键。</p>
+<p><a href="../../../vendor/cordis/src/service.ts#L22">源码</a></p>
+<h3 id="servicetracker">Service.tracker</h3>
+<pre><code>/** Symbol key of the tracker metadata used for context tracing. */
+static readonly tracker: unique symbol
+</code></pre>
+<p>上下文追踪所用跟踪器元数据的符号键。</p>
+<p><a href="../../../vendor/cordis/src/service.ts#L24">源码</a></p>
+<h3 id="servicemergeintercept">Service.mergeIntercept</h3>
+<pre><code>/** Symbol key of the intercept-metadata merge hook below. */
+static readonly mergeIntercept: unique symbol
+</code></pre>
+<p>下述拦截元数据合并钩子所使用的符号键。</p>
+<p><a href="../../../vendor/cordis/src/service.ts#L26">源码</a></p>
+<h3 id="serviceresolveintercept">Service.resolveIntercept</h3>
+<pre><code>/** Symbol key of the intercept-metadata resolution helper below. */
+static readonly resolveIntercept: unique symbol
+</code></pre>
+<p>下述拦截元数据解析辅助方法所使用的符号键。</p>
+<p><a href="../../../vendor/cordis/src/service.ts#L28">源码</a></p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h3"><a href="#servicename">service.name</a></li>
+<li class="h2"><a href="#%E9%9D%99%E6%80%81%E6%88%90%E5%91%98">静态成员</a></li>
+<li class="h3"><a href="#serviceinit">Service.init</a></li>
+<li class="h3"><a href="#servicecheck">Service.check</a></li>
+<li class="h3"><a href="#serviceinvoke">Service.invoke</a></li>
+<li class="h3"><a href="#servicemetadata">Service.metadata</a></li>
+<li class="h3"><a href="#serviceextend">Service.extend</a></li>
+<li class="h3"><a href="#servicetracker">Service.tracker</a></li>
+<li class="h3"><a href="#servicemergeintercept">Service.mergeIntercept</a></li>
+<li class="h3"><a href="#serviceresolveintercept">Service.resolveIntercept</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>单个内置 office 技能取代各 Office 格式技能 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="单个内置-office-技能取代各-office-格式技能">单个内置 <code>office</code> 技能取代各 Office 格式技能</h1>
+<h2 id="变更">变更</h2>
+<p><a href="../../../../../packages/skill/skill-office/README.zh.md"><code>@deepseek-ai/dsh-skill-office</code></a> 原先注册四个技能：<code>office</code>、<code>office-docx</code>、<code>office-pptx</code> 和 <code>office-xlsx</code>，现在只注册 <code>office</code>。Word、PowerPoint 和 Excel 的易错点与工具激活精简指导直接内联在 <code>office/SKILL.md</code> 中，不再拆分为单独的格式文件。Python 环境说明追加在 <code>office</code> 末尾。</p>
+<p>受影响的对象：</p>
+<ul>
+<li>输入过 <code>/office-docx</code>、<code>/office-pptx</code> 或 <code>/office-xlsx</code> 的用户：这些命令已不存在；</li>
+<li>定义了名为 <code>office-docx</code>、<code>office-pptx</code> 或 <code>office-xlsx</code> 的技能（例如位于 <code>~/.dsh/skills/</code> 下）以覆盖内置指导的用户：内置 <code>office</code> 技能不再加载这些名字，因此这类定义成为普通的独立技能，不再替换任何内置内容；</li>
+<li>自定义的 <code>assetRoot</code> 目录：现在只需包含 <code>office/SKILL.md</code>；</li>
+<li>依赖 <a href="../../../../../packages/document/tool-office/README.zh.md"><code>@deepseek-ai/dsh-tool-office</code></a> 默认 <code>activationSkills</code> 的组合：默认值由 <code>[office, office-docx, office-xlsx, office-pptx]</code> 改为 <code>[office]</code>，因此加载名为 <code>office-docx</code> 的技能不再激活 <code>office_render</code>、<code>office_convert</code> 和 <code>office_recalculate</code>。</li>
+</ul>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>把 <code>/office-docx</code>、<code>/office-pptx</code> 和 <code>/office-xlsx</code> 改为 <code>/office</code>。</li>
+<li>如需覆盖内置 Office 指导，改为定义名为 <code>office</code> 的技能，例如 <code>~/.dsh/skills/office/SKILL.md</code>。删除或重命名旧的 <code>office-docx</code>、<code>office-pptx</code> 和 <code>office-xlsx</code> 定义。</li>
+<li>如果配置了 <code>assetRoot</code>，在 <code>&lt;assetRoot&gt;</code> 下提供 <code>office/SKILL.md</code>，并删除 <code>office-docx</code>、<code>office-pptx</code> 和 <code>office-xlsx</code> 目录。</li>
+<li>如果 <code>office</code> 以外的自定义技能需要激活 Office 工具，把它写入 <code>cordis.yml</code> 中 <code>tool-office</code> 行的 <code>activationSkills</code>。</li>
+<li>启动一个 Session 确认：技能目录列出 <code>office</code>，不再出现已移除的名字；输入 <code>/office</code> 后，下一步声明 <code>office_render</code>、<code>office_convert</code> 和 <code>office_recalculate</code>。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

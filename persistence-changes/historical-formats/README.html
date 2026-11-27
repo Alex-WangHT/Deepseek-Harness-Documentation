@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 持久化格式 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../index.html">开发帮助</a><a href="../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../index.html#category-9">持久化格式与变更记录</a></nav><article>
+<h1 id="session-持久化格式">Session 持久化格式</h1>
+<h2 id="概述">概述</h2>
+<p>本参考用于查阅已存储 Session 代际的 header、事件信封与载荷类型。低于工作区写入器版本的每个格式都有双语文档与完整 schema 快照。当前格式使用生成的持久化目录。<a href="../../session-format-status.html">版本真源</a>负责写入器常量与发布状态。</p>
+<h2 id="目录">目录</h2>
+<ul>
+<li><a href="#formats">格式参考</a></li>
+<li><a href="#scope">范围与证据</a></li>
+<li><a href="#maintenance">维护覆盖</a></li>
+<li><a href="#dev-note">开发备注</a></li>
+</ul>
+<hr>
+<p><a id="formats"></a></p>
+<h2 id="格式参考">格式参考</h2>
+<p>索引由已验证的快照与当前写入器常量生成。每个历史参考标明其来源检查点；Session 格式编号不能标识该格式内的每次事件载荷修订。</p>
+<!-- persistence-format-index:start -->
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>格式</th>
+<th>来源</th>
+<th>参考文档</th>
+<th>机器 schema</th>
+<th>根类型 / 类型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>dsh-v0.1.2-rc.1</code></td>
+<td><a href="v0.html">V0</a></td>
+<td><a href="../../../persistence-changes/historical-formats/v0.schema.json">JSON</a></td>
+<td>54 / 415</td>
+</tr>
+<tr>
+<td>1</td>
+<td>PR #3349</td>
+<td><a href="v1.html">V1</a></td>
+<td><a href="../../../persistence-changes/historical-formats/v1.schema.json">JSON</a></td>
+<td>54 / 415</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>dsh-v0.1.3-alpha.2</code></td>
+<td><a href="v2.html">V2</a></td>
+<td><a href="../../../persistence-changes/historical-formats/v2.schema.json">JSON</a></td>
+<td>56 / 435</td>
+</tr>
+<tr>
+<td>3</td>
+<td>PR #4320</td>
+<td><a href="v3.html">V3</a></td>
+<td><a href="../../../persistence-changes/historical-formats/v3.schema.json">JSON</a></td>
+<td>60 / 467</td>
+</tr>
+<tr>
+<td>4</td>
+<td>当前工作树</td>
+<td><a href="../../persistence-catalog.html">当前目录</a></td>
+<td><a href="../../../persistence-schema.json">JSON</a></td>
+<td>68 / 655</td>
+</tr>
+</tbody>
+</table></div>
+<!-- persistence-format-index:end -->
+<p><a id="scope"></a></p>
+<h2 id="范围与证据">范围与证据</h2>
+<p>每组 <code>vN.md</code> / <code>vN.zh.md</code> 文档包含 <code>kind: persistence-format</code>、将每个根类型键绑定到已记录摘要的相同 <code>yaml persistence-format</code> 声明、配对记录及完整的 <code>vN.schema.json</code>。<a href="../../../../.agents/skills/dsh-doc-writing/templates/persistence-format.md">模板</a>定义这些记录。根类型覆盖所选检查点的逻辑 Session header、物理 JSONL header、事件信封与所有第一方事件；每个根包含所有可达的声明类型。打包的物理 body 记录由每页链接的独立 codec 负责。</p>
+<p>V0 与 V2 使用<a href="../releases/README.html">已收录预发布归档</a>中最后一个对应 tag。由于收录的 tag 没有 V1 写入器，V1 使用其参考文档中标识的中间源码树。V3 捕获 PR #4320 中 V4 写入器变更前已验证的目录。历史来源保留文件路径，不包含行号。快照保留历史可选字段与不透明值，不会将当前类型替换到旧格式中。历史标识符仅在 schema JSON 与已验证的生成 schema 区间中原样保留；人工说明遵循当前术语规则。</p>
+<p>这些参考描述选定的 schema，不表示历史应用回放结果或迁移安全性。同版本内新增事件与可选载荷变更可以产生其他有效目录。预发布归档保留逐 tag 差异；<a href="../README.html">变更记录</a>保留当前兼容性确认。这些格式快照不替代任何一种历史。</p>
+<p><a id="maintenance"></a></p>
+<h2 id="维护覆盖">维护覆盖</h2>
+<p><code>verify-persistence-formats</code> 从 <code>SESSION_FORMAT_VERSION</code> 推导所需的整数范围。每个更早的整数都需要独立的完整记录。当前目录与 schema 必须存在且匹配写入器版本。检查会拒绝缺失、多余、编号错误、不完整或不一致的记录及过期生成区间，无需获取 Git 历史或查询服务。</p>
+<p>推进写入器之前，验证当前目录并归档原格式。对于 V3 到 V4 的变更，在写入器与当前 schema 仍描述 V3 时运行以下命令：</p>
+<pre><code>pnpm run verify-persistence-catalog
+pnpm run verify-persistence-formats --archive 3
+</code></pre>
+<p>对于其他转换，将 <code>3</code> 替换为原写入器版本。<code>--archive N</code> 从当前目录创建 <code>vN.schema.json</code>，只保留从根类型可达的类型，并移除源码行号。它拒绝已存在的目标、与当前写入器不同的版本、无效或不完整的 schema，以及与 <code>--write</code> 的组合。使用<a href="../../../../.agents/skills/dsh-doc-writing/templates/persistence-format.md">模板</a>添加该快照的双语记录与来源证据。保留所有更早的记录。后继格式使用当前目录；复制新的当前目录不能满足归档前驱的要求。运行时变更遵循<a href="../../cookbook/adding-a-session-format-version.html">格式版本实操手册</a>。</p>
+<p>注释标记内的 schema 定义与索引由工具生成。推进写入器并完成机器数据与人工证据后，刷新其表格和配对记录，再执行验证：</p>
+<pre><code>pnpm run verify-persistence-formats --write
+pnpm run verify-persistence-formats
+pnpm run doc-sync
+</code></pre>
+<p><code>--write</code> 先验证机器数据，再更新生成的 Markdown 与配对记录。它保留人工说明、机器声明和 schema。默认验证也会拒绝过期的配对记录；标准文档检查验证翻译与本地链接。当前目录的新鲜度仍由 <code>verify-persistence-catalog</code> 负责。</p>
+<p><a id="dev-note"></a></p>
+<h2 id="开发备注">开发备注</h2>
+<p>无。</p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E6%A6%82%E8%BF%B0">概述</a></li>
+<li class="h2"><a href="#%E7%9B%AE%E5%BD%95">目录</a></li>
+<li class="h2"><a href="#%E6%A0%BC%E5%BC%8F%E5%8F%82%E8%80%83">格式参考</a></li>
+<li class="h2"><a href="#%E8%8C%83%E5%9B%B4%E4%B8%8E%E8%AF%81%E6%8D%AE">范围与证据</a></li>
+<li class="h2"><a href="#%E7%BB%B4%E6%8A%A4%E8%A6%86%E7%9B%96">维护覆盖</a></li>
+<li class="h2"><a href="#%E5%BC%80%E5%8F%91%E5%A4%87%E6%B3%A8">开发备注</a></li></ul></nav></aside></main>
+</body>
+</html>

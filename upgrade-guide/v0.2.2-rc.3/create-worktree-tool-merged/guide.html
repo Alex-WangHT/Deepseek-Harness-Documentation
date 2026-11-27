@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>enter_worktree 取代 create_worktree · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="enter_worktree-取代-create_worktree"><code>enter_worktree</code> 取代 <code>create_worktree</code></h1>
+<h2 id="变更">变更</h2>
+<p>实验性包 <code>@deepseek-ai/dsh-experimental-tool-worktree</code> 不再注册模型工具 <code>create_worktree</code>。取代它的 <code>enter_worktree({ name?, from? })</code> 把 Session 移入它所在检出的工作树池（默认 <code>.agents/worktrees/</code>）中的工作树：</p>
+<ul>
+<li>池中已有名为 <code>name</code> 的已登记工作树时，调用进入该工作树，不改变 Git 状态和文件。<code>create_worktree</code> 在名称已存在时失败。</li>
+<li>否则调用从 <code>from</code>（默认 HEAD）创建新的分支与检出目录并进入，与 <code>create_worktree</code> 相同。省略 <code>name</code> 时用生成的名称新建。</li>
+<li><code>from</code> 表示要新建工作树：名称已被占用时，调用以 <code>WORKTREE_ALREADY_EXISTS</code> 失败。</li>
+</ul>
+<p>结果新增 <code>created</code>，新建工作树时为 true。进入已有工作树的结果没有 <code>baseCommit</code>，其 HEAD 分离时也没有 <code>branch</code>。<code>exit_worktree</code> 可以离开这两种工作树，把 Session 送回它来自的检出。</p>
+<p><code>ctx.worktrees.create</code> 的行为不变；新增的 <code>ctx.worktrees.enter(agent, { name })</code> 进入已有的工作树。</p>
+<p>受影响的对象：提到 <code>create_worktree</code> 的提示词、技能与评测集；调用 <code>tools.create_worktree</code> 的 PTC 程序；读取工具结果的 Host 代码。已存储的 Session 中记录的 <code>create_worktree</code> 调用仍是历史，新的调用返回 <code>unknown tool "create_worktree"</code>。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在提示词、技能、脚本化的模型轮次和 PTC 程序中，把 <code>create_worktree</code> 替换为 <code>enter_worktree</code>。参数 <code>name</code> 与 <code>from</code> 的含义不变。</li>
+<li>任务需要全新的工作树而名称可能已被占用时，传入 <code>from</code> 或省略 <code>name</code>，避免无提示地进入已有的工作树。其他情况读取结果中的 <code>created</code>。</li>
+<li>读取工具结果的代码要把 <code>baseCommit</code> 与 <code>branch</code> 当作可选。</li>
+<li>确认：启用工作树组合包后，首个请求的工具列表中有 <code>enter_worktree</code> 与 <code>exit_worktree</code>，没有 <code>create_worktree</code>。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

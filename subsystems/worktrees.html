@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git 工作树 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-5">子系统参考</a></nav><article>
+<h1 id="git-工作树">Git 工作树</h1>
+<p>实验性的 <a href="../../../packages/experimental/worktree/README.zh.md"><code>dsh-experimental-worktree</code></a> 服务提供 <code>ctx.worktrees</code>。其消费方 <a href="../../../packages/experimental/tool-worktree/README.zh.md"><code>enter_worktree</code></a> 通过<a href="working-directory.html">工作目录服务</a>选中池中的检出目录，没有同名检出目录时创建新的 Git 分支与检出目录；<code>exit_worktree</code> 回到 Session 来自的检出目录。<a href="../../../packages/experimental/forge-bundle/README.zh.md#use-this-package">变更请求与工作树组合包</a>通过 GUI 插件管理器一起加载这两个包，随安装提供但默认关闭。其他 profile 可以选择<a href="../../../packages/experimental/tool-worktree/README.zh.md#use-this-package">独立工作树组合包</a>，或显式挂载这两个包。</p>
+<h2 id="创建与保留">创建与保留</h2>
+<p>调用方 Session 的当前目录决定源仓库。创建操作在分配检出目录前，将请求的本地提交、分支或标签固定为具体提交；省略时选择 <code>HEAD</code>。请求也可以要求先获取某个已配置远程的远程跟踪分支，此时只获取这一个分支，并固定获取到的提交。每个名称必须对应新分支与未使用的检出路径。操作既不获取其他提交或缺失对象，也不复制源检出目录中的暂存、未暂存、未跟踪或被忽略文件。</p>
+<p>默认目标为 <code>&lt;current checkout root&gt;/.agents/worktrees/&lt;name&gt;</code>。<code>repositoryRoot</code> 是调用方当前检出目录的顶层目录；因此，链接检出目录会在自身内部保存工作树父目录。仅当服务的分配操作创建了配置指定的父目录时，服务才会写入内容为 <code>*</code> 加换行符的 <code>.gitignore</code>。已有文件与忽略规则保持不变。调用方 Session 的现有沙箱策略必须允许写入目标目录与共享 Git 管理目录。Git 初始化成功后才改变工作目录。</p>
+<p><code>ctx.worktrees.enter(agent, { name })</code> 把 Session 移入它所在检出的池中已有的工作树。<code>enter_worktree</code> 工具对带名称且不带起始修订的请求先调用它，只有它报告 <code>WORKTREE_NOT_FOUND</code> 时才调用 <code>create</code>。该目录必须位于池内，并且是仓库已登记的工作树：名称不存在、目录未登记、链接指向池外都以 <code>WORKTREE_NOT_FOUND</code> 失败。进入不改变 Git 状态和文件，并在 Session 日志中记录这次进入。</p>
+<p><code>exit_worktree</code> 工具调用的 <code>ctx.worktrees.exit(agent)</code> 找到包含 Session 当前目录的已记录工作树，把 Session 送回创建或进入该工作树时所在的检出；检出目录与分支保留。嵌套的工作树每次退出一层。取消或失败也可能留下部分产物；错误会指出它们的位置。worktree 失败抛出带 <code>WORKTREE_*</code> code 的 <code>WorktreeError</code>；分配开始后的失败保留被包装错误的 <code>name</code> 与 <code>code</code>，调用方取消仍为 <code>AbortError</code>。服务销毁时会中止待完成操作并等待它们结束。<a href="../../../packages/experimental/worktree/README.zh.md">包 README</a>拥有配置与 Git 要求。</p>
+<h2 id="请求与结果">请求与结果</h2>
+<p>创建请求只选择新名称与本地版本。结果标识创建的检出目录与确切提交；它不会改变 Session 的原始项目或写权限。进入请求给出池内工作树的名称；结果标识检出目录、其中检出的分支，以及 Session 进入前所在的检出。可选的回调会在创建的每个阶段开始之前收到该阶段。恢复会在记录的目录重新检出已删除的检出目录：从它的分支检出；分支也已删除时，从它的基准提交检出。</p>
+<pre><code>/** A new checkout from a locally available Git commit, branch, or tag, or from a remote branch fetched first. */
+interface CreateWorktreeRequest {
+  /** New branch name, also used as the relative checkout directory; omission generates a name. */
+  name?: string
+  /** Local revision to resolve before creation; omission selects HEAD. */
+  from?: string
+  /**
+   * Fetch `from` from its remote before resolving it. `from` must then be the full name of a remote-tracking
+   * branch, `refs/remotes/&lt;remote&gt;/&lt;branch&gt;`, of a configured remote; only that branch is fetched, without tags.
+   */
+  fetch?: boolean
+}
+</code></pre>
+<pre><code>/** Committed Git baseline and the calling Session's resulting working directory. */
+interface CreatedWorktree {
+  /** Canonical absolute checkout directory in the filesystem provider's execution world. */
+  path: string
+  /** Newly created branch name. */
+  branch: string
+  /** Resolved commit object name; repository-local replacement refs can change its checked-out content. */
+  baseCommit: string
+  /** Canonical root of the source checkout. */
+  repositoryRoot: string
+}
+</code></pre>
+<pre><code>/** An existing checkout in the worktree pool of the checkout the calling Session works in. */
+interface EnterWorktreeRequest {
+  /** Checkout directory relative to the pool: the name `create` gave the worktree. */
+  name: string
+}
+</code></pre>
+<pre><code>/** An existing checkout the calling Session entered. */
+interface EnteredWorktree {
+  /** Canonical absolute checkout directory in the filesystem provider's execution world. */
+  path: string
+  /** Branch checked out there at entry; absent on a detached HEAD. */
+  branch?: string
+  /** Canonical root of the checkout whose pool holds the worktree; `exit` returns the Session there. */
+  repositoryRoot: string
+}
+</code></pre>
+<pre><code>/**
+ * Stage of one creation or restoration, reported before it begins: `fetch`
+ * fetches the remote base branch of a creation that asks for it; `prepare`
+ * validates the request, allocates the checkout directory, and creates the
+ * branch, which a restoration creates again only when it is gone; `checkout`
+ * writes the files and, for a creation, enters the checkout.
+ */
+type CreateWorktreePhase = 'fetch' | 'prepare' | 'checkout'
+</code></pre>
+<pre><code>/** A removed checkout to check out again at its recorded directory. */
+interface RestoreWorktreeRequest {
+  /** Canonical checkout directory the worktree had. */
+  path: string
+  /** Branch the worktree had checked out. */
+  branch: string
+  /** Commit the branch started from; a branch that no longer exists is created again here. */
+  baseCommit: string
+  /** Canonical root of the source checkout. */
+  repositoryRoot: string
+}
+</code></pre>
+<pre><code>/** Outcome of one restoration. */
+interface RestoredWorktree {
+  /** Checkout directory, present again. */
+  path: string
+  /** Whether the branch no longer existed and was created again at the base commit, without the commits it had gained. */
+  branchRecreated: boolean
+}
+</code></pre>
+<pre><code>/** One checkout in a Session's log and whether that Session, rather than a fork ancestor, created it. */
+interface WorktreeCreation {
+  readonly worktree: CreatedWorktree
+  /** False for a creation inside the fork-inherited prefix. */
+  readonly owned: boolean
+}
+</code></pre>
+<pre><code>/** Process-local state of one archive-triggered cleanup of a checkout. */
+interface WorktreeCleanup {
+  /** Monotonic attempt number within this Host lifetime; a Remote waits on a specific one. */
+  readonly revision: number
+  /**
+   * `scheduled` until the background inspection ends; `retained` when a use,
+   * policy, or Git state keeps the checkout; `removed` after `git worktree
+   * remove`; `failed` when removal threw and may have left a partial directory.
+   */
+  readonly status: 'scheduled' | 'retained' | 'removed' | 'failed'
+}
+</code></pre>
+<!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
+<p><a id="cordis-surface"></a></p>
+<h2 id="cordis-api">Cordis 接口</h2>
+<p>以下接口从源码生成，签名保留源码注释。<a href="../cordis-primer.html#dispatch-modes">查阅事件派发模式</a>，或查看<a href="../cordis-api/inherited.html">框架继承接口</a>。</p>
+<p><a id="ctxworktrees--worktreeservice"></a></p>
+<h3 id="ctxworktrees--worktreeservice-1"><code>ctx.worktrees</code> — <code>WorktreeService</code></h3>
+<details class="source-note"><summary>查看接口原文说明</summary><p>Creates retained Git worktrees under the mounted filesystem and sandbox providers, moves Sessions into and out of them, records each creation and entry in the Session log, and reclaims a clean, unreferenced checkout when the Session that created it is archived.</p></details>
+<pre><code>/**
+ * Create a fresh branch and checkout at a pinned local revision, then enter it. A request that asks to fetch
+ * first fetches its remote-tracking branch, only that branch and without tags, then pins the fetched commit.
+ * Existing branches or checkout paths fail. Uncommitted files stay in the source checkout.
+ * Checkout disables configured clean, smudge, and process filters without changing Git config.
+ * Repository-local replacement refs still apply; baseCommit reports the resolved object name.
+ * The new checkout becomes current only after Git setup succeeds. Failures may retain newly
+ * allocated Git/filesystem artifacts; no branch or checkout is removed automatically.
+ * @param agent - caller whose current directory selects the source repository and file policy.
+ * @param request - optional new name, local revision, and fetch switch; defaults are generated name, HEAD, and no fetch.
+ * @param signal - cancellation of lookup, creation, and working-directory publication.
+ * @param onPhase - receives each stage before it begins; it must not throw.
+ * @returns canonical checkout path, branch name, pinned commit, and source repository root.
+ * @throws {WorktreeError} for an invalid request, a fetch request whose `from` is not a remote-tracking branch of a
+ *   configured remote, an existing branch or path, or a failed, oversized, or timed-out command, including the
+ *   fetch; a failure after allocation keeps its `name` and `code` and adds retained-artifact context.
+ */
+async create( agent: Agent, request: CreateWorktreeRequest = {}, signal?: AbortSignal, onPhase?: (phase: CreateWorktreePhase) =&gt; void, ): Promise&lt;CreatedWorktree&gt;
+
+/**
+ * Check out a removed worktree again at its recorded directory: its branch
+ * when the branch still exists, otherwise a new branch of the same name at
+ * `baseCommit`. Only the missing target's unlocked registration is removed, and an
+ * existing directory fails. Changes that were never committed are not
+ * recovered. Checkout disables configured clean, smudge, and process filters,
+ * as creation does. The calling Session's working directory does not change.
+ * Failures may retain newly allocated Git/filesystem artifacts.
+ * @param agent - caller whose sandbox policy confines the commands.
+ * @param request - recorded directory, branch, base commit, and source repository root.
+ * @param signal - cancellation of the restoration.
+ * @param onPhase - receives each stage before it begins, never `fetch`; it must not throw.
+ * @returns the directory and whether the branch was created again.
+ * @throws {WorktreeError} for an invalid request, an existing path, a locked registration, or a failed, oversized,
+ *   or timed-out command; a failure after allocation keeps its `name` and `code` and adds retained-artifact context.
+ */
+async restore( agent: Agent, request: RestoreWorktreeRequest, signal?: AbortSignal, onPhase?: (phase: Exclude&lt;CreateWorktreePhase, 'fetch'&gt;) =&gt; void, ): Promise&lt;RestoredWorktree&gt;
+
+/**
+ * Move the calling Session into an existing worktree in the pool of the checkout it works in. The
+ * directory `name` selects must lie inside that pool and be a registered worktree of the repository;
+ * neither Git state nor files change. The Session's log records the entry, so {@link exit} returns it to
+ * the checkout it entered from. Archiving the Session never removes a checkout it only entered.
+ * @param agent - caller whose current directory selects the checkout and its pool.
+ * @param request - name of the worktree inside the pool.
+ * @param signal - cancellation of lookup and of the working-directory change.
+ * @returns the entered checkout, its branch, and the checkout the Session entered from.
+ * @throws {WorktreeError} `WORKTREE_INVALID_ARGUMENT` for a name that is not a relative path inside the pool,
+ *   `WORKTREE_NOT_FOUND` when the pool holds no registered worktree of that name, a command failure, and
+ *   `WORKTREE_UNAVAILABLE` after service disposal; or the working-directory service's error when the
+ *   registered directory no longer exists.
+ */
+async enter(agent: Agent, request: EnterWorktreeRequest, signal?: AbortSignal): Promise&lt;EnteredWorktree&gt;
+
+/**
+ * Return the calling Session from the worktree it works in to the checkout it entered that worktree
+ * from: the source checkout of a creation, or the checkout whose pool holds an entered worktree. The
+ * worktree is the recorded creation or entry, the Session's own or fork-inherited, with the longest
+ * directory containing the Session's current directory. Its checkout and branch remain.
+ * @param agent - caller whose current directory lies in a recorded worktree.
+ * @param signal - cancellation of directory validation and of the working-directory change.
+ * @returns the worktree the Session left; the Session now works in its `repositoryRoot`.
+ * @throws {WorktreeError} `WORKTREE_NOT_ENTERED` when no recorded worktree contains the current directory and
+ *   `WORKTREE_UNAVAILABLE` after service disposal, or the working-directory service's error when the source
+ *   checkout no longer exists.
+ */
+async exit(agent: Agent, signal?: AbortSignal): Promise&lt;CreatedWorktree | EnteredWorktree&gt;
+
+/**
+ * Read the archive cleanup of a Session's created checkout; waiting never
+ * starts one. Absent without the Workspace and query providers.
+ * @param sessionId - archived Session whose cleanup is read; reading neither loads nor resumes it.
+ * @param revision - null reads at once; a matching revision waits for that attempt to settle.
+ * @returns the attempt state, or null when none exists, the revision was superseded, or the service is stopping.
+ */
+async cleanupOf(sessionId: SessionId, revision: number | null): Promise&lt;WorktreeCleanup | null&gt;
+</code></pre>
+<p>Types: <a href="core.html">Agent</a> · <a href="core.html">SessionId</a></p>
+<p>Source: <a href="../../../packages/experimental/worktree/src/index.ts"><code>packages/experimental/worktree/src/index.ts</code></a></p>
+<p><a id="worktree-events"></a></p>
+<h3 id="worktree-events-1"><code>worktree/*</code> events</h3>
+<p><a id="worktreecleanup--emit"></a></p>
+<h4 id="worktreecleanup--emit-1"><code>worktree/cleanup</code> — emit</h4>
+<details class="source-note"><summary>查看接口原文说明</summary><p>A cleanup attempt changed state. Fires once at admission with <code>scheduled</code> and once at settlement with the final status.</p></details>
+<pre><code>/**
+ * A cleanup attempt changed state. Fires once at admission with
+ * `scheduled` and once at settlement with the final status.
+ * @param info - the archived Session, the checkout, and the attempt state.
+ * @mode emit
+ */
+'worktree/cleanup'(info: { sessionId: SessionId; path: string; cleanup: WorktreeCleanup }): void
+</code></pre>
+<p>Types: <a href="core.html">SessionId</a></p>
+<p>Source: <a href="../../../packages/experimental/worktree/src/archive.ts"><code>packages/experimental/worktree/src/archive.ts</code></a></p>
+<!-- END GENERATED cordis-surface -->
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%88%9B%E5%BB%BA%E4%B8%8E%E4%BF%9D%E7%95%99">创建与保留</a></li>
+<li class="h2"><a href="#%E8%AF%B7%E6%B1%82%E4%B8%8E%E7%BB%93%E6%9E%9C">请求与结果</a></li>
+<li class="h2"><a href="#cordis-api">Cordis 接口</a></li>
+<li class="h3"><a href="#ctxworktrees--worktreeservice-1">ctx.worktrees — WorktreeService</a></li>
+<li class="h3"><a href="#worktree-events-1">worktree/* events</a></li></ul></nav></aside></main>
+</body>
+</html>

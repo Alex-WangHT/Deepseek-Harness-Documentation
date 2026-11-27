@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>准备自定义标题路由 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="准备自定义标题路由">准备自定义标题路由</h1>
+<h2 id="变更">变更</h2>
+<p>模型生成的会话标题通过 <code>ctx.llm.prepareCall()</code> 准备请求。仅通过 <code>llm/stream</code> 中间件提供标题路由的组合还必须注册适配器。自定义适配器必须将可选推理强度从低到高排列，而不是使用任意显示顺序。标题策略通过配置函数选择首个条目。现有具体 <code>prepareCall()</code> 输入仍然有效。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>通过 <code>ctx.llm.registerAdapter()</code> 注册标题路由。回放组合可配置现有 <code>llm-replay</code> 插件的 <code>providers</code> 列表。</li>
+<li>在适配器的模型元数据中，将 <code>reasoning.efforts</code> 按可选强度从低到高排列。回放模型的 <code>reasoningEfforts</code> 使用同一顺序。配置默认值保持独立于列表顺序。路由没有可选控制时省略推理元数据。</li>
+<li>生成标题，确认 <code>session/title-llm-request</code> 记录了所选强度，且提供方标题已保存。不含该可选字段的现有 Session 记录仍可读取。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>可选能力的显式安装与组合 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="可选能力的显式安装与组合">可选能力的显式安装与组合</h1>
+<h2 id="变更">变更</h2>
+<p>CLI 与 Python 运行时的安装依赖不再包含 hook 桥接，CLI 也不再包含 webhook 包对。Base 与完整 Web 预设省略休眠的 Ralph 行，base 也省略休眠的徽章行。仅启用已移除行的 patch 不会插入其插件。默认活动行为、插件注册名称、工具名称与已记录的 Session 事件名称保持不变。</p>
+<p>包归属和命名遵循<a href="../../../../../scripts/experimental-package-policy.ts">实验包策略</a>。安装与组合相互独立：安装插件包不会挂载它，必须先选择 bundle 才能配置其贡献的行。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>
+<p>将目标 profile 缺少的包与所需 peer 一起安装。Profile 禁用自动 peer 安装。例如，运行 <code>dsh plugin --profile web add @deepseek-ai/dsh-hooks-claude-code @deepseek-ai/dsh-hook-protocol</code>。Codex 桥接需要相同的协议 peer；GitHub 适配器需要同时安装 <code>@deepseek-ai/dsh-webhook</code> 与 <code>@deepseek-ai/dsh-webhook-github</code>。</p>
+</li>
+<li>
+<p>覆盖 bundle 的行之前先选择可用的 bundle。对于手动组合的能力，将覆盖已移除行的 patch 替换为完整插入。在预设的 <code>config.plugins</code> 中添加预设内工具及其所需服务。Host 徽章插入示例：</p>
+<pre><code>- insert:
+    - id: skill-badge
+      name: '@deepseek-ai/dsh-skill-badge'
+</code></pre>
+</li>
+<li>
+<p>GitHub review 使用适配器随附的示例，替代已删除的 CLI 示例。遵循<a href="../../../user/guide/github-review.html">安装版 profile 说明</a>；将定制规则模块保留在 profile 内，使其导入能解析该 profile 安装的包。</p>
+</li>
+<li>
+<p>启动 profile，确认配置的插件激活时没有缺包、缺 peer 或缺行错误。确认预期工具或技能在目标 Agent 预设中可用。</p>
+</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

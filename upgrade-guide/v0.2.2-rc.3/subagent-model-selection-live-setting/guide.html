@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从当前设置读取 subagent 模型选择 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="从当前设置读取-subagent-模型选择">从当前设置读取 subagent 模型选择</h1>
+<h2 id="变更">变更</h2>
+<p>Host 的 <code>@deepseek-ai/dsh-tool-subagent/model-selection-settings</code> 服务在创建 Agent（智能体）时不再追加 <code>subagent/model-selection-policy</code>。允许模型选择的 <code>subagent</code> 工具在显式选择路由时读取 <code>ctx.subagentModelSelection.allowedRoutes()</code>，<code>list_subagent_models</code> 在每次调用时读取它，因此设置编辑会对所有运行中、已恢复和子 Session 的下一次调用生效。设置关闭或服务未挂载时，显式选择只允许当前父级路由。早期版本中记录过策略的 Session 会忽略该策略，改用当前设置。</p>
+<p>启用但路由列表为空、格式无效或重复的设置不再使 Agent 创建失败；读取它的显式选择和发现调用会抛出错误码为 <code>INVALID_MODEL_SELECTION_SETTINGS</code> 的 <code>SubagentError</code>。普通委派和关闭模型选择的工具不读取路由列表。Host 设置关闭时会在读取或校验列表之前返回。该服务不再注入 <code>sessions</code> 或 <code>sessionProjections</code>，<code>@deepseek-ai/dsh-tool-subagent</code> 也不再注入 <code>sessionProjections</code>。已移除 <code>subagentModelSelectionProjectionDefinition</code>、<code>subagentModelSelectionPolicy</code> 和 <code>SubagentModelSelectionSettings</code> 导出。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>将读取 <code>subagentModelSelectionPolicy</code> 投影或 <code>subagent/model-selection-policy</code> 事件的代码替换为 <code>ctx.subagentModelSelection.allowedRoutes()</code>；它返回已授权路由，选择关闭时返回 <code>undefined</code>。</li>
+<li>如果已有 Session 需要保留早期的允许列表，在 <code>subagent-model-selection-settings</code> 命名空间中设置该列表；已记录的事件不再生效。</li>
+<li>确认变更：在已打开的 Session 中启用设置并配置一条路由，然后不带参数调用 <code>list_subagent_models</code>，确认它列出该路由的提供方。关闭设置后，确认显式委派到该路由会以 <code>MODEL_ROUTE_NOT_ALLOWED</code> 失败。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

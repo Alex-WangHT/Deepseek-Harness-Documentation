@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026-09-20-unknown-child-catalog · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-9">持久化格式与变更记录</a></nav><article>
+<h1 id="2026-09-20-unknown-child-catalog">2026-09-20-unknown-child-catalog</h1>
+<h2 id="概述">概述</h2>
+<p>在 subagent/catalog 中使用 unknown 模式保留不可读的历史子会话。</p>
+<h2 id="目录">目录</h2>
+<ul>
+<li><a href="#declaration">声明</a></li>
+<li><a href="#compatibility">兼容性</a></li>
+<li><a href="#verification">验证</a></li>
+<li><a href="#dev-note">开发备注</a></li>
+</ul>
+<p><a id="declaration"></a></p>
+<h2 id="声明">声明</h2>
+<pre><code>schemaVersion: 1
+id: 2026-09-20-unknown-child-catalog
+baseline: false
+changes:
+  - root: "event:subagent/catalog"
+    previous: "2026-09-11-initial"
+    after: "3abae7324356f155cb42450c00b806d134ec93bd6439d2063b8d724162d58604"
+    decision: same-version
+</code></pre>
+<p><a id="compatibility"></a></p>
+<h2 id="兼容性">兼容性</h2>
+<p>Catalog 载荷 v0 保持不变。载荷 v1 增加 unknown 模式，当前读取器支持 v0 和 v1。完整事实继续使用 v0；迁移为未知子会话写入 v1。已有日志无需改写，Session header 保持 V4。旧读取器拒绝 v1。分类器仅在所有旧载荷分支保持不变时允许增加更高的事件载荷版本；同版本扩展和移除旧版读取支持仍属于破坏性变更。</p>
+<p><a id="verification"></a></p>
+<h2 id="验证">验证</h2>
+<p>迁移、恢复、投影和 Web 回归覆盖未知成员保留与子会话局部报错。分类器测试接受保留前代的更高载荷版本，并拒绝同版本新增、无效版本、旧分支修改或删除，以及 header/model-surface 变更。</p>
+<p><a id="dev-note"></a></p>
+<h2 id="开发备注">开发备注</h2>
+<p>无。</p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E6%A6%82%E8%BF%B0">概述</a></li>
+<li class="h2"><a href="#%E7%9B%AE%E5%BD%95">目录</a></li>
+<li class="h2"><a href="#%E5%A3%B0%E6%98%8E">声明</a></li>
+<li class="h2"><a href="#%E5%85%BC%E5%AE%B9%E6%80%A7">兼容性</a></li>
+<li class="h2"><a href="#%E9%AA%8C%E8%AF%81">验证</a></li>
+<li class="h2"><a href="#%E5%BC%80%E5%8F%91%E5%A4%87%E6%B3%A8">开发备注</a></li></ul></nav></aside></main>
+</body>
+</html>

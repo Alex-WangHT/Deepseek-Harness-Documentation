@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forge 提供方声明主机、名称、登录方式与评审结论 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="forge-提供方声明主机名称登录方式与评审结论">Forge 提供方声明主机、名称、登录方式与评审结论</h1>
+<h2 id="变更">变更</h2>
+<p><code>ForgeProvider</code> 新增三个必需成员：<code>hosts</code>，提供方服务的小写主机名；<code>label</code>，读者熟知的这些主机的产品名，例如 <code>GitHub</code>；<code>changeRequestNoun</code>，取值 <code>'pull-request'</code> 或 <code>'merge-request'</code>。提供方列出的主机（不区分大小写）已被另一个已注册的提供方列出时，<code>ctx.forge.register</code> 会抛出错误。<code>ctx.forge.describe(forge)</code> 返回 <code>ForgeDescription</code>，面板用它在文案中称呼代码托管平台。</p>
+<p><code>ForgeReadiness</code> 新增必需的 <code>signIn: { command } | null</code>。Forge 面板在登录提示中显示这条命令，不再自行为 <code>github</code> 家族拼出 <code>gh auth login</code>。</p>
+<p><code>ForgeReviewData</code> 新增必需的 <code>reviewEvents</code>，即托管平台允许当前用户在提交的评审中记录的结论。评审对话框只提供这些结论，取代它原先内置的规则：拉取请求的作者只能评论。</p>
+<p>受影响的是第三方提供方，以及构造这些值的代码。所有类型都来自 <code>@deepseek-ai/dsh-experimental-forge</code>。GitHub 提供方按其 <code>hosts</code> 设置填写 <code>hosts</code>，<code>label</code> 为 <code>'GitHub'</code>，<code>changeRequestNoun</code> 为 <code>'pull-request'</code>，<code>gh</code> 未登录时给出 <code>signIn</code>，拉取请求的作者只得到 <code>['comment']</code>。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>为每个 <code>ForgeProvider</code> 添加 <code>hosts</code>、<code>label</code> 与 <code>changeRequestNoun</code>。列出提供方会映射其 remote 或变更请求 URL 的每个主机，并确认其他已加载的提供方没有列出其中任何一个。</li>
+<li>在每个 <code>readiness</code> 结果中返回 <code>signIn: null</code>，或带有登录 shell 命令的 <code>{ command }</code>。</li>
+<li>在 <code>readReview</code> 的结果中返回 <code>reviewEvents</code>：当前用户可以提交的结论；<code>viewerCanReview</code> 为 false 时返回 <code>[]</code>。</li>
+<li>运行类型检查，再启动加载你的提供方的 profile；类型检查通过且 <code>ctx.forge.register</code> 没有抛出错误即完成迁移。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

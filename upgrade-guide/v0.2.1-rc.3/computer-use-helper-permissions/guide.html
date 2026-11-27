@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>给 Computer Use helper 授权 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="给-computer-use-helper-授权">给 Computer Use helper 授权</h1>
+<h2 id="变更">变更</h2>
+<p>macOS Computer Use 通过 LaunchServices 以 <code>DSH Computer Use.app</code> 运行。终端或 Desktop 启动器的辅助功能和屏幕录制授权不赋予 helper 权限。源码准备会构建并签名应用；安装版需要预构建的应用及 <code>current.json</code> 记录。自定义 <code>helperPath</code> 指向裸原生二进制的启动方式不再受支持。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>升级 Computer Use 包后重启 DSH。在 Computer Use 插件页按 macOS 提示，给 <code>DSH Computer Use.app</code> 授予辅助功能和屏幕录制权限。</li>
+<li>删除过时的 <code>helperPath</code> 覆盖配置或 <code>DSH_CUA_HELPER</code> 值，使用自动准备。使用自定义构建时，将其指向完整应用包内的 <code>DSH Computer Use.app/Contents/MacOS/dsh-cua-native</code> 可执行文件。</li>
+<li>恢复原生应用任务前，确认权限页显示 <code>DSH Computer Use.app</code>，且两项权限均已允许。具体目标应用仍需另行许可。</li>
+<li>若终端或 Desktop 启动器的这两项权限只用于 Computer Use，可在系统设置中撤销这些旧授权。给 helper 授权不会撤销其他应用已有的权限；模型运行的程序仍遵循启动器的系统权限和 DSH 沙箱策略。</li>
+</ol>
+<p>源码构建使用临时签名，代码变化后可能需要重新授权。正式发布需要保持稳定的 Developer ID 签名身份，并完成分发公证。参见<a href="../../../../../packages/experimental/cua-macos/native/README.zh.md#build-and-service">原生构建说明</a>。</p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent 运行归属使用 ownerAgent · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="agent-运行归属使用-owneragent">Agent 运行归属使用 <code>ownerAgent</code></h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-agent</code> 中的 <code>CreateAgentOptions</code> 和 <code>ResumeAgentOptions</code> 将 <code>parentAgent</code> 替换为 <code>ownerAgent</code>。这影响调用 <code>ctx.agents.create()</code> 或 <code>ctx.agents.resume()</code> 的插件与自定义工厂。该字段指定拥有运行实例的在线 Agent；省略时创建运行时根。</p>
+<p>Session 创建来源仍由 <code>meta.parentSession</code> 记录。嵌套子代理的运行归属者可以是树根，而直接创建者是另一个后代。持久化 Session 字段和格式保持不变。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>将创建和恢复调用中的 <code>parentAgent</code> 选项改名为 <code>ownerAgent</code>，并更新读取或透传该字段的自定义 <code>AgentFactory</code> 实现。继续传入原来的 Agent。</li>
+<li>保持 <code>meta.parentSession</code> 和存储的 <code>parentSession</code> 值不变。不要用运行归属者替换直接创建者。</li>
+<li>针对更新后的包对消费者运行类型检查，再验证创建和恢复后的 <code>ctx.agents.isOwnedBy(id, owner)</code> 与 <code>ctx.agents.roots()</code> 仍报告相同的运行归属关系。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

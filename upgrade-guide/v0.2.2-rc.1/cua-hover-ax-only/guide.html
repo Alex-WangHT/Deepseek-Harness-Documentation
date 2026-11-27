@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>macOS 悬停默认保留系统光标位置 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="macos-悬停默认保留系统光标位置">macOS 悬停默认保留系统光标位置</h1>
+<h2 id="变更">变更</h2>
+<p>在 macOS 上，<code>win.mouseMove(target)</code> 会查找已启用且同时声明 <code>AXShowAlternateUI</code> 和 <code>AXShowDefaultUI</code> 的控件或祖先。找不到时，旧版会移动系统光标，新版默认在发送输入前返回 <code>HOVER_UNAVAILABLE</code>。默认配置下，显式请求移动系统光标时会询问用户是否授权当前会话。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>对已经可用的控件，可执行它声明的动作或直接点击。需要网页悬停时可用浏览器工具。</li>
+<li>如果 profile 设置了 <code>helperPath</code>，请重新构建该 helper，使其支持按请求读取 <code>useSystemPointer</code> 字段，然后重启 profile。</li>
+<li>任务确实需要移动鼠标时，在前台未受遮挡的目标上调用 <code>win.mouseMove(target, { useSystemPointer: true })</code>。用户同意后，本次移动返回 <code>systemPointerMoved: true</code>。之后每次移动系统鼠标仍需显式传 <code>useSystemPointer: true</code>。关闭会话或重启 DSH 后需要重新授权。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

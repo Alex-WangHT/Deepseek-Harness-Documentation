@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>推理 Body Slot 的文本字段 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="推理-body-slot-的文本字段">推理 Body Slot 的文本字段</h1>
+<h2 id="变更">变更</h2>
+<p><code>conversation.chat.reasoning.body</code> 扩展通过新增的 <code>rawText</code> 字段接收模型输出。现有的 <code>text</code> 字段提供 Chat 处理后的显示文本，替代原始输出。<code>running</code> 保持不变。这会影响自定义推理渲染器和翻译包装组件。</p>
+<p><code>conversation.chat.reasoning.content</code> Factory 仍接收 <code>text</code>、<code>running</code> 和可选的 <code>labels</code>。它渲染调用方选定的 Markdown。<a href="../../../../../packages/client/ui-chat/README.zh.md#grouped-rendering">Chat README</a> 介绍了该 Slot。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在普通渲染、翻译请求和未翻译视图中继续读取 <code>text</code>。需要完整模型输出的扩展改为读取 <code>rawText</code>。</li>
+<li>向 Content Factory 传入选定的 <code>text</code> 或其译文，不要重复执行 Chat 的显示处理。</li>
+<li>重新构建扩展，使用每种支持的模型格式验证流式与完成后的渲染、翻译和未翻译视图。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

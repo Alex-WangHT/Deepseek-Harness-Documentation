@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS 锚定菜单 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="css-锚定菜单">CSS 锚定菜单</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-client-ui-primitives</code> 移除 <code>useAnchoredPosition</code> 值导出和 <code>AnchoredPositionOptions</code> 类型导出。<code>Menu</code> 将 <code>getAnchorRect</code> 替换为指向外部触发元素的 <code>anchorRef</code>，或用于按坐标打开菜单的 <code>anchorPoint</code>。导入已移除导出或传入已移除 prop 的自定义 Client UI 必须迁移。</p>
+<p>使用 portal 的菜单通过 CSS Anchor Positioning 跟随锚点。尺寸限制采用布局视口；浏览器缩放和平移时菜单随页面移动，面板可以超出视觉视口，包括键盘打开时。菜单关闭、键盘导航和内部滚动保持可用。浏览器必须支持组件使用的 CSS 锚点定位属性。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>移除 <code>useAnchoredPosition</code> 和 <code>AnchoredPositionOptions</code> 导入。自定义面板为触发元素设置唯一的 <code>anchor-name</code>，将面板的 <code>position-anchor</code> 设置为相同名称，并用 CSS 定义位置和尺寸限制；参见<a href="../../../../../packages/client/ui-model-selection/README.zh.md#understand-the-implementation">模型选择器</a>。</li>
+<li>原 <code>Menu.getAnchorRect</code> 返回触发元素矩形时，改为通过 <code>anchorRef</code> 传入该元素的 ref。由 <code>Menu</code> 渲染的内联 <code>anchor</code> 无需外部 ref。</li>
+<li>原回调为指针手势返回零尺寸矩形时，改为通过 <code>anchorPoint</code> 传入 <code>{ x, y }</code>，坐标与 <code>event.clientX</code>/<code>clientY</code> 或 <code>getBoundingClientRect()</code> 使用相同的客户端视口坐标系。<code>Menu</code> 在打开或坐标变化时执行 Safari 到布局视口的转换；调用方不要自行叠加视觉视口偏移。</li>
+<li>重新构建自定义 Client UI，确认不再使用已移除的导入或 prop。在浏览器缩放前后验证打开、滚动、Escape、焦点恢复和选择。断言应允许超出视觉视口，同时保留布局视口约束及内容访问能力。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

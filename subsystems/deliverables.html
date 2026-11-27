@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>产出物 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-5">子系统参考</a></nav><article>
+<h1 id="产出物">产出物</h1>
+<p>记录一轮交给用户的东西，由 <a href="../../../packages/deliverables/README.zh.md">deliverables 包组</a>拥有：模型通过 <code>present</code> 工具声明的文件，记在一个只写日志的 Session 事件里；这一轮改动的文件，由轮开始和轮结束时的 git 工作树快照对比得出，git 覆盖不到的路径则由文件工具每次编辑前后的整文件捕获得出，用一个只写日志的事件宣告，并在 Session 存活期间由 Host 服务连同每个所列文件在轮开始与轮结束时的对比一起提供。它们只由客户端读取，Web <a href="../../../packages/client/ui-deliverables/README.zh.md">产出物插件</a>在轮末渲染两者。工具行为、快照机制和配置见 <a href="../../../packages/deliverables/tool-present/README.zh.md"><code>tool-present</code></a> 与 <a href="../../../packages/deliverables/workspace-changes/README.zh.md"><code>workspace-changes</code></a> 的包 README。</p>
+<p>源码：<a href="../../../packages/deliverables/tool-present/src/types.ts"><code>packages/deliverables/tool-present/src/types.ts</code></a>、<a href="../../../packages/deliverables/workspace-changes/src/types.ts"><code>packages/deliverables/workspace-changes/src/types.ts</code></a></p>
+<p>补丁调用使用相同的摘要与对比 API。对于 Git 覆盖之外的路径，移动形成源删除与目标新增；停止的提交只贡献实际文件净变化。<a href="../../../packages/deliverables/workspace-changes/README.zh.md#use-this-package">采集规则</a>定义路径选择与观察行为。</p>
+<h2 id="presentedfile一条声明的交付"><code>PresentedFile</code>：一条声明的交付</h2>
+<pre><code>/** A declared filesystem file whose current contents remain at its source path. */
+interface PresentedFile {
+  /** Original absolute path or path relative to the Session working directory. */
+  path: string
+  /** Optional description supplied by the model. */
+  description?: string
+}
+</code></pre>
+<h2 id="workspacechangedfile一个改动的文件"><code>WorkspaceChangedFile</code>：一个改动的文件</h2>
+<pre><code>/** One file changed during a turn, with line counts from git or from the whole-file captures around its file-tool edits. */
+interface WorkspaceChangedFile {
+  /** Path relative to the Session working directory, or an absolute Host path outside it. */
+  path: string
+  /**
+   * Sort key and label: the relative path inside the working directory, a
+   * `../` path for repository files above it, a `~` path under the home
+   * directory, otherwise the absolute path. Always slash-separated.
+   */
+  display: string
+  /** Lines added; zero for a binary or oversized file. */
+  added: number
+  /** Lines deleted; zero for a binary or oversized file. */
+  deleted: number
+  /** Present when git reported the file as binary, or when a captured side holds a NUL byte. */
+  binary?: true
+  /** Present when a captured side exceeded the plugin's `maxFileBytes`; the file is listed without counts or comparison. */
+  oversized?: true
+}
+</code></pre>
+<h2 id="workspacechangessummary一轮的改动摘要"><code>WorkspaceChangesSummary</code>：一轮的改动摘要</h2>
+<pre><code>/** Files changed during one top-level turn, kept on the Host until its Session is disposed. */
+interface WorkspaceChangesSummary {
+  /** The turn whose file changes this summary describes. */
+  turn: number
+  /** The Session working directory `path` values are relative to, as it stood when the turn started. */
+  cwd: string
+  /** Changed files in `display` order, capped at the plugin's `maxFiles`. */
+  files: WorkspaceChangedFile[]
+  /** Complete changed-file count, including files omitted by the cap. */
+  total: number
+  /** Lines added over every changed file, including files omitted by the cap. */
+  added: number
+  /** Lines deleted over every changed file, including files omitted by the cap. */
+  deleted: number
+  /** Git tree ids of the turn-start and turn-end snapshots; absent when no snapshot was taken. */
+  snapshot?: { before: string; after: string }
+}
+</code></pre>
+<h2 id="workspacediffhunk一个-unified-diff-hunk"><code>WorkspaceDiffHunk</code>：一个 unified diff hunk</h2>
+<pre><code>/** One unified-diff hunk with three context lines; every line keeps its `+`, `-`, or space prefix. */
+interface WorkspaceDiffHunk {
+  /** First line of the hunk in the turn-start content, 1-based; a side without lines starts at 1 with zero lines. */
+  oldStart: number
+  /** Lines of the hunk taken from the turn-start content. */
+  oldLines: number
+  /** First line of the hunk in the turn-end content, 1-based; a side without lines starts at 1 with zero lines. */
+  newStart: number
+  /** Lines of the hunk taken from the turn-end content. */
+  newLines: number
+  /** Hunk body in order, each line prefixed with `+`, `-`, or a space. */
+  lines: string[]
+}
+</code></pre>
+<h2 id="workspacefilediff一个文件的对比"><code>WorkspaceFileDiff</code>：一个文件的对比</h2>
+<pre><code>/** The comparison of one listed file's turn-start and turn-end contents, computed when asked for. */
+type WorkspaceFileDiff =
+  | {
+    kind: 'text'
+    /** The listed file's `path`. */
+    path: string
+    /** The listed file's `display`. */
+    display: string
+    /** Whether the file existed at turn start. */
+    before: boolean
+    /** Whether the file existed at turn end. */
+    after: boolean
+    /** Hunks in file order; empty when both sides hold the same lines. */
+    hunks: WorkspaceDiffHunk[]
+    /** True when the line comparison exceeded the plugin's `diffTimeoutMs` and every line is shown as replaced. */
+    coarse: boolean
+  }
+  /** A side git reported as binary or that holds a NUL byte; no lines are served. */
+  | { kind: 'binary'; path: string; display: string }
+  /** A side larger than the plugin's `maxFileBytes`; no lines are served. */
+  | { kind: 'oversized'; path: string; display: string }
+</code></pre>
+<h2 id="workspacechanges提供摘要与对比的-host-服务"><code>WorkspaceChanges</code>：提供摘要与对比的 Host 服务</h2>
+<pre><code>/** Serves the summaries and file comparisons the recorder keeps for live Sessions. */
+interface WorkspaceChanges {
+  /**
+   * The summary announced by one `workspace/changes` event.
+   * @param sessionId - the Session that appended the event.
+   * @param seq - the event's sequence number.
+   * @returns the summary, or undefined once its Session was disposed or when this Host never recorded it.
+   */
+  summary(sessionId: SessionId, seq: number): WorkspaceChangesSummary | undefined
+  /**
+   * Compare one listed file's contents at turn start and turn end.
+   * @param sessionId - the Session that appended the event.
+   * @param seq - the event's sequence number.
+   * @param index - the file's index in the summary's `files`.
+   * @param signal - cancels the reads.
+   * @returns the comparison, or undefined once its Session was disposed, when this Host never recorded it, or when no file has that index.
+   * @throws when a snapshot read fails for a live Session.
+   */
+  diff(sessionId: SessionId, seq: number, index: number, signal: AbortSignal): Promise&lt;WorkspaceFileDiff | undefined&gt;
+}
+</code></pre>
+<h2 id="持久事件与提供的摘要">持久事件与提供的摘要</h2>
+<p><code>tool-present</code> 通过声明合并把 <code>deliverables/presented: { turn; callId; files: PresentedFile[] }</code> 加入 <code>SessionEventMap</code>，每次 <code>present</code> 的最终结果成功时追加一条。<code>workspace-changes</code> 合并 <code>workspace/changes: { turn }</code>，在顶层轮停止时追加；该事件宣告的摘要不在日志里，而是由 <code>workspaceChanges.summary(sessionId, seq)</code> 按事件序号返回，直到 Session 释放，因此 Host 重启后重新打开的对话，先前轮次没有改动文件卡片。<code>workspaceChanges.diff(sessionId, seq, index, signal)</code> 按同样的条件对比一个所列文件。同一轮后来的事件替代先前的，客户端只保留最新一条。生成的<a href="../persistence-catalog.html#deliverablespresented--log-only">持久化目录</a>记录了两处声明位置。两个事件都不会进入模型请求。</p>
+<!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
+<p><a id="cordis-surface"></a></p>
+<h2 id="cordis-api">Cordis 接口</h2>
+<p>以下接口从源码生成，签名保留源码注释。<a href="../cordis-primer.html#dispatch-modes">查阅事件派发模式</a>，或查看<a href="../cordis-api/inherited.html">框架继承接口</a>。</p>
+<p><a id="ctxworkspacechanges--workspacechanges"></a></p>
+<h3 id="ctxworkspacechanges--workspacechanges-1"><code>ctx.workspaceChanges</code> — <code>WorkspaceChanges</code></h3>
+<details class="source-note"><summary>查看接口原文说明</summary><p>Serves the summaries and file comparisons the recorder keeps for live Sessions.</p></details>
+<pre><code>/**
+ * The summary announced by one `workspace/changes` event.
+ * @param sessionId - the Session that appended the event.
+ * @param seq - the event's sequence number.
+ * @returns the summary, or undefined once its Session was disposed or when this Host never recorded it.
+ */
+summary(sessionId: SessionId, seq: number): WorkspaceChangesSummary | undefined
+
+/**
+ * Compare one listed file's contents at turn start and turn end.
+ * @param sessionId - the Session that appended the event.
+ * @param seq - the event's sequence number.
+ * @param index - the file's index in the summary's `files`.
+ * @param signal - cancels the reads.
+ * @returns the comparison, or undefined once its Session was disposed, when this Host never recorded it, or when no file has that index.
+ * @throws when a snapshot read fails for a live Session.
+ */
+diff(sessionId: SessionId, seq: number, index: number, signal: AbortSignal): Promise&lt;WorkspaceFileDiff | undefined&gt;
+</code></pre>
+<p>Types: <a href="core.html">SessionId</a></p>
+<p>Source: <a href="../../../packages/deliverables/workspace-changes/src/types.ts"><code>packages/deliverables/workspace-changes/src/types.ts</code></a></p>
+<!-- END GENERATED cordis-surface -->
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#presentedfile%E4%B8%80%E6%9D%A1%E5%A3%B0%E6%98%8E%E7%9A%84%E4%BA%A4%E4%BB%98">PresentedFile：一条声明的交付</a></li>
+<li class="h2"><a href="#workspacechangedfile%E4%B8%80%E4%B8%AA%E6%94%B9%E5%8A%A8%E7%9A%84%E6%96%87%E4%BB%B6">WorkspaceChangedFile：一个改动的文件</a></li>
+<li class="h2"><a href="#workspacechangessummary%E4%B8%80%E8%BD%AE%E7%9A%84%E6%94%B9%E5%8A%A8%E6%91%98%E8%A6%81">WorkspaceChangesSummary：一轮的改动摘要</a></li>
+<li class="h2"><a href="#workspacediffhunk%E4%B8%80%E4%B8%AA-unified-diff-hunk">WorkspaceDiffHunk：一个 unified diff hunk</a></li>
+<li class="h2"><a href="#workspacefilediff%E4%B8%80%E4%B8%AA%E6%96%87%E4%BB%B6%E7%9A%84%E5%AF%B9%E6%AF%94">WorkspaceFileDiff：一个文件的对比</a></li>
+<li class="h2"><a href="#workspacechanges%E6%8F%90%E4%BE%9B%E6%91%98%E8%A6%81%E4%B8%8E%E5%AF%B9%E6%AF%94%E7%9A%84-host-%E6%9C%8D%E5%8A%A1">WorkspaceChanges：提供摘要与对比的 Host 服务</a></li>
+<li class="h2"><a href="#%E6%8C%81%E4%B9%85%E4%BA%8B%E4%BB%B6%E4%B8%8E%E6%8F%90%E4%BE%9B%E7%9A%84%E6%91%98%E8%A6%81">持久事件与提供的摘要</a></li>
+<li class="h2"><a href="#cordis-api">Cordis 接口</a></li>
+<li class="h3"><a href="#ctxworkspacechanges--workspacechanges-1">ctx.workspaceChanges — WorkspaceChanges</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Provider 与路由准入迁移 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="token-provider-与路由准入迁移">Token Provider 与路由准入迁移</h1>
+<h2 id="变更">变更</h2>
+<p>默认 Token 验证与 HTTP 登录交换迁入 <code>@deepseek-ai/dsh-host-authentication-token</code>。Connection 移除 BrowserAuth、<code>authorizeIndex</code>、<code>authenticatedUrl</code>、<code>requestRejection</code>、<code>ConnectionRequestRejection</code>、<code>peer(id)</code>、<code>createPeer.socketOwned</code>、<code>ConnectionAdmission</code> 与 <code>admitConnection</code>。Token 通过准入后的 <code>webserver/upgrade</code> waterfall 拥有 <code>/api/remote.mux</code> Socket 认领。Cookie 格式与 <code>/connect</code> 保持；有效 v2 Cookie 也可认证页面，不再有页面/API <code>purpose</code> 字段。</p>
+<p>WebServer 注册新增 <code>auth: 'anonymous' | 'required' | 'deny'</code> 或同步选择器，默认 <code>required</code>。此前公开的 handler、resource、回退与 upgrade 需要显式声明匿名。HTTP 与 upgrade handler 通过可选末尾参数接收准入 Peer；resource 保留已有 Peer 参数。Connection 监听器活动时，来源检查也适用于匿名路由。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在 Connection 与 Credentials 旁挂载 Token。手动将 <code>cookieMaxAgeDays</code> 从 <code>connection.config</code> 移到 <code>authentication-token.config</code>。旧位置的值不生效，既不会自动迁移，也不会被拒绝；未配置 Token 的值时采用30天。</li>
+<li>检查 <code>webServer.register</code>、<code>registerFallback</code> 与 <code>registerUpgrade</code> 调用。直接管理 handler 还必须要求 owner Peer。受保护路由保持认证要求；免凭据资源与登录端点声明 <code>auth: 'anonymous'</code>，禁止访问的路由声明 <code>auth: 'deny'</code>。改变裸回退 handler 策略时改为 <code>{ handler, auth }</code>。为所有预期 authority 检查 <code>trustedHosts</code>，包括公开资源。</li>
+<li>移除页面适配器的 <code>purpose</code> 与重复认证调用。使用 <code>(req, res, peer?)</code>、<code>(req, socket, head, peer?)</code> 或 <code>resource(request, peer?)</code> 传入的 Peer，并为该 Peer 渲染受保护页面。可信进程内 <code>readResource(request, peer)</code> 仍使用显式 Peer，不检查来源或 Cookie，但遵守 <code>deny</code>。</li>
+<li><code>printUrl</code>、<code>openBrowser</code> 与 <code>publicUrl</code> 保留在 WebApp。WebApp 就绪后触发 <code>webserver/entry-url(baseUrl, entries)</code>；监听器追加 <code>{ label, url, open }</code>。WebApp 按序打印入口，并在非 SSH 下打开首个允许自动打开的入口。没有入口就不输出、不打开。Token 贡献签名 URL，不依赖 WebApp。自定义 HTTP 载体在路由前保留 <code>webserver/request</code>。</li>
+<li>Provider 注入 <code>connection</code> 与 <code>connection.authentication</code>，保存 <code>createPeer({ principal, interactions })</code> 结果，并调用 <code>ctx.connection.authentication.register(provider)</code>。<code>browserPeer</code> 保留给可信进程内调用。使用 <code>admit</code> 替代 <code>requestRejection</code>。无人作出准入决策时，<code>required</code> 返回503，<code>anonymous</code> 允许访问。</li>
+<li>发起所有 <code>webserver/*</code> 事件时传入 WebServer 作为 thisArg，包括 <code>index-inject</code> 与 <code>entry-url</code>。普通监听器遵循 <code>webServer</code> isolation；<code>global: true</code> 跳过过滤。在准入后、协议处理前运行 upgrade 中间件，并等待 <code>next()</code>。Token 仅在 <code>/api/remote.mux</code> 上认领自己的 API Peer。</li>
+<li>验证根 Token 登录、已有 Cookie、v2 页面访问、HTTP/WS、<code>/connect</code>、匿名资源及来源拒绝403。重复 mux Socket 仍返回409；所属 Socket 关闭时先撤销凭据，再释放 Peer。只有根 Token query 执行凭据交换。Token 加载失败不授予受保护访问。</li>
+<li>自定义 Desktop shell/Host 一同更新：每进程凭据在 ready 前通过私有 IPC 交付；主进程使用 <code>authenticationCookie</code> 与普通 Host URL。凭据不得进入 renderer。Desktop 也可挂载 Token。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>系统章节与自定义集成 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="系统章节与自定义集成">系统章节与自定义集成</h1>
+<h2 id="变更">变更</h2>
+<p>后续 <code>system/message</code> 事件包含章节更新，而非完整提示词。消费方必须保留所有仍存活的系统消息。接受的组装会将来源文本和顺序与日志状态比较；仅当来源已提交且没有剩余活跃注册时，清理才会产生退役通知。被拒绝的组装不提交任何内容。不含 <code>source.sections</code> 的旧式消息仍可读取；下一次模型尝试会以当前章节替换初始系统节点，并清空后续系统消息，与压缩之后相同。</p>
+<p><code>section()</code> 接受重复名称：最近的可见作用域优先，其次是该作用域内最后一个活跃注册。清理覆盖后会恢复下一个定义。Plan mode 保留条件指令，并追加 active/inactive 状态更新。</p>
+<p>章节在插值后去除首尾空白，保存为独立文本块；系统服务不插入空白分隔符。每个 active 记录都有指向其实际文本的 <code>contentIndex</code>，包括空文本更新；retired 记录不提供该字段。可选的 <code>noticeIndex</code> 数组标识属于该来源的替换和退役文本块。整段提示词的替代通知保持无归属。通知也会去除首尾空白；退役通知必须非空。</p>
+<p>压缩根据已记录的指令为选中对话生成摘要。下一次模型尝试之前，普通系统消息替换操作先清空后续系统更新，包括选区外的更新，再将当前来源写入初始系统节点。空闲期间的检查视图保留旧指令，直到该次尝试。不需要额外的消息投影或 Session 事件类型。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>保持章节名称稳定，为独立指令使用不同名称。仅在覆盖场景中复用名称。指令适用期间保持注册活跃；清理注册以撤回来源。可选地提供字面量 <code>retirement</code> 文本和 <code>replacement</code> 通知；空 replacement 会省略该通知。在两次准入之间清理并重新注册且不改变生效文本时，不会产生多余更新。</li>
+<li>更新自定义 transcript、SDK、适配器和查看器消费方，以累计章节，并使用上述索引区分实际文本和通知。保留章节内部有意义的空白；不要用纯空白章节充当分隔符。适配器在格式化请求时选择分隔符。已有日志文本不变；此前未裁剪的文本可能收到一次规范化更新。</li>
+<li>自定义组合必须在使用 <code>system-prompt</code> 前加载 <code>session-projection</code>。自定义循环不再消费 <code>systemMessages</code>，而是在每次模型尝试前（包括溢出重试）调用 <code>PromptAssembly.systemUpdates(retry)</code>，并按顺序、不让出执行地将返回的每个 <code>{ message, intent }</code> 追加为 <code>system/message</code> 事件。首次尝试传入 <code>false</code>，之后的尝试传入 <code>true</code>；之后的尝试只会得到压缩所要求的重建。重试复用已有组装。详见<a href="../../../../../packages/core/agent-loop/README.zh.md#understand-the-implementation">循环准入</a>。</li>
+<li>验证未变化的章节不发送消息，变化的章节发送更新，且最后一个可见注册被清理后发送一次退役通知。移除 persona 覆盖后，确认父级 persona 生效。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

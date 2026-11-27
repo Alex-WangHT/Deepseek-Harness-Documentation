@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图片读取请求需携带完整附件引用 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="图片读取请求需携带完整附件引用">图片读取请求需携带完整附件引用</h1>
+<h2 id="变更">变更</h2>
+<p>在 0.2.1-rc.3 中，<code>session/attachment</code> 接收 <code>{ sessionId, attachmentId }</code>，并在请求中的 Session 历史里查找完整图片引用。现在，请求必须使用 <code>{ sessionId, attachment: ref }</code>，其中 <code>ref</code> 是包含 <code>attachmentId</code>、<code>mediaType</code>、<code>bytes</code>、<code>width</code> 和 <code>height</code> 的 <code>ImageAttachmentRef</code>。Client 的 <code>session.readAttachment()</code> 也改为接收完整引用，不再只接收 ID。</p>
+<p>Host 把该引用交给已有的 <code>AttachmentStore.readImage(ref)</code>，将 ID、实际格式、字节数、宽度和高度与存储对象校验。响应仍为 <code>{ attachment, data }</code>，<code>data</code> 包含 base64 字节。响应保留传入引用，包括可选的 <code>name</code> 和 <code>originalDimensions</code>；这两个字段是调用方提交的显示信息，不根据文件校验。对象缺失、损坏或与引用不符时会明确失败。</p>
+<p>连接身份认证和 Gateway 权限检查仍然适用。任何有权为请求中的 <code>sessionId</code> 调用该接口的身份，都可以读取同一存储中的图片，包括仅被其他 Session 引用或未被任何 Session 引用的图片。处理函数不检查图片关联或 Session 是否存在，授权通过后不再因 Session 不存在而返回 <code>session/not-found</code>。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>把 wire 调用从 <code>{ sessionId, attachmentId: ref.attachmentId }</code> 改为 <code>{ sessionId, attachment: ref }</code>，使用消息图片块中的完整引用。把 Client 调用从 <code>session.readAttachment(ref.attachmentId)</code> 改为 <code>session.readAttachment(ref)</code>。</li>
+<li>把返回的 <code>name</code> 和 <code>originalDimensions</code> 视为调用方的显示信息。只有 ID、媒体类型、字节数、宽度和高度会与存储对象校验。</li>
+<li>如果部署依赖 Session 关联来隔离图片，请在升级前改用独立 Host 实例及各自的 <code>DSH_HOME</code> 目录。随附组合不会在一个 Host 内按 Session 选择独立存储。Gateway 权限约束接口调用，不约束图片的 Session 关联。</li>
+<li>确认获准调用的请求可以凭完整引用读取其 Session 中没有记录的图片，即使该 Session 不存在也可以读取。Gateway 拒绝的请求、缺失图片和固有元数据不符的引用必须失败。已有 Session 日志和存储图片无需迁移。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

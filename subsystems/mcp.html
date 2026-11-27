@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-5">子系统参考</a></nav><article>
+<h1 id="mcp">MCP</h1>
+<h2 id="摘要">摘要</h2>
+<p>模型上下文协议（Model Context Protocol，MCP）让模型使用外部服务器提供的工具。每个已配置服务器都会提供普通 Harness 工具，支持取消、权限检查、结果记录和受支持的图像输出。调用方作用域中配置了服务器时，共享工具负责发现和读取资源，服务器指令则加入已记录的系统提示词。官方 SDK 协商现代或受支持的旧版协议。本参考页介绍 MCP 包组的职责、作用域和组合选择；服务器配置由<a href="../../../packages/mcp/mcp-client/README.zh.md">客户端 README</a> 维护。</p>
+<h2 id="目录">目录</h2>
+<ul>
+<li><a href="#configuration">配置</a></li>
+<li><a href="#responsibilities-and-scope">职责与作用域</a></li>
+<li><a href="#protocol-and-results">协议与结果</a></li>
+<li><a href="#resources-and-instructions">资源与指令</a></li>
+<li><a href="#resource-provider-types">资源提供方类型</a></li>
+<li><a href="#limits">限制</a></li>
+<li><a href="#further-reading">延伸阅读</a></li>
+</ul>
+<hr>
+<p><a id="configuration"></a></p>
+<h2 id="配置">配置</h2>
+<p>MCP 服务器需要主动配置。在目标 Cordis 作用域中，为每台服务器配置一个 <code>@deepseek-ai/dsh-mcp-client</code> 条目。每个随附 profile 都提供<a href="tools.html">工具注册表</a>，并统一挂载共享资源服务一次；用户只需配置客户端条目。调用方没有可见的已配置服务器时，在 native 或 PTC 模式下都不会获得 MCP 提示词文本或工具。</p>
+<p>Web 与 Desktop profile 还统一挂载一次 <a href="../../../packages/mcp/mcp-manager/README.zh.md">MCP 服务器管理器</a>。它运行通过 Settings 配置的服务器，以及已安装插件在自身生命周期内注册的服务器，并向 Remote 客户端提供它们的状态、重启与探测操作。注册 OAuth 服务器的插件通过 <a href="../../../packages/mcp/mcp-account/README.zh.md"><code>dsh-mcp-account</code></a> 的 <code>ctx.mcpAccounts</code> 注册账号，使其显示在<strong>插件</strong>页面上。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>选择</th>
+<th>配置维护位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>服务器身份、本地进程或 HTTP 端点、凭据和进程环境</td>
+<td><a href="../../../packages/mcp/mcp-client/README.zh.md#use-this-package">客户端配置</a></td>
+</tr>
+<tr>
+<td>工具与资源请求超时、启动失败策略和重连</td>
+<td><a href="../../../packages/mcp/mcp-client/README.zh.md#use-this-package">客户端配置</a></td>
+</tr>
+<tr>
+<td>资源发现与读取</td>
+<td>随附 profile 已包含 <a href="../../../packages/mcp/mcp-resources/README.zh.md#use-this-package">MCP 资源服务</a>；该服务没有配置字段</td>
+</tr>
+<tr>
+<td>服务器指令大小限制</td>
+<td>客户端 <code>maxInstructionBytes</code>；组合提供<a href="system-prompt.html">系统提示词装配</a></td>
+</tr>
+<tr>
+<td>权限决策和受支持的图像输出</td>
+<td><a href="tools.html">工具执行</a>和<a href="attachment.html">附件</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>协议协商遵循 SDK 支持的修订版；产品没有强制指定协议修订版的设置。<a href="../config-catalog.html#deepseek-aidsh-mcp-client">配置目录</a> 列出客户端接受的字段和默认值。</p>
+<hr>
+<p><a id="responsibilities-and-scope"></a></p>
+<h2 id="职责与作用域">职责与作用域</h2>
+<p>客户端是每服务器一个的连接插件，也是 Harness 工具注册表的消费者。它不发布共享的 <code>ctx.mcp</code> 服务；管理器为其挂载的宿主全局服务器发布 <code>ctx.mcpManager</code>。外部服务器实现 MCP 操作；SDK 拥有协议交换；客户端将发现的工具适配到 Harness 执行过程。</p>
+<p><code>mcp-resources</code> 拥有共享资源工具，并在调用方作用域中选择提供方。每个 MCP 客户端通过自己的连接提供资源操作。作用域中的首个提供方启用本地共享工具，移除最后一个提供方时移除这些工具；继承的提供方仍然可见。服务独立于任何单一客户端拥有这些工具注册。只要可见的客户端条目保持激活，连接失败就不会移除共享资源工具。</p>
+<p>配置的 <code>serverName</code> 在注册作用域内标识服务器。同一作用域中的两个条目不能占用相同名称；不同 Agent 作用域可以复用该名称。公开工具名包含配置的服务器名称，因此不同服务器的同名工具仍可区分。注册副作用拥有名称和已发现工具；插件释放时关闭连接并移除其贡献。</p>
+<p><a href="../../../packages/experimental/computer-use-cua-driver-native/README.zh.md">原生 Cua Driver 提供方</a> 复用客户端导出的结果适配器，无需打开 MCP 连接。桌面提供方选择属于<a href="computer-use.html">计算机使用子系统</a>。</p>
+<hr>
+<p><a id="protocol-and-results"></a></p>
+<h2 id="协议与结果">协议与结果</h2>
+<p>stdio 和 Streamable HTTP 都使用官方 SDK 的协商、发现、协议校验和取消机制。工具列表变化通过旧版通知或现代订阅触发发现。刷新失败时保留上一代工具；连接恢复遵循<a href="../../../packages/mcp/mcp-client/README.zh.md#use-this-package">客户端生命周期</a>。</p>
+<p>结果适配器为程序化调用方保留规范 MCP JSON，并准备普通工具内容。受支持的图像使用附件系统；不受支持的富内容产生明确的文本诊断。服务器 <code>isError</code> 结果与请求失败抛出 <code>McpToolError</code>，其 code 告诉调用方请求结果是否已知，例如 <code>MCP_TOOL_ERROR</code>、<code>MCP_CONNECTION_CLOSED</code> 或 <code>MCP_TIMEOUT</code>；客户端 README 列出全部 code。工具注册表仍决定策略失败和结果替换。<a href="tools.html">工具契约</a> 维护记录和最终呈现规则；<a href="../../../packages/mcp/mcp-client/README.zh.md#use-this-package">客户端结果参考</a> 维护 MCP 特有的投影细节。</p>
+<hr>
+<p><a id="resources-and-instructions"></a></p>
+<h2 id="资源与指令">资源与指令</h2>
+<p>资源调用必须显式指定配置的服务器名称。系统提示词组装服务可用时，资源服务从派发所用的同一注册表列出调用方可见的名称，包括没有工具或指令的服务器。共享注册表在分发前，于调用 Agent 的作用域中解析该名称；不可用的服务器会在发出网络请求前失败。发现和读取均按需执行，也支持只提供资源而不提供工具的服务器。<a href="../../../packages/mcp/mcp-resources/README.zh.md">资源包</a> 维护分页和内容渲染规则；其生成的工具 schema 位于<a href="../tool-catalog.html#deepseek-aidsh-mcp-resources">工具目录</a>。</p>
+<p>资源提供方仍由连接拥有。作用域释放时移除注册；MCP 客户端控制取消和恢复。规范结果为程序化调用方保留完整 JSON，文本投影则以描述替换二进制 blob。返回的文本进入普通工具历史；服务器连接本身不会触发内容读取。</p>
+<p>组合包含系统提示词装配时，客户端将非空白的服务器指令发布为带服务器归属的作用域章节。指令保持字面文本，并在发布前通过配置的大小限制。替换连接仅在发现成功后发布指令；缺少指令时不添加章节。<a href="system-prompt.html">系统提示词子系统</a> 维护装配与记录规则。</p>
+<hr>
+<p><a id="resource-provider-types"></a></p>
+<h2 id="资源提供方类型">资源提供方类型</h2>
+<p>连接提供方接收一个操作与原始工具执行对象，其中包含调用方和取消信号。</p>
+<pre><code>/** One supported resource operation, with server-owned cursors and URIs. */
+type McpResourceRequest =
+  | { method: 'resources/list' | 'resources/templates/list'; cursor?: string }
+  | { method: 'resources/read'; uri: string }
+</code></pre>
+<pre><code>/** One configured server's resource access, owned by its MCP connection plugin. */
+interface McpResourceProvider {
+  /**
+   * Run an operation against one live connection generation. The resource tools
+   * dispatch in parallel, so one provider may receive several concurrent requests;
+   * each must settle independently.
+   * @param request - MCP resource method and parameters.
+   * @param exec - caller identity and cancellation for this invocation.
+   * @returns the protocol result as lossless JSON.
+   */
+  request(request: McpResourceRequest, exec: ToolExecution): Promise&lt;JsonValue&gt;
+}
+</code></pre>
+<hr>
+<p><a id="limits"></a></p>
+<h2 id="限制">限制</h2>
+<p>不支持 MCP 提示词模板、人工输入征询、基于任务的执行和资源订阅。资源工具需要调用方可见的已配置服务器；二进制资源保留为程序化数据，模型接收其文本描述。没有工具能力的服务器以空工具集连接。连接和发现超时遵循 SDK；客户端没有对应的独立设置。</p>
+<hr>
+<p><a id="further-reading"></a></p>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><a href="../../../packages/mcp/README.zh.md">MCP 包组</a> — 包入口。</li>
+<li><a href="../../../packages/mcp/mcp-resources/README.zh.md">MCP 资源</a> — 共享工具与资源提供方语义。</li>
+<li><a href="../../../packages/mcp/mcp-manager/README.zh.md">MCP 管理器</a> — 通过 Settings 配置与插件注册的服务器、状态及 Remote 操作。</li>
+<li><a href="../../../packages/mcp/mcp-resources/README.zh.md">资源可见性参考</a> — profile 统一挂载及由已配置服务器决定的可见性。</li>
+<li><a href="../user/guide/mcp-memory.html">第三方记忆服务器</a> — 产品配置指南。</li>
+<li><a href="../../../packages/mcp/mcp-client/README.zh.md">协议协商参考</a> — SDK 职责与兼容性决策。</li>
+<li><a href="../../../packages/experimental/cua-mcp/README.zh.md">Computer Use MCP 服务器</a> — DSH 作为 MCP stdio 服务器向其他 harness 提供 Computer Use 程序。</li>
+</ul>
+<!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
+<p><a id="cordis-surface"></a></p>
+<h2 id="cordis-api">Cordis 接口</h2>
+<p>以下接口从源码生成，签名保留源码注释。<a href="../cordis-primer.html#dispatch-modes">查阅事件派发模式</a>，或查看<a href="../cordis-api/inherited.html">框架继承接口</a>。</p>
+<p><a id="ctxmcpaccounts--mcpaccounts"></a></p>
+<h3 id="ctxmcpaccounts--mcpaccounts-1"><code>ctx.mcpAccounts</code> — <code>McpAccounts</code></h3>
+<details class="source-note"><summary>查看接口原文说明</summary><p>Shows each connector's MCP server account in the connector account registry.</p></details>
+<pre><code>/**
+ * Show one connector's server account on its bundle page for as long as the returned disposer has not run. The
+ * account's key is `mcp:&lt;server&gt;`.
+ * @param registration - the server name, the bundle package, and the connector's text.
+ * @returns the registry's idempotent disposer, which withdraws the account.
+ * @throws when another account already uses the server or the package.
+ */
+register(registration: McpAccountRegistration): () =&gt; void
+</code></pre>
+<p>Source: <a href="../../../packages/mcp/mcp-account/src/index.ts"><code>packages/mcp/mcp-account/src/index.ts</code></a></p>
+<p><a id="ctxmcpclienthost--mcpclienthost"></a></p>
+<h3 id="ctxmcpclienthost--mcpclienthost-1"><code>ctx.mcpClientHost</code> — <code>McpClientHost</code></h3>
+<details class="source-note"><summary>查看接口原文说明</summary><p>Validates, mounts, probes, and authorizes MCP servers for the plugin that manages them.</p></details>
+<pre><code>/**
+ * Resolve a server configuration and refuse what an instance would refuse when it starts.
+ * @param input - server configuration before defaults.
+ * @param path - configuration path naming the server; every failure message starts with it.
+ * @returns the resolved configuration.
+ * @throws when the server name, a field, a template token, the reconnect policy, or OAuth beside an Authorization
+ *   header is invalid.
+ */
+validate(input: ConfigInput, path: readonly string[]): Config
+
+/**
+ * Mount one server instance below the host. The instance registers its tools and holds its `serverName` until disposed.
+ * @param config - resolved server configuration, usually from {@link McpClientHost.validate}.
+ * @returns the instance's activation and disposal.
+ */
+mount(config: Config): McpServerInstance
+
+/**
+ * Probe a server without mounting it: resolve its templates, connect, list its tools, and close.
+ * @param config - resolved server configuration; its startup budget does not bound the probe.
+ * @param options - whole-probe budget, listing caps, and cancellation signal.
+ * @returns the connect and list outcome with the cleanup result.
+ * @throws for invalid options, malformed templates, or a missing required credentials provider.
+ */
+probe(config: Config, options?: McpProbeOptions): Promise&lt;McpProbeResult&gt;
+
+/**
+ * Create the explicit OAuth authorization owner of one server.
+ * @param config - resolved Streamable HTTP configuration with OAuth.
+ * @param changed - called after each change of the owner's attempt view.
+ * @returns the owner; its caller retires and disposes it.
+ */
+authorization(config: StreamableHttpConfig &amp; { oauth: McpOAuthConfig }, changed: () =&gt; void): McpOAuthAuthorization
+</code></pre>
+<p>Source: <a href="../../../packages/mcp/mcp-client/src/host.ts"><code>packages/mcp/mcp-client/src/host.ts</code></a></p>
+<p><a id="ctxmcpmanager--mcpservermanager"></a></p>
+<h3 id="ctxmcpmanager--mcpservermanager-1"><code>ctx.mcpManager</code> — <code>McpServerManager</code></h3>
+<details class="source-note"><summary>查看接口原文说明</summary><p>The manager service. Reconciliation and <code>restart</code> serialize instance replacement. Probes run independently and are cancelled before replacement or disposal waits for their cleanup.</p></details>
+<pre><code>/**
+ * Read configured and registered servers and retained runtime records without mounting or probing.
+ * @returns configured entries in document order, then registered entries, then retained records for removed entries.
+ */
+list(): McpManagedServerView[]
+
+/**
+ * Contribute one server for the calling plugin's lifetime. A registered
+ * entry is enabled while registered; its removal awaits the instance's
+ * unmount, so plugin disposal withdraws the server's tools before settling.
+ * @param name - server key and tool namespace, unique across configured and registered servers.
+ * @param entry - transport, endpoint, and budgets, validated like a configured entry.
+ * @returns an idempotent disposer that removes the registration.
+ * @throws when the name is taken, the entry is invalid, or the manager is disposed.
+ */
+register(name: string, entry: McpServerRegistration): () =&gt; void
+
+/**
+ * Stream server views for a management surface: the current list on
+ * subscription, then the complete list again after each status or entry change.
+ * @param signal - subscription lifetime; aborting ends only this stream.
+ * @returns coalesced server lists until the subscriber or the manager stops.
+ */
+@Remote({ mode: 'stream' }) async* watch(signal: AbortSignal): AsyncIterable&lt;McpManagedServerView[]&gt;
+
+/**
+ * Rebuild one server from its current entry: dispose the live instance (if
+ * any) and mount a fresh one with a fresh reconnect budget. Incomplete
+ * cleanup blocks replacement until the Host restarts.
+ * @param name - the configured or registered server key.
+ * @throws when the manager is disposed, no such entry exists, or cleanup is incomplete.
+ */
+@Remote async restart(name: string): Promise&lt;void&gt;
+
+/**
+ * Probe one server for a management surface; see {@link McpServerManager.probe}.
+ * @param name - the configured or registered server key.
+ * @param signal - caller cancellation.
+ * @returns the stage-classified probe outcome and independent cleanup result.
+ */
+@Remote('probe') probeFromClient(name: string, signal: AbortSignal): Promise&lt;McpProbeResult&gt;
+
+/**
+ * Probe one configured server without touching its live instance: resolve
+ * the entry's templates, connect, list tools, close. A disabled entry can be
+ * probed — that is how a management surface tests it before enabling.
+ * Configuration changes and manager disposal cancel the probe.
+ * @param name - the configured or registered server key.
+ * @param options - probe budget, listing caps, and abort signal.
+ * @returns the stage-classified probe outcome and independent cleanup result.
+ * @throws when the manager is disposed, the entry is absent or changing, cleanup is
+ * incomplete, options are invalid, or a required credentials provider is missing.
+ */
+async probe(name: string, options?: McpProbeOptions): Promise&lt;McpProbeResult&gt;
+
+/**
+ * Start explicit OAuth authorization, retaining the active grant until a successful commit.
+ * @param name - configured or registered OAuth entry, including disabled entries.
+ * @returns current attempt progress; absent services, changing entries, or failed cleanup reject.
+ */
+async startAuthorization(name: string): Promise&lt;McpOAuthAttemptView&gt;
+
+/**
+ * Cancel the selected attempt and drain its work; an admitted credential commit completes.
+ * @param name - managed entry.
+ * @param id - selected attempt; stale or absent attempts are ignored.
+ */
+async cancelAuthorization(name: string, id: McpOAuthAttemptId): Promise&lt;void&gt;
+
+/**
+ * Drain authorization, probes, and connections before deleting the local grant; retain client registration.
+ * A configuration change before deletion preserves the grant and rejects.
+ * @param name - configured or registered OAuth entry; cleanup failure preserves the grant and blocks replacement.
+ */
+async signOut(name: string): Promise&lt;void&gt;
+</code></pre>
+<p>Source: <a href="../../../packages/mcp/mcp-manager/src/index.ts"><code>packages/mcp/mcp-manager/src/index.ts</code></a></p>
+<p><a id="ctxmcpresources--mcpresourceruntime"></a></p>
+<h3 id="ctxmcpresources--mcpresourceruntime-1"><code>ctx.mcpResources</code> — <code>McpResourceRuntime</code></h3>
+<details class="source-note"><summary>查看接口原文说明</summary><p>Scoped resource access plus three tools shared by configured MCP servers.</p></details>
+<pre><code>/**
+ * Register one server and expose resource tools while that scope has providers.
+ * @param server - configured server name, unique in this scope.
+ * @param provider - connection-owned resource operations.
+ * @returns the effect disposer for this exact registration.
+ */
+register(server: string, provider: McpResourceProvider): () =&gt; void
+</code></pre>
+<p>Source: <a href="../../../packages/mcp/mcp-resources/src/index.ts"><code>packages/mcp/mcp-resources/src/index.ts</code></a></p>
+<p><a id="mcp-manager-events"></a></p>
+<h3 id="mcp-manager-events-1"><code>mcp-manager/*</code> events</h3>
+<p><a id="mcp-managerstatus--parallel"></a></p>
+<h4 id="mcp-managerstatus--parallel-1"><code>mcp-manager/status</code> — parallel</h4>
+<details class="source-note"><summary>查看接口原文说明</summary><p>A managed server's connection status or authorization view changed; read <code>list()</code> for the current authorization view. Emitted while the manager is live and either the entry is configured or registered, or a runtime record remains. Removed entries may emit cleanup failures; <code>watch</code> and <code>list()</code> report removals. Lifecycle operations do not wait for listeners. Synchronous throws and returned promise rejections are logged without skipping other listeners.</p></details>
+<pre><code>/**
+ * A managed server's connection status or authorization view changed;
+ * read `list()` for the current authorization view. Emitted while the
+ * manager is live and either the entry is configured or registered, or a
+ * runtime record remains. Removed entries may emit cleanup
+ * failures; `watch` and `list()` report removals.
+ * Lifecycle operations do not wait for listeners. Synchronous throws and
+ * returned promise rejections are logged without skipping other listeners.
+ * @param name - the configured `servers` key or registered name.
+ * @param status - the status now current for that server.
+ * @mode parallel
+ */
+'mcp-manager/status'(name: string, status: McpManagedServerStatus): void | Promise&lt;void&gt;
+</code></pre>
+<p>Source: <a href="../../../packages/mcp/mcp-manager/src/types.ts"><code>packages/mcp/mcp-manager/src/types.ts</code></a></p>
+<!-- END GENERATED cordis-surface -->
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E6%91%98%E8%A6%81">摘要</a></li>
+<li class="h2"><a href="#%E7%9B%AE%E5%BD%95">目录</a></li>
+<li class="h2"><a href="#%E9%85%8D%E7%BD%AE">配置</a></li>
+<li class="h2"><a href="#%E8%81%8C%E8%B4%A3%E4%B8%8E%E4%BD%9C%E7%94%A8%E5%9F%9F">职责与作用域</a></li>
+<li class="h2"><a href="#%E5%8D%8F%E8%AE%AE%E4%B8%8E%E7%BB%93%E6%9E%9C">协议与结果</a></li>
+<li class="h2"><a href="#%E8%B5%84%E6%BA%90%E4%B8%8E%E6%8C%87%E4%BB%A4">资源与指令</a></li>
+<li class="h2"><a href="#%E8%B5%84%E6%BA%90%E6%8F%90%E4%BE%9B%E6%96%B9%E7%B1%BB%E5%9E%8B">资源提供方类型</a></li>
+<li class="h2"><a href="#%E9%99%90%E5%88%B6">限制</a></li>
+<li class="h2"><a href="#%E5%BB%B6%E4%BC%B8%E9%98%85%E8%AF%BB">延伸阅读</a></li>
+<li class="h2"><a href="#cordis-api">Cordis 接口</a></li>
+<li class="h3"><a href="#ctxmcpaccounts--mcpaccounts-1">ctx.mcpAccounts — McpAccounts</a></li>
+<li class="h3"><a href="#ctxmcpclienthost--mcpclienthost-1">ctx.mcpClientHost — McpClientHost</a></li>
+<li class="h3"><a href="#ctxmcpmanager--mcpservermanager-1">ctx.mcpManager — McpServerManager</a></li>
+<li class="h3"><a href="#ctxmcpresources--mcpresourceruntime-1">ctx.mcpResources — McpResourceRuntime</a></li>
+<li class="h3"><a href="#mcp-manager-events-1">mcp-manager/* events</a></li></ul></nav></aside></main>
+</body>
+</html>

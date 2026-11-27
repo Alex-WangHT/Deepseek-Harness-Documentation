@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experimental 插件的失败带上错误 code · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="experimental-插件的失败带上错误-code">Experimental 插件的失败带上错误 code</h1>
+<h2 id="变更">变更</h2>
+<p>CUA、browser-use、Cua Driver、worktree、Ralph、终端、OAR 子 agent、Liveshare、Claude Code 与 Codex hook，以及 claude-code-mods 插件的工具失败现在会在 <code>tool/result</code> 上记录 <code>error: { name, code }</code>；此前这些结果大多没有 <code>error</code>。各<a href="../../../../../packages/experimental/README.zh.md">包 README</a> 列出了每个类和 code。</p>
+<p>在进程内处理这些失败的代码会看到以下变化：</p>
+<ul>
+<li><code>@deepseek-ai/dsh-cua</code> 的 <code>NativeError</code> 与 <code>@deepseek-ai/dsh-experimental-subagent-oar</code> 的 <code>OarFailure</code> 现在继承 <code>@deepseek-ai/dsh-error</code> 的 <code>HarnessError</code>。<code>NativeError</code> 的 name、code 与 <code>CODE: message</code> 文本不变。<code>OarFailure</code> 去掉了 <code>stage</code> 与 <code>category</code> 字段；同样的摘要保留在 <code>message</code> 中，<code>code</code> 标明阶段。OAR 运行开始前的取消改为以 name 为 <code>AbortError</code> 的 <code>DOMException</code> 拒绝，不再是 <code>OarFailure</code>。</li>
+<li><code>@deepseek-ai/dsh-experimental-browser-use-stagehand-native</code> 的 <code>StagehandDrainError</code> 现在继承 <code>StagehandError</code>，code 为 <code>STAGEHAND_CLEANUP_FAILED</code>。</li>
+<li><code>@deepseek-ai/dsh-experimental-browser-use-runtime</code> 的 <code>SessionResources.dispose()</code> 改为以 <code>BrowserSessionError</code>（<code>BROWSER_CLEANUP_FAILED</code>）拒绝，其 <code>cause</code> 是此前直接抛出的 <code>AggregateError</code>；<code>instanceof AggregateError</code> 不再成立。</li>
+<li>Liveshare 的 guard 函数改为返回 <code>{ reason, info }</code>，不再返回原因字符串。</li>
+<li>改为抛出 <code>ToolArgsError</code> 的参数失败，模型看到的 message 前多了 <code>invalid arguments: </code>；为不支持图片输入的模型请求 CUA 截图时，message 前多了 <code>MODEL_DOES_NOT_SUPPORT_IMAGES: </code>。</li>
+</ul>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>如果分析或重试规则读取 <code>tool/result</code> 的 <code>error</code>，按包 README 补充新的 name 与 code。较早的 Session 日志中这些结果仍没有 <code>error</code>。</li>
+<li>把对 <code>SessionResources.dispose()</code> 拒绝值的 <code>instanceof AggregateError</code> 检查改为 <code>instanceof BrowserSessionError</code>，并从 <code>error.cause.errors</code> 读取各个失败。</li>
+<li>把读取 <code>OarFailure.stage</code> 或 <code>category</code> 的代码改为读取 <code>error.code</code>。</li>
+<li>如果代码在 <code>NativeError</code>、<code>OarFailure</code> 或 <code>StagehandDrainError</code> 之前捕获 <code>HarnessError</code>，在处理方式不同的地方把具体类的检查移到前面。</li>
+<li>用 <code>pnpm run typecheck</code> 和自己的失败路径测试确认迁移完成。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

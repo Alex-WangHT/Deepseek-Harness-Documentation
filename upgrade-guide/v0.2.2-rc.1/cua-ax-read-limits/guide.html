@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>macOS AX 树读取范围 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="macos-ax-树读取范围">macOS AX 树读取范围</h1>
+<h2 id="变更">变更</h2>
+<p>macOS 的默认节点数从 2000 增至 5000，默认深度从 25 增至 50。窗口中有更多节点可访问时，读取可能耗时更长，输出到模型的文本也可能增加。</p>
+<p><code>maxElements</code> 和 <code>maxDepth</code> 分别决定省略对应参数时的读取范围。调用方可以为一次读取指定高于或低于配置的值。查找粘贴菜单始终使用配置值。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>如需沿用原先的常规读取范围，在 <code>cordis.yml</code> 或配置补丁中找到 <code>@deepseek-ai/dsh-experimental-cua-macos</code>，在现有的 <code>config</code> 下设置 <code>maxElements: 2000</code> 和 <code>maxDepth: 25</code>。</li>
+<li>重启配置，确认 Computer Use 模型说明中的两个默认值与配置一致。</li>
+<li>如果脚本依赖特定的遍历范围，在 <code>getAccessibilityTree()</code> 的调用处显式传入这两个参数。一次调用的覆盖值不会影响后续读取。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

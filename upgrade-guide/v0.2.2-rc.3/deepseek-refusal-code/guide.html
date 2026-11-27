@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepSeek 内容拒答错误码 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="deepseek-内容拒答错误码">DeepSeek 内容拒答错误码</h1>
+<h2 id="变更">变更</h2>
+<p>当 DeepSeek 以 <code>stop_reason: "refusal"</code> 结束模型流时，DSH 在 LLM 的错误终止块和失败轮次的 <code>turn/end</code> 错误中报告 <code>CONTENT_REFUSED</code>。此前，适配器对这一停止原因报告 <code>MALFORMED_RESPONSE</code>。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在对 LLM 错误终止块或 <code>turn/end</code> 错误分类的代码中处理 <code>CONTENT_REFUSED</code>，向用户说明提供方已拒绝该请求。</li>
+<li>回放一条以 <code>refusal</code> 结束的 Messages 流，确认处理程序进入拒答分支。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

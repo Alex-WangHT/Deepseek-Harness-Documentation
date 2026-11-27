@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dsh-doc 取代创造模式的 skill · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="dsh-doc-取代创造模式的-skill"><code>dsh-doc</code> 取代创造模式的 skill</h1>
+<h2 id="变更">变更</h2>
+<p>创造模式原先从 <code>@deepseek-ai/dsh-agent-preset</code> 提供四个 skill（技能）：<code>cordis-plugin-development</code>、<code>editing-cordis-compositions</code>、<code>cordis-composition-reference</code> 和 <code>agent-experience</code>。现在只提供一个 skill：<code>dsh-doc</code>。原有内容位于该包 <code>skills/dsh-doc/references/</code> 和 <code>skills/dsh-doc/templates/</code> 下的文件中，由 <code>dsh-doc</code> 按需读取。旧 skill 名称不再出现在 skill 目录中，按名称加载旧 skill 会失败。</p>
+<p>在 DSH 源码 checkout 中，文档编写 skill <code>.agents/skills/dsh-doc</code> 现为 <code>.agents/skills/dsh-doc-writing</code>，名称为 <code>dsh-doc-writing</code>。</p>
+<p>受影响的对象包括：提示词、已保存指令或自有 skill 中引用旧 skill 名称的创造模式用户，以及读取旧路径文件的组合或脚本。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>
+<p>将提示词、指令和 skill 中的每个旧 skill 名称替换为 <code>dsh-doc</code>；源码 checkout 中的文档 skill 改用 <code>dsh-doc-writing</code>。</p>
+</li>
+<li>
+<p>按下表替换 <code>@deepseek-ai/dsh-agent-preset/skills/</code> 下的文件路径：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>旧路径</th>
+<th>新路径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cordis-plugin-development/SKILL.md</code></td>
+<td><code>dsh-doc/references/plugin-development.md</code></td>
+</tr>
+<tr>
+<td><code>cordis-plugin-development/references/&lt;file&gt;</code></td>
+<td><code>dsh-doc/references/&lt;file&gt;</code></td>
+</tr>
+<tr>
+<td><code>cordis-plugin-development/templates/&lt;name&gt;/</code></td>
+<td><code>dsh-doc/templates/&lt;name&gt;/</code></td>
+</tr>
+<tr>
+<td><code>editing-cordis-compositions/SKILL.md</code></td>
+<td><code>dsh-doc/references/compositions.md</code></td>
+</tr>
+<tr>
+<td><code>cordis-composition-reference/SKILL.md</code></td>
+<td><code>dsh-doc/references/composition-reference.md</code></td>
+</tr>
+<tr>
+<td><code>cordis-composition-reference/references/packages.md</code></td>
+<td><code>dsh-doc/references/packages.md</code></td>
+</tr>
+<tr>
+<td><code>agent-experience/SKILL.md</code></td>
+<td><code>dsh-doc/references/tool-design.md</code></td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p>将 <code>customSkillDirs</code> 设为该包 <code>skills</code> 目录的组合无需修改。</p>
+</li>
+<li>
+<p>重命名或删除项目 <code>.dsh/skills/</code> 或 <code>.agents/skills/</code> 中名为 <code>dsh-doc</code> 的 skill：项目 skill 优先级更高，会遮蔽随包提供的同名 skill。在 DSH 源码 checkout 中，将该 checkout 更新到包含本变更的修订版本；本变更会重命名仓库 skill。</p>
+</li>
+<li>
+<p>使用包含本变更的安装或修订版本新建一个创造模式会话，确认 skill 目录列出 <code>dsh-doc</code>，且不包含本包此前提供的四个 skill 中的任何一个。</p>
+</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

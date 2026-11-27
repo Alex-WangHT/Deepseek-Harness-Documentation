@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi-ai 默认模型容量 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="pi-ai-默认模型容量">pi-ai 默认模型容量</h1>
+<h2 id="变更">变更</h2>
+<p>对于配置和已安装目录均未提供容量的模型，<code>llm-pi-ai</code> 将 <code>defaultContextWindow</code> 从 262,144 提高到 1,000,000 tokens，将 <code>defaultMaxTokens</code> 从 32,768 提高到 128,000 tokens。更大的假定上下文窗口可能推迟自动压缩。显式模型容量、目录值和提供方默认值仍保留原有优先级。输出容量回退值不会成为 Harness 请求级 <code>maxTokens</code> 默认值。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>核对自定义端点的实际限制。如果限制不同，在 <code>cordis.patch.yml</code> 的 <code>llm-pi-ai</code> 配置中设置 <code>providers.&lt;provider&gt;.defaultContextWindow</code> 和 <code>providers.&lt;provider&gt;.defaultMaxTokens</code>。如需保留原默认值，分别填写 <code>262144</code> 和 <code>32768</code>。</li>
+<li>同一提供方的模型限制不同时，在相应 <code>providers.&lt;provider&gt;.models</code> 条目上设置 <code>contextWindow</code> 和 <code>maxTokens</code>。显式配置的模型 <code>maxTokens</code> 同时提供 Harness 请求默认值。</li>
+<li>重新打开 profile 配置，确认保存的数值。参见<a href="../../../../../packages/llm/llm-pi-ai/README.zh.md">提供方配置参考</a>。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

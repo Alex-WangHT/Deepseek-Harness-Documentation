@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>防御性模式 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-7">防御性编程与审查</a></nav><article>
+<h1 id="防御性模式">防御性模式</h1>
+<p>来之不易的缺陷类别规则：下面每条模式都是本项目实际发布或差点发布的一类缺陷，以防止其复发的规则形式陈述。在编写生命周期、并发、子进程或清理代码之前请先阅读本文。测试层面的对应规则（真实入口路径、验证实际结果、资源归属）见 <a href="../testing.html">testing.zh.md</a>；这些规则引用的类型定义正家见 <a href="../subsystems/README.html">subsystems/</a>。</p>
+<p><a id="report-orthogonal-outcomes-independently"></a></p>
+<h2 id="正交结果独立上报">正交结果独立上报</h2>
+<p>一个结果可以同时具有多种性质：进程可能已经超时，却仍以退出码 0 结束，因为它捕获了终止信号。每个独立事实（<code>timedOut</code>、<code>signal</code>、<code>exitCode</code>）都应单独上报；切勿把一个标志的上报嵌套在另一个标志的分支中，否则调用方可能把提前终止的运行误判为正常成功。</p>
+<p>评审看的是<strong>上报形态</strong>而不是终止机制：每个事实能否独立为真，以及能否不进入另一个条件分支就读到它？边界就是这个上报本身——如何发信号、给多长时间是另一个决定。</p>
+<p><a id="honor-public-contracts-on-both-sides"></a></p>
+<h2 id="公共约定两侧都要遵守">公共约定两侧都要遵守</h2>
+<p>当一个实现收到同一结果的多种表示时，应在通过公共 API 返回前将其规范化。<code>LlmAdapter.stream()</code> 的实现可以抛出异常或发出 <code>finish {kind:'error'|'aborted'}</code>，但 <code>LlmRuntime.stream()</code> 只会通过终止型 finish 分片暴露模型请求失败；middleware 缺陷与消费方缺陷仍会以异常形式抛出。这使消费方不必猜测捕获的异常究竟来自提供方、包装层、分片日志记录还是自身组装逻辑。请在类型定义处记录规范化后的约定；通过真实消费方覆盖每种来源形式。</p>
+<p>判定条件是：消费方能否仅凭公共 API 说出故障的来源。内部 helper 仍可自由抛错：这条要求约束的是消费方跨越的那个边界，而不是它背后的每个函数。</p>
+<p><a id="async-state-is-not-synchronous-state"></a></p>
+<h2 id="异步状态不是同步状态">异步状态不是同步状态</h2>
+<p><code>agent.followup()</code> 没有逐消息的完成状态或结果；后台任务的完成与轮次边界存在竞争；<code>reader.close()</code> 在 EOF 和 dispose（资源释放）两种情况下都会触发。切勿把 <code>agent/status</code> 或 <code>whenIdle()</code> 当作某次 <code>followup()</code> 的结果：多条已排队的后续消息、steering（中途引导）和注入工作可能共用同一个 <code>running</code> 区间，而取消或资源释放可能丢弃尚未启动的项。真正拥有一次运行的自动化调用方必须显式定义其区间——例如从消息的持久 inbox 回执到整个 agent（智能体）下一次进入 <code>idle</code>——并将选取的任何输出描述为整个区间的输出，而不是把因果关系归于该消息。这条守则是双向的：如果等待的转换永远不会发生，等待就会挂起，因此应显式处理「无需等待」的分支。</p>
+<p>判定条件是：调用方是否观察到一个 API 并未定义的逐单元完成态。区间确实属于调用方时，就由调用方声明区间与输出范围；共享的 <code>running</code> 标志永远不是这份声明。</p>
+<p><a id="timing-does-not-carry-correctness"></a></p>
+<h2 id="时序不承载正确性">时序不承载正确性</h2>
+<p>正确性来自显式调用点与显式状态，而不是回调落在事件循环的哪个位置。用 <code>microtask</code>、<code>setTimeout</code> 或 <code>queueMicrotask</code> 决定某项工作是否正确，是在与程序其余部分竞争：轻负载下成立，重负载或合批行为一变就静默失效。React 代码同理——effect 绝不提供那种本应由设计显式给出的「渲染之后」次序。</p>
+<p>判定条件是：正确性是否依赖「那个回调已经跑过」，而不是具名调用点或状态机。两条边界：测试的 timeout 预算是在等失败，不属于靠时序保正确性；纯粹为可见工作 pacing 的延迟也不属本条。开发者一侧没有例外通道，确需时序技巧须经对应领域专家确认。</p>
+<pre><code>// The order is written into the code: dispose the old store, then build its successor.
+declare let store: { dispose(): void }
+declare function createStore(scopeKey: string): { dispose(): void }
+declare const scopeKey: string
+
+store.dispose()
+store = createStore(scopeKey)
+</code></pre>
+<pre><code>queueMicrotask(() =&gt; { if (!ready) refresh() })   // assumes the microtask runs before the next frame
+setTimeout(() =&gt; setMounted(true), 0)             // waits for a render that was never sequenced
+</code></pre>
+<p>反例的失效是间歇性的：偶发丢刷新，或状态永远没同步，只在压力大时复现。</p>
+<p><a id="optional-inputs-state-both-behaviors"></a></p>
+<h2 id="可选输入要写明两种行为">可选输入要写明两种行为</h2>
+<p>可选参数要写明被调用方在<strong>传入</strong>与<strong>不传入</strong>两种情况下各自的行为，调用方从契约里读到两种行为，而不是靠防御性运算符去猜其中一种。堆积 <code>?.</code> 就是这个信号：每一个都在替代「这个字段到底应不应该存在」的判断。</p>
+<p>判定条件是：<code>?.</code> 是否被用来替代「该字段存在」的判定，而不是在处理一个已知值上真正可选的一跳。这条要求约束接口契约：两个分支都要写明返回值与副作用，并由调用方从契约处读到。没有例外通道——无法说清两种行为的调用点属于评审打回项，不是风格偏好。</p>
+<pre><code>// Both behaviors are in the contract: no options object means "unknown", not "skip".
+interface ResolveInput { options?: readonly string[] }
+type Resolution = { kind: 'unknown' } | { kind: 'value'; value: string }
+
+function resolve(input: ResolveInput): Resolution {
+  if (input.options === undefined) return { kind: 'unknown' }
+  return { kind: 'value', value: input.options.join(',') }
+}
+</code></pre>
+<pre><code>const value = a?.b?.c?.d ?? fallback   // four layers of fallback hide whether d should exist
+</code></pre>
+<p>反例让契约持续含糊、错误被静默吞掉，于是下一个调用方又叠一层兜底。</p>
+<p><a id="one-value-states-one-fact"></a></p>
+<h2 id="一个值只表达一个事实">一个值只表达一个事实</h2>
+<p>未知值、空集合或空字符串、以及字段真的不存在，是三件不同的事实，用三种不同的表示。一个 <code>undefined</code> 或 <code>null</code> 绝不代表其中多个；需要在三者上分别处理的消费方显式判别，而不是在边界处把它们压平。</p>
+<p>判定条件是：同一个「无值」是否承载了多种语义——<strong>未查询</strong>、<strong>查到为空</strong>、<strong>无法判定</strong>。通常的实现是可辨识联合或显式枚举值，并在类型定义处记录（见 <a href="../subsystems/core.html#repo-wide-type-patterns">core.zh.md</a>）。</p>
+<pre><code>type ValueState&lt;T&gt; = { kind: 'unknown' } | { kind: 'empty' } | { kind: 'value'; value: T }
+</code></pre>
+<pre><code>return null   // means "not queried", "queried, nothing there", and "cannot tell", all at once
+</code></pre>
+<p>反例让调用方无法区分这些情况，UI 状态、缓存策略与重试判断都会跟着做错。</p>
+<p><a id="a-new-active-current-singleton-is-refused"></a></p>
+<h2 id="新增-activecurrent-单例一律禁止">新增 active/current 单例一律禁止</h2>
+<p>不得新增全局的 <code>active</code> 或 <code>current</code> 单例，存量逐步迁出。全局唯一选中态是本仓库不做出的设计声明：同一份数据的多个视图各自持有自己的引用或键。</p>
+<p>判定条件是：该改动是否引入了全局唯一的选中态字段。替代形态是<strong>一份数据、多份视图</strong>，每个视图带自己的引用。没有默认例外；确实每个服务只有一份的概念由服务或实例的字段承载并经 <code>inject</code> 取得，绝不落成模块级字段。</p>
+<pre><code>// Each view holds the key it renders; nothing global decides what is "current".
+function ConversationView({ sessionKey }: { sessionKey: SessionKey }) { /* … */ }
+</code></pre>
+<pre><code>let activeTabId: TabId | undefined   // module-level; every component reads the same one
+</code></pre>
+<p>反例让彼此独立的实例互相串台，也没有人能审计焦点与状态归谁。</p>
+<p><a id="shared-state-has-one-owner"></a></p>
+<h2 id="共享状态只有一个所有者">共享状态只有一个所有者</h2>
+<p>共享状态挂在服务或实例上，因此它的所有者是一个有生命周期的具名对象。模块级缓存、单例、全局 <code>WeakMap</code>，以及 <code>Symbol.for</code> / <code>globalThis</code> / <code>window.__X__</code> 旁路都会把这个所有者藏起来，并活得比任何一次清理都久。</p>
+<p>判定条件：说出拥有该值的服务或实例；说不出所有者时，先定所有者再实现。边界是：服务或实例上的字段可以被任意多个注入方读取，跨域传递走既有接口而不是全局命名空间。没有默认例外；确需全局检索键时须经对应领域专家确认，并一并给出回收策略。</p>
+<pre><code>// The shared value hangs on the session service instance; consumers inject it.
+interface Sessions { readonly current: string }
+declare const ctx: { get(name: 'sessions'): Sessions }
+
+const sessions = ctx.get('sessions')   // one owner, lifetime tied to the service
+</code></pre>
+<pre><code>globalThis.__dshCache = new Map()   // shared across instances, reclaimed never
+</code></pre>
+<p>反例让实例之间互相覆盖、回收时机不可控，并让状态在测试之间泄漏。</p>
+<p><a id="plugins-do-not-read-the-cordis-root-context"></a></p>
+<h2 id="插件不读取-cordis-根上下文">插件不读取 Cordis 根上下文</h2>
+<p>插件通过自己的上下文获取服务、监听事件和注册内容，绝不经由 <code>ctx[Context.root]</code> 返回的根上下文。经由根上下文读取会跳过 <code>inject</code> 检查，因为根 fiber 没有 runtime；在根上下文上注册的监听器会跳过 scope 过滤；根上下文在根 isolate realm 中解析服务，而不是插件所在的 realm；在根上下文上注册的监听器或 accessor 不会随插件释放而移除。</p>
+<p>判定条件：为每处用法说出它替代的显式声明机制。读取服务对应一条 <code>inject</code> 条目；必须观察所有 scope 的监听器传入 <code>{ global: true }</code>；应用级的键或根级启动操作由拥有它的服务提供。边界是第一方 JavaScript 和 TypeScript（包括测试和 fixture），覆盖 <code>Context.root</code>、<code>symbols.root</code> 和 <code>Symbol.for('cordis.root')</code>，三者指向同一个符号。<a href="../../../scripts/verify-cordis-root.ts">verify-cordis-root.ts</a> 通过 <code>pnpm run verify-cordis-root</code> 运行，并由 <code>scripts/run-gates.ts</code> 作为 <code>cordis-root</code> 门禁运行，拒绝新增读取。例外：其 <code>CORDIS_ROOT_EXEMPTIONS</code> 中列出的文件，它们测试根上下文约定本身。<code>scripts/cordis-root.baseline.json</code> 中记录的读取是各包所有者待清理的工作，不是新代码的先例；理由见<a href="../../../.agents/notes/implemented/process/2026-11-13-no-new-cordis-root-reads.zh.md">决策记录</a>。</p>
+<pre><code>// Services come from inject; a listener that observes every scope says so.
+interface Loader { await(): Promise&lt;void&gt; }
+interface Context {
+  readonly loader: Loader
+  on(name: string, listener: () =&gt; void, options?: { global?: boolean }): () =&gt; void
+}
+
+export const inject = ['loader']
+
+export function apply(ctx: Context, listener: () =&gt; void): void {
+  void ctx.loader.await()
+  ctx.on('agent/inbox/inserted', listener, { global: true })
+}
+</code></pre>
+<pre><code>void ctx[Context.root].loader.await()                   // no inject entry, no wait
+ctx[Context.root].on('agent/inbox/inserted', listener)  // escapes scope filtering and plugin disposal
+</code></pre>
+<p>反例让插件在依赖存在之前启动，让它观察和修改自身 scope 与 realm 之外的状态，并在插件释放后留下注册内容。</p>
+<p><a id="a-business-capability-owns-itself"></a></p>
+<h2 id="业务能力自己拥有自己">业务能力自己拥有自己</h2>
+<p>业务能力住在自己的包里，经注册面接入——registry、<code>slots.inject</code>、waterfall 或事件订阅。runtime、controller、manager、gateway 承载通用编排：它可以持有注册表结构与 disposal 生命周期，但条目由拥有它们的包写入，且绝不硬编码一张业务中心表。</p>
+<p>先确定新增的区分、字段或适配器是否必要，再选择其所有者；移动不必要的概念并不能消除维护成本。对于必需的行为，如果局部实现只增加少量复杂度，就优先使用靠近生产者或消费方的现有扩展点。生产者可以在自己的包内通过<a href="../subsystems/core.html#the-map--derived-union-pattern">声明合并</a>声明功能专属变体，无需修改声明该共享类型的包。所有消费方共同依赖的义务由共享所有者负责。</p>
+<p>判定条件是：该能力是否由业务包自己声明并注册，中心层只做转发与生命周期管理、不做业务判定。边界是：中心层持有注册表结构与 disposal 生命周期，条目来自拥有它们的包。一条例外：纯基础设施能力——日志、传输、存储——不经业务注册面接入。中心层新增分支必须说明它为何无法下沉到业务包。</p>
+<pre><code>// The business package registers its own slot and handlers in its apply.
+interface Slots {
+  inject(name: string, register: () =&gt; void): void
+  register(name: string): void
+}
+interface Context { readonly slots: Slots }
+
+export function apply(ctx: Context): void {
+  ctx.slots.inject('conversation.footer', () =&gt; ctx.slots.register('conversation.footer'))
+}
+</code></pre>
+<pre><code>if (pluginName === 'ui-attachment') { /* business branch inside the manager */ }
+</code></pre>
+<p>反例让每个新能力都要改中心层，中心层随即成为变更瓶颈与冲突热点。</p>
+<p><a id="changes-carry-performance-evidence"></a></p>
+<h2 id="改动要附带性能证据">改动要附带性能证据</h2>
+<p>可能改变热点路径成本的改动，要测量它所触及的代码在改动前后的表现，并把数字与测量条件一并给出。三项指标是运行耗时、内存峰值与稳态内存，在同一环境、同一输入下测量；粒度是<strong>被改动的那条路径</strong>，不是整机跑分。只报「整体没变慢」不算证据，别处变快也不能抵消这里的倒退——优化了首屏，仍然要回答 <code>append</code> 是否倒退。</p>
+<p>判定条件：同一环境、同一输入下，改动后那条路径的三项指标中任一项显著变差。</p>
+<p>基线是被测路径<strong>不带本次改动</strong>的形态——通常是不挂测量 hook 的原生实现，而不是旧实现。新旧两侧挂着同一个 hook、共同开销把真实差值稀释掉，测量就会报告「没变化」，而实际上两边一起慢。</p>
+<p>测量的正家是 <a href="../../../benchmarks/AGENTS.md">benchmarks/</a>，按被测用户路径分目录，它的场景就是入口：</p>
+<pre><code># Run the owning scenario before and after the change; the numbers go into the PR.
+pnpm run test:bench
+</code></pre>
+<p>包内诊断留在包旁边、用 <code>.perf.ts</code> 后缀，不进 <code>test:bench</code>。CI 门禁是两个阶段作业 <code>node 24 / benchmarks 1/2</code> 与 <code>2/2</code>（<code>pnpm run check:ci:bench-prebuilt</code>），由 <code>node 24 / benchmark report</code> 汇总两者产出 scaled report——该门禁只是<strong>报警</strong>，不是通过依据：出现退化时重跑对应场景并本地分段 profile，定位是哪一段变慢、哪次变更引入。内存留存类结论用 <code>pnpm run test:bench:memory 4g|8g</code>，它会在无 swap 的 cgroup 里以不变预算重跑其列出的文件。</p>
+<p>边界：不触碰运行路径的改动——注释、文档、仅测试代码——不需要测量；生产性能代码不是可以顺手删掉的 benchmark instrumentation（<code>performance.now()</code>、<code>scheduler.yield()</code> 属于生产 decode/encode 分片调度的一部分）。架构调整确实要付出性能代价时，写明实测代价与理由，并由对应领域专家确认；「分层需要」不是自助理由。命令、数字、环境与输入规模都要落账，以便返工时重建同一基线。</p>
+<pre><code>CI benchmark reported green, so the change is accepted as performance-neutral.
+</code></pre>
+<p>这种写法会把 benchmark 未建模路径上的真实退化直接放行。</p>
+<p><a id="migrations-preserve-behavior"></a></p>
+<h2 id="迁移保持行为">迁移保持行为</h2>
+<p>迁移或拆包保持对外可观测行为全等：错误码、诊断信息、数据流顺序与 UI 时机逐项比对。优先搬运代码而不是删了重写；重写适用于本来就要改语义的代码，且此时要在改动里列出差异。包或导出路径变化属于载体变化而非行为变化，行为变化则是独立的一刀。</p>
+<p>判定条件是改动前后可观测行为的逐项比对。无法做到完全全等时，改动要写明差异项与各自的验收方式，并由对应领域专家确认。迁移过程中发现的缺陷按其自身另开一刀，不并入这次搬运。</p>
+<pre><code># The move keeps paths and error codes; the reference updates are the whole diff.
+git mv packages/old/src/endpoint.ts packages/new/src/endpoint.ts
+</code></pre>
+<pre><code>// The migration silently upgrades the error handling it was only supposed to move.
+throw new EndpointError('not found')   // was: return { ok: false, code: 'not_found' }
+</code></pre>
+<p>反例把行为变化埋进搬运里，评审无法把位置移动与语义变化分开，回归也就无法定位。</p>
+<p><a id="dispose-must-reach-quiescence-not-just-request-it"></a></p>
+<h2 id="dispose-必须达到完全停稳而不仅仅是请求停止">dispose 必须达到完全停稳，而不仅仅是请求停止</h2>
+<p>发出终止或中止信号后，应等待子进程退出。可选通知可以提前停止；完成清理或最终持久化所需的资源和监听器必须保留到消费方结束。参见 <a href="../../../.agents/skills/cordis-styling-nitpicking/SKILL.md#p0-cleanup-dependency-released-before-consumer-completion">Cordis 所有权检查</a>。</p>
+<p>判定条件是清理是否等待到真正停稳，而不只是发出请求。边界是没有可等待归属的工作——无人观察的游离任务——清理逻辑没有义务追踪它；但组件自己启动、且仍能观察到的工作，必须在它报告完成之前等待完毕。</p>
+<p><a id="contain-callback-exceptions-in-the-dispatcher"></a></p>
+<h2 id="在分发器中隔离回调异常">在分发器中隔离回调异常</h2>
+<p>逐个捕获并报告监听器的异常，不让分发 promise 被 reject，也不让后续监听器失去执行机会。监听器的所有者必须按<a href="../../../.agents/skills/dsh-error-handling/SKILL.md#catch-recover-or-stop">错误处理规范</a>处置其修改的状态；仅捕获异常不会恢复状态。</p>
+<p>判定条件是：抛异常的监听器是否能让分发 promise 被 reject，或让其后的监听器不再运行。边界是调用方自己的 await——分发器有意抛给发起该操作的那条路径的错误，不属于隔离失败。</p>
+<pre><code>async function dispatch(listeners: ((event: string) =&gt; Promise&lt;void&gt;)[], event: string): Promise&lt;void&gt; {
+  for (const listener of listeners) {
+    try { await listener(event) } catch (error) { console.warn('listener failed', error) }
+  }
+}
+</code></pre>
+<p><a id="never-hand-untrusted-output-the-ambient-environment-or-predictable-paths"></a></p>
+<h2 id="绝不将环境变量或可预测路径暴露给不可信输出">绝不将环境变量或可预测路径暴露给不可信输出</h2>
+<p>启动的命令应使用经过清理的环境变量，移除名称匹配 <code>*KEY*</code>、<code>*SECRET*</code>、<code>*TOKEN*</code> 或 <code>*PASSWORD*</code> 的项，防止 harness 凭证通过命令输出、<code>env</code> 或 spill 文件泄漏。临时文件和 spill 文件应放在权限为 0700 的私有目录中，使用随机文件名，并以独占且仅所有者可访问的方式打开（<code>'wx'</code>、<code>0o600</code>）；可预测且全局可读的路径会引发符号链接竞态和信息泄露。</p>
+<p>判定条件是：启动的进程是否继承环境变量，或是否写入别人可以预测并替换的位置。边界是不接受外部输入的受信进程内代码，本条不约束它。</p>
+<p><a id="unlink-link-shaped-paths"></a></p>
+<h2 id="用-unlink-删除链接形态的路径">用 unlink 删除链接形态的路径</h2>
+<p>可能是符号链接或 Windows junction 的路径，应先用 <code>lstatSync().isSymbolicLink()</code> 判断，再用 <code>unlinkSync</code> 删除：unlink 只删除链接本身并拒绝真实目录，因此绝不会跟随链接进入其目标。Windows 上对 junction 调用 <code>rmSync(link)</code> 会抛 <code>ERR_FS_EISDIR</code>；递归删除可能穿过 junction 进入其目标。真实目录才使用带 <code>recursive</code> 的 <code>rmSync</code>。</p>
+<p>判定条件是：所用的删除原语是否可能跟随链接进入其目标。边界是代码在自己拥有的目录里自行创建的路径，那里已知普通递归删除是安全的。</p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E6%AD%A3%E4%BA%A4%E7%BB%93%E6%9E%9C%E7%8B%AC%E7%AB%8B%E4%B8%8A%E6%8A%A5">正交结果独立上报</a></li>
+<li class="h2"><a href="#%E5%85%AC%E5%85%B1%E7%BA%A6%E5%AE%9A%E4%B8%A4%E4%BE%A7%E9%83%BD%E8%A6%81%E9%81%B5%E5%AE%88">公共约定两侧都要遵守</a></li>
+<li class="h2"><a href="#%E5%BC%82%E6%AD%A5%E7%8A%B6%E6%80%81%E4%B8%8D%E6%98%AF%E5%90%8C%E6%AD%A5%E7%8A%B6%E6%80%81">异步状态不是同步状态</a></li>
+<li class="h2"><a href="#%E6%97%B6%E5%BA%8F%E4%B8%8D%E6%89%BF%E8%BD%BD%E6%AD%A3%E7%A1%AE%E6%80%A7">时序不承载正确性</a></li>
+<li class="h2"><a href="#%E5%8F%AF%E9%80%89%E8%BE%93%E5%85%A5%E8%A6%81%E5%86%99%E6%98%8E%E4%B8%A4%E7%A7%8D%E8%A1%8C%E4%B8%BA">可选输入要写明两种行为</a></li>
+<li class="h2"><a href="#%E4%B8%80%E4%B8%AA%E5%80%BC%E5%8F%AA%E8%A1%A8%E8%BE%BE%E4%B8%80%E4%B8%AA%E4%BA%8B%E5%AE%9E">一个值只表达一个事实</a></li>
+<li class="h2"><a href="#%E6%96%B0%E5%A2%9E-activecurrent-%E5%8D%95%E4%BE%8B%E4%B8%80%E5%BE%8B%E7%A6%81%E6%AD%A2">新增 active/current 单例一律禁止</a></li>
+<li class="h2"><a href="#%E5%85%B1%E4%BA%AB%E7%8A%B6%E6%80%81%E5%8F%AA%E6%9C%89%E4%B8%80%E4%B8%AA%E6%89%80%E6%9C%89%E8%80%85">共享状态只有一个所有者</a></li>
+<li class="h2"><a href="#%E6%8F%92%E4%BB%B6%E4%B8%8D%E8%AF%BB%E5%8F%96-cordis-%E6%A0%B9%E4%B8%8A%E4%B8%8B%E6%96%87">插件不读取 Cordis 根上下文</a></li>
+<li class="h2"><a href="#%E4%B8%9A%E5%8A%A1%E8%83%BD%E5%8A%9B%E8%87%AA%E5%B7%B1%E6%8B%A5%E6%9C%89%E8%87%AA%E5%B7%B1">业务能力自己拥有自己</a></li>
+<li class="h2"><a href="#%E6%94%B9%E5%8A%A8%E8%A6%81%E9%99%84%E5%B8%A6%E6%80%A7%E8%83%BD%E8%AF%81%E6%8D%AE">改动要附带性能证据</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB%E4%BF%9D%E6%8C%81%E8%A1%8C%E4%B8%BA">迁移保持行为</a></li>
+<li class="h2"><a href="#dispose-%E5%BF%85%E9%A1%BB%E8%BE%BE%E5%88%B0%E5%AE%8C%E5%85%A8%E5%81%9C%E7%A8%B3%E8%80%8C%E4%B8%8D%E4%BB%85%E4%BB%85%E6%98%AF%E8%AF%B7%E6%B1%82%E5%81%9C%E6%AD%A2">dispose 必须达到完全停稳，而不仅仅是请求停止</a></li>
+<li class="h2"><a href="#%E5%9C%A8%E5%88%86%E5%8F%91%E5%99%A8%E4%B8%AD%E9%9A%94%E7%A6%BB%E5%9B%9E%E8%B0%83%E5%BC%82%E5%B8%B8">在分发器中隔离回调异常</a></li>
+<li class="h2"><a href="#%E7%BB%9D%E4%B8%8D%E5%B0%86%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F%E6%88%96%E5%8F%AF%E9%A2%84%E6%B5%8B%E8%B7%AF%E5%BE%84%E6%9A%B4%E9%9C%B2%E7%BB%99%E4%B8%8D%E5%8F%AF%E4%BF%A1%E8%BE%93%E5%87%BA">绝不将环境变量或可预测路径暴露给不可信输出</a></li>
+<li class="h2"><a href="#%E7%94%A8-unlink-%E5%88%A0%E9%99%A4%E9%93%BE%E6%8E%A5%E5%BD%A2%E6%80%81%E7%9A%84%E8%B7%AF%E5%BE%84">用 unlink 删除链接形态的路径</a></li></ul></nav></aside></main>
+</body>
+</html>

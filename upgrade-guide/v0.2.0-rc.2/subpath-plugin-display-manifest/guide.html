@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>子路径插件改读 &lt;子路径&gt;/icon，不再读 &lt;子路径&gt;/package.json · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="子路径插件改读-子路径icon不再读-子路径packagejson">子路径插件改读 <code>&lt;子路径&gt;/icon</code>，不再读 <code>&lt;子路径&gt;/package.json</code></h1>
+<h2 id="变更">变更</h2>
+<p>在 v0.2.0-rc.2 中，插件管理页和设置页会在包导出 <code>my-plugins/search/package.json</code> 时，通过它读取 <code>my-plugins/search</code> 这样的子路径插件：<code>name</code> 和 <code>description</code> 补全缺失的 locale 字段，<code>icon</code> 提供行图片。子路径不是包，因此下一版本不再为它读取任何 <code>package.json</code>。其标题和描述只来自 <code>my-plugins/search/locale/*.json</code>，图片来自导出的 <code>my-plugins/search/icon</code> 资源。包根插件保留 <code>package.json</code> 文本和 <code>icon</code>；省略 <code>icon</code> 时，导出的 <code>./icon</code> 提供图片。受影响的是导出子路径 <code>package.json</code> 的包作者。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>
+<p>将子路径清单的 <code>name</code> 和 <code>description</code> 移到子路径 locale 文件的 <code>meta.title</code> 和 <code>meta.description</code>，并导出这些文件，例如 <code>"./search/locale/*.json": "./locale/search/*.json"</code>。</p>
+</li>
+<li>
+<p>用图标导出替换子路径清单的 <code>icon</code>，并发布其目标文件：</p>
+<pre><code>{
+  "exports": { "./search/icon": "./assets/search.svg" },
+  "files": ["assets/search.svg"]
+}
+</code></pre>
+</li>
+<li>
+<p>删除 <code>./search/package.json</code> 导出及其文件。</p>
+</li>
+<li>
+<p>在 DSH 仓库中运行 <code>pnpm run verify-package-meta</code>，或打开插件管理页，确认子路径行显示标题、描述和图片。</p>
+</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旧值 normal 的工作步骤展示改为“详细” · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="旧值-normal-的工作步骤展示改为详细">旧值 <code>normal</code> 的工作步骤展示改为“详细”</h1>
+<h2 id="变更">变更</h2>
+<p>Host 设置 <code>ui-chat.transcriptView</code> 对应设置 → 通用设置 → 工作步骤展示。在 v0.1.7-rc.2 中，客户端把旧保存值 <code>normal</code> 按 <code>standard</code> 展示；设置缺失、为 <code>null</code> 或无效时，所有客户端都使用 <code>standard</code>。</p>
+<p>从下一版本起：</p>
+<ul>
+<li>保存的 <code>normal</code> 在 Desktop 和 Web 中均按 <code>detailed</code> 展示，磁盘中的保存值不会被改写。</li>
+<li>设置缺失、为 <code>null</code> 或无效时，非 Desktop Web（npm 安装的 <code>dsh web</code>）按 <code>detailed</code> 展示；Desktop 仍使用 <code>standard</code>。</li>
+<li>已保存的 <code>compact</code>、<code>standard</code>、<code>detailed</code> 和 <code>verbose</code> 保持不变。</li>
+</ul>
+<p>依赖旧读取方式的用户会看到运行中轮次的过程组正文直接展开，而不是收起的摘要。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>如需保留原有展示，打开设置 → 通用设置 → 工作步骤展示并选择“标准”。客户端会把 <code>standard</code> 保存到 <code>ui-chat.transcriptView</code>，此后的默认值变化不影响该值。</li>
+<li>确认：发起一个调用工具的轮次，检查其过程组显示收起的摘要和实时任务详情。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

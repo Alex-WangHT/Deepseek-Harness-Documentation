@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1. 编写第一个插件 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-3">Cordis 教程</a></nav><article>
+<h1 id="1-编写第一个插件">1. 编写第一个插件</h1>
+<p>在本教程使用的 loader 配置中，Cordis 插件模块通过命名导出提供 <code>apply</code> 函数。Cordis 加载模块时，会用一个 <strong>上下文</strong> 调用 <code>apply</code>；该上下文就是 <code>ctx</code> 对象，插件通过它注册自己贡献的所有内容。</p>
+<h2 id="编写插件">编写插件</h2>
+<p>在 <code>tmp/cordis-tutorial</code> 目录中（参见<a href="index.html#setup">环境设置</a>）创建 <code>hello.ts</code>：</p>
+<pre><code>import type { Context } from '@deepseek-ai/cordis'
+
+export const name = 'hello'
+
+export function apply(ctx: Context) {
+  console.log('hello from my first plugin')
+}
+</code></pre>
+<p><code>name</code> 导出项是可选的显示元数据；它用于在诊断信息中标识插件。</p>
+<h2 id="组合应用">组合应用</h2>
+<p>本教程的启动器通过配置组装应用。创建 <code>cordis.yml</code>：</p>
+<pre><code>- name: './hello.ts'
+</code></pre>
+<p>该文件是一组 Cordis 配置项的列表。<code>name</code> 是模块指定符，可以是相对路径或 NPM 包名；loader 会挂载每个配置项。各项会并发启动，因此它们在列表中的位置不保证插件的加载先后；顺序由服务依赖（<code>inject</code>，参见<a href="03-services.html">第 3 章</a>）决定，而非文件中的位置。</p>
+<h2 id="运行">运行</h2>
+<pre><code>node --import tsx ../../vendor/cordis/bin.js
+</code></pre>
+<p>预期输出：</p>
+<pre><code>hello from my first plugin
+</code></pre>
+<p>当没有任何内容继续运行时，进程会自行退出。具体过程如下：</p>
+<ol>
+<li>启动器创建根 <code>Context</code>，并挂载 <strong>Loader</strong> 插件。</li>
+<li>Loader 读取 <code>cordis.yml</code>，解析 <code>./hello.ts</code>，然后将其作为子插件挂载。</li>
+<li>Cordis 调用你的 <code>apply(ctx)</code>。</li>
+</ol>
+<p>你的文件中没有框架启动代码：插件描述自己的贡献，<code>cordis.yml</code> 则组合应用。例如，<a href="../../../packages/bundle/base/cordis.patch.yml"><code>dsh</code> base</a> 就是一份更长的插件组合，由部署 overlay 对它进行修补。</p>
+<h2 id="其他两种插件形态">其他两种插件形态</h2>
+<p>函数是最常见的形式，但 Cordis 接受三种形式：</p>
+<pre><code>import { Service, type Context } from '@deepseek-ai/cordis'
+
+// 1. Function plugin (what you just wrote).
+export function apply(ctx: Context) {}
+
+// 2. Object plugin: an object with an `apply` method.
+export const objectPlugin = {
+  name: 'object-plugin',
+  apply(ctx: Context) {},
+}
+
+// 3. Class plugin: a Service subclass (covered in chapter 3).
+export class MyService extends Service {
+  constructor(ctx: Context) {
+    super(ctx, 'myTutorialService')
+  }
+}
+</code></pre>
+<p>在你需要公开服务之前，请一直使用函数形态；<a href="03-services.html">第 3 章</a>介绍了何时应当使用类形态。</p>
+<h2 id="尝试制造错误">尝试制造错误</h2>
+<p>让 <code>apply</code> 抛出异常：</p>
+<pre><code>export function apply(ctx: Context) {
+  throw new Error('apply exploded')
+}
+</code></pre>
+<p>再次运行：进程会因该错误而终止。插件加载失败会明确报错，不会仅跳过该配置项。</p>
+<p>还需要尽早了解一个例外：如果某个配置项的模块无法被 <strong>解析</strong>，例如路径或包名拼写错误，Cordis 会通过 logger 服务报告错误，而不会使进程崩溃。在启动阶段，这条报告可能在 console 导出器开始观察之前丢失。如果新增配置项似乎没有任何效果，请先检查拼写。</p>
+<p>下一章：<a href="02-lifecycle-and-effects.html">生命周期与 effect</a>：插件卸载时会发生什么。</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&amp;logo=deepseek&amp;logoColor=white" alt="" loading="lazy"></a></p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E7%BC%96%E5%86%99%E6%8F%92%E4%BB%B6">编写插件</a></li>
+<li class="h2"><a href="#%E7%BB%84%E5%90%88%E5%BA%94%E7%94%A8">组合应用</a></li>
+<li class="h2"><a href="#%E8%BF%90%E8%A1%8C">运行</a></li>
+<li class="h2"><a href="#%E5%85%B6%E4%BB%96%E4%B8%A4%E7%A7%8D%E6%8F%92%E4%BB%B6%E5%BD%A2%E6%80%81">其他两种插件形态</a></li>
+<li class="h2"><a href="#%E5%B0%9D%E8%AF%95%E5%88%B6%E9%80%A0%E9%94%99%E8%AF%AF">尝试制造错误</a></li></ul></nav></aside></main>
+</body>
+</html>

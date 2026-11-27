@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>原生子代理 bundle 包含全局工具 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="原生子代理-bundle-包含全局工具">原生子代理 bundle 包含全局工具</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-subagent-claude-code</code> 和 <code>@deepseek-ai/dsh-subagent-codex</code> 保留包名、bundle 选择、提供方行 ID、配置及原生认证。已选中的 bundle 现在还会把委派工具注册为 Host 全局工具，包括 minimal 在内的所有预设都可见；此前 bundle 只注册提供方。启用 bundle 后，运行中的 Agent 从下一次请求起即可看到该工具；关闭后则不再可见。</p>
+<p>贡献的 Host 行为 <code>tool-subagent-claude-code</code> 和 <code>tool-subagent-codex</code>。后续用户层可以按行 ID 覆盖其配置或禁用状态。覆盖不会选中未选中的 bundle。预设自行注册的同名工具会为其 Agent 遮蔽该全局工具。</p>
+<p>委派遵循共享的托管 activation API：工具返回子级 ID，完成结果通过已记录的通知发送给父 Agent。移除已废弃的 <code>backgroundMode</code> 设置；这些原生提供方仍支持 <code>maxDepth: provider-managed</code>。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>
+<p>保留已选中的 bundle 名称、提供方配置和认证。已有仅提供方的包需要在插件 → 官方中<strong>更新</strong>才能获得贡献工具的 bundle；按提示重启。要使用新的提供方，启用其卡片。<a href="../../../../../packages/boot/plugin-manager/README.zh.md#use-this-package">安装目标</a>对应已发布的 DSH 版本或源码 checkout；版本字符串相同不代表旧注册表包等同于开发链接。关闭只取消选择；删除仍为独立操作。</p>
+</li>
+<li>
+<p>使用普通行补丁配置该工具。配置覆盖仍会替换整份配置。例如，以下补丁在保留提供方注册的同时禁用 Codex 工具：</p>
+<pre><code>- id: tool-subagent-codex
+  disabled: true
+</code></pre>
+</li>
+<li>
+<p>如果手动的 Host 行注册了同名工具，移除该重复行，或禁用 bundle 的贡献行。在 Session 中验证有效工具目录。</p>
+</li>
+<li>
+<p>插件客户端收到必填的 <code>BundleInfo.official</code> 和 <code>BundleInfo.availability</code> 字段；详情 slot 的 <code>PluginPackageRef</code> 也会收到它们。<code>official</code> 标识项目维护，<code>availability</code> 表示 <code>installation</code>、<code>profile</code> 或 <code>missing</code>，<code>installed</code> 仍表示 profile 的依赖声明。只展示已有字段的详情 slot 读取方无需修改；构造方和精确校验器必须包含新增字段。可选的 <code>installTarget</code> 标识所提供的版本及注册表或本地链接 spec。</p>
+</li>
+</ol>
+<p><strong>其他 profile。</strong> 这些 bundle 层只插入 Host 行，因此 headless、SDK、ACP 和自定义 profile 也可以选择它们。保留提供方包而不选择其 bundle 的 profile，可以参考 <a href="../../../../../packages/subagent/subagent-codex/README.zh.md#exposing-the-tool">Codex</a> 或 <a href="../../../../../packages/subagent/subagent-claude-code/README.zh.md#exposing-the-tool">Claude Code</a> 示例组合相同的行。</p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

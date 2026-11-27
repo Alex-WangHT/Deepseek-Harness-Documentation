@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cookbook: 添加插件功能配图 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-2">开发操作手册</a></nav><article>
+<h1 id="cookbook-添加插件功能配图">Cookbook: 添加插件功能配图</h1>
+<p>功能配图是组合包详细介绍文档中的可选插图；详细介绍文档是该组合包在<strong>插件</strong>中的页面显示在描述下方的文档。为官方组合包绘制配图时遵循本指引。详细介绍文档本身通过 <a href="adding-a-package.html#plugin-display-metadata"><code>meta.detail</code></a> 声明。</p>
+<h2 id="1-判断是否需要配图">1. 判断是否需要配图</h2>
+<p>展示一个具体结果或容易辨认的能力。文字说明足够时省略配图：配图不是必需的。必要操作说明仍放在组合包描述或图外的配置中。</p>
+<h2 id="2-绘制一张固定尺寸-svg">2. 绘制一张固定尺寸 SVG</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数量</td>
+<td>每个组合包零张或一张配图。英文和中文文件是同一张图的替代版本，不是图库或轮播。</td>
+</tr>
+<tr>
+<td>格式</td>
+<td>SVG：<code>width="640" height="300" viewBox="0 0 640 300"</code>（32:15）。</td>
+</tr>
+<tr>
+<td>语言</td>
+<td>同时提供英文和中文文件。翻译标题、标注和示例内容，保留官方品牌素材和名称。</td>
+</tr>
+<tr>
+<td>构图</td>
+<td>一个主体示例，可选一个局部特写。重要内容距边缘约 32 个画布单位；按页面实际显示尺寸检查文字。</td>
+</tr>
+<tr>
+<td>字体</td>
+<td>选择合适字体并把文字转成路径，匹配功能及相邻界面，不依赖浏览器字体替换。</td>
+</tr>
+<tr>
+<td>主题</td>
+<td>对比浅色和深色主题。同一张图服务两种主题，避免透明底深色文字在深色背景中消失。</td>
+</tr>
+</tbody>
+</table></div>
+<p>SVG 必须自包含：不使用字体、远程资源、脚本、事件处理器、动画、样式表、<code>text</code> 或 <code>foreignObject</code>。<code>image</code> 元素可以通过 base64 data URL 嵌入未改动的官方 PNG/JPEG/WebP 品牌素材。小插件图标仍仅使用几何图形。页面通过 <code>&lt;img&gt;</code> 渲染 SVG。每个文件都应控制大小；Host 会拒绝超过 plugin-manager 的 <code>detailImageMaxBytes</code>（默认 5 MiB）的图片。</p>
+<h2 id="3-用它作为详细介绍文档">3. 用它作为详细介绍文档</h2>
+<p>将这对文件保存为组合包中的 <code>docs/preview.svg</code> 和 <code>docs/preview.zh.svg</code>，与 <code>docs/DETAIL.md</code> 和 <code>docs/DETAIL.zh.md</code> 放在一起，并把图片作为每份文档唯一的一行：</p>
+<pre><code>![Example feature preview](preview.svg)
+</code></pre>
+<p>中文文档引用 <code>preview.zh.svg</code>，并使用中文替代文字。可参考<a href="../../../packages/experimental/badge-skill-bundle/docs/DETAIL.md">徽章技能</a>和<a href="../../../packages/experimental/voice-input-bundle/docs/DETAIL.md">语音输入</a>文档。语音图中的转写文字是说明性示例，不是录音结果。组合包做什么、怎么用，按行为层面写在 <code>meta.description</code> 中，页面将其显示在配图上方。</p>
+<h2 id="4-页面行为">4. 页面行为</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>当前行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>位置</td>
+<td>位于详细介绍文档开头；该文档是组合包页面的第一个区域，在描述和状态提示下方。</td>
+</tr>
+<tr>
+<td>显示</td>
+<td>详细介绍文档以不超过文档自身宽度的尺寸渲染图片，图片位于有高度上限的滚动区域内。</td>
+</tr>
+<tr>
+<td>语言</td>
+<td>当前 UI 语言对应的文档引用其自己的文件。</td>
+</tr>
+<tr>
+<td>可用性</td>
+<td>启用前可见；列表和组件行保留小图标。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5-校验与验收">5. 校验与验收</h2>
+<p><code>scripts/plugin-preview-assets.spec.ts</code> 检查组合包 <code>docs</code> 目录中的每一对配图：固定画布；不使用脚本、样式表、<code>text</code> 元素或外部引用；每对文件合计不超过 1 MiB；英文和中文文件不相同。然后在真实插件详情页分别使用英文和中文，启用前确认图片能加载，并检查插入位置、浅色及深色主题的可读性，以及 390 px 宽度下没有横向溢出；审阅负责检查视觉质量及双语含义是否一致。按 <a href="../../../.agents/skills/record-browser-gif/SKILL.md">record-browser-gif</a> 制作 PR 证据，从最终干净提交录制，并准确说明演示范围。</p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#1-%E5%88%A4%E6%96%AD%E6%98%AF%E5%90%A6%E9%9C%80%E8%A6%81%E9%85%8D%E5%9B%BE">1. 判断是否需要配图</a></li>
+<li class="h2"><a href="#2-%E7%BB%98%E5%88%B6%E4%B8%80%E5%BC%A0%E5%9B%BA%E5%AE%9A%E5%B0%BA%E5%AF%B8-svg">2. 绘制一张固定尺寸 SVG</a></li>
+<li class="h2"><a href="#3-%E7%94%A8%E5%AE%83%E4%BD%9C%E4%B8%BA%E8%AF%A6%E7%BB%86%E4%BB%8B%E7%BB%8D%E6%96%87%E6%A1%A3">3. 用它作为详细介绍文档</a></li>
+<li class="h2"><a href="#4-%E9%A1%B5%E9%9D%A2%E8%A1%8C%E4%B8%BA">4. 页面行为</a></li>
+<li class="h2"><a href="#5-%E6%A0%A1%E9%AA%8C%E4%B8%8E%E9%AA%8C%E6%94%B6">5. 校验与验收</a></li></ul></nav></aside></main>
+</body>
+</html>

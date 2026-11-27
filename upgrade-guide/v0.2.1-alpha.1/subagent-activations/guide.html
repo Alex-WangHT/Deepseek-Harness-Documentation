@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>将委派迁移到受管理的子 agent activation · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="将委派迁移到受管理的子-agent-activation">将委派迁移到受管理的子 agent activation</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-tool-subagent</code> 移除了 <code>backgroundMode</code>、<code>enableRunInBackground</code> 和模型参数 <code>run_in_background</code>。每次委派现在都会在接纳子 agent（智能体）后返回 <code>{ kind: 'activation', subagentId }</code>，运行时通过父级完成通知交付最终答案。前台结果和 <code>{ kind: 'background', jobId }</code> 结果已移除；子 agent 不再通过 <code>job_output</code> 或 <code>job_kill</code> 收集结果或停止。</p>
+<p>已发布的 <code>@deepseek-ai/dsh-subagent-in-process-driver</code> 包被移除。本地提供方通过 <code>prepareContinuable()</code> 提供创建输入，由子 agent 服务拥有执行过程。Spawn 和 Fork 子级可以接收后续消息；组合了持久化和 Session 查询服务时，结算后也能接收。外部提供方只执行一次，不接受后续消息。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>
+<p>从 <code>cordis.yml</code>、配置文件补丁和覆盖文件中的 <code>tool-subagent</code> 配置项删除 <code>backgroundMode</code> 和 <code>enableRunInBackground</code>。保留提供方和其余配置。例如：</p>
+<pre><code>- name: '@deepseek-ai/dsh-tool-subagent'
+  config:
+    provider: spawn
+    toolName: subagent
+</code></pre>
+<p>本地工具委派需要 Session 持久化。将其与<a href="../../../../../packages/subagent/subagent/README.zh.md#use-this-package">子 agent 服务及提供方</a>一起组合。</p>
+</li>
+<li>
+<p>从工具调用中删除 <code>run_in_background</code>，并将结果消费方改为读取 <code>subagentId</code>。收集完成通知，替代前台输出或 Job 结果。组合了相应控制工具时，使用 <code>interrupt_agent</code> 停止当前执行；<code>send_message</code> 仅用于本地子级。</p>
+</li>
+<li>
+<p>对于必须等待结果的宿主代码，将 <code>ctx.subagents.start()</code> 或 <code>startContinuable()</code> 替换为 <code>startActivation()</code>，并选择调用方投递。以下示例假设服务已组合且父 agent 在线：</p>
+<pre><code>import type { Agent } from '@deepseek-ai/dsh-agent'
+import type SubagentRuntime from '@deepseek-ai/dsh-subagent'
+
+async function collect(subagents: SubagentRuntime, parent: Agent, signal: AbortSignal) {
+  const activation = await subagents.startActivation({
+    provider: 'spawn',
+    label: 'Review changes',
+    request: { parent, prompt: [{ type: 'text', text: 'Review these changes.' }] },
+    signal,
+    delivery: 'caller',
+  })
+  const result = await activation.result
+  await activation.dispose()
+  return result
+}
+</code></pre>
+<p>调用方投递不会发送父级完成通知。<code>result</code> 在清理结束后结算，包含 <code>output</code>、<code>stopReason</code> 以及可选的 <code>structured</code> 和 <code>diagnostic</code> 值；将结果视为成功前先检查 <code>stopReason</code>。发布后，启动信号不再控制取消：保留回执，通过 <code>dispose()</code> 取消该次 activation。<code>dispose()</code> 单独报告清理失败，不替换已捕获的执行结果。</p>
+</li>
+<li>
+<p>删除驱动包依赖及其导入，包括 <code>startInProcessRun</code>。挂载现有的 Spawn 或 Fork 提供方，并按上例调用服务。自定义本地提供方按<a href="../../../subsystems/subagent.html">提供方 API</a>实现 <code>prepareContinuable()</code>；没有替代的独立驱动包。</p>
+<p>外部提供方保留 <code>start()</code>，但每次返回的 <code>SubagentRun.id</code> 必须在运行时内跨父级、提供方和本地 Session 保持唯一。为每次执行生成新的 id，替代父级独立计数器。</p>
+<p>使用 <code>dsh-subagent-dsh-sdk</code> 时，将单独配置的 <code>dshBin</code> 运行时更新到支持 <code>session/wait</code> 的版本。 目录配置按照<a href="../working-directory/guide.html">工作目录迁移指南</a>调整。</p>
+</li>
+<li>
+<p>确认委派返回 activation 结果变体，完成通知包含最终答案，且调用方投递返回结果而不添加该通知。确认本地子级在完成后仍可列出，外部子级不支持继续执行。</p>
+</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

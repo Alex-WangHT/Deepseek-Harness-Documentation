@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026-10-07-title-reasoning-effort · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-9">持久化格式与变更记录</a></nav><article>
+<h1 id="2026-10-07-title-reasoning-effort">2026-10-07-title-reasoning-effort</h1>
+<h2 id="概述">概述</h2>
+<p>记录辅助会话标题请求选择的具体推理强度。</p>
+<h2 id="目录">目录</h2>
+<ul>
+<li><a href="#declaration">声明</a></li>
+<li><a href="#compatibility">兼容性</a></li>
+<li><a href="#verification">验证</a></li>
+<li><a href="#dev-note">开发备注</a></li>
+</ul>
+<p><a id="declaration"></a></p>
+<h2 id="声明">声明</h2>
+<pre><code>schemaVersion: 1
+id: 2026-10-07-title-reasoning-effort
+baseline: false
+changes:
+  - root: "event:session/title-llm-request"
+    previous: "2026-10-05-working-directory-attribution"
+    after: "b33545b3244861bcbf73b407d24b53402710f5acacab7ae939537e5504a68dc6"
+    decision: same-version
+</code></pre>
+<p><a id="compatibility"></a></p>
+<h2 id="兼容性">兼容性</h2>
+<p>新增 reasoningEffort 字段为可选。现有 V4 记录仍有效，继续保留其未记录强度的事实。路由提供可选推理强度时，已准备的标题请求写入解析后的强度；无需提升 Session 格式版本。</p>
+<p><a id="verification"></a></p>
+<h2 id="验证">验证</h2>
+<p>LLM、适配器、标题提供方与回放的定向测试通过：50 个文件、1960 个测试。session-title-after-turn SDK 快照通过，记录从默认 high 的路由中选出的 low 强度。</p>
+<p><a id="dev-note"></a></p>
+<h2 id="开发备注">开发备注</h2>
+<p>无。</p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E6%A6%82%E8%BF%B0">概述</a></li>
+<li class="h2"><a href="#%E7%9B%AE%E5%BD%95">目录</a></li>
+<li class="h2"><a href="#%E5%A3%B0%E6%98%8E">声明</a></li>
+<li class="h2"><a href="#%E5%85%BC%E5%AE%B9%E6%80%A7">兼容性</a></li>
+<li class="h2"><a href="#%E9%AA%8C%E8%AF%81">验证</a></li>
+<li class="h2"><a href="#%E5%BC%80%E5%8F%91%E5%A4%87%E6%B3%A8">开发备注</a></li></ul></nav></aside></main>
+</body>
+</html>

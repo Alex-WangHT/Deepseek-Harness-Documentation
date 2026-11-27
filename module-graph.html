@@ -1,0 +1,2018 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>共享实例依赖关系图 · DeepSeek Harness</title>
+<link rel="stylesheet" href="help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="index.html">开发帮助</a><a href="index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="index.html">开发帮助</a><span aria-hidden="true">/</span><a href="index.html#category-1">开发与架构</a></nav><article>
+<!-- 由 scripts/gen-module-graph.ts 生成——请勿手工编辑。
+     运行 `pnpm run gen-module-graph` 重新生成。 -->
+<h1 id="共享实例依赖关系图">共享实例依赖关系图</h1>
+<p><code>@deepseek-ai/dsh-*</code> harness 包之间的 peer 依赖关系。peer 表示消费端需要提供共享实例，不包括普通运行时 dependency 或仅开发期关系。该图按 <code>packages/&lt;group&gt;/&lt;pkg&gt;</code> 层级分组；边 <code>a --&gt; b</code> 表示包 <code>a</code> peer 依赖包 <code>b</code>。名称中的 <code>@deepseek-ai/dsh-</code> 前缀已移除。</p>
+<figure class="diagram"><a href="diagrams/module-graph.svg"><img src="diagrams/module-graph.svg" alt="共享实例依赖关系图" loading="lazy"></a><figcaption>打开图像查看细节</figcaption></figure>
+<!-- BEGIN GENERATED module-graph:packages -->
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th><code>package</code></th>
+<th><code>group</code></th>
+<th><code>peerDependencies</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../packages/util/brand"><code>brand</code></a></td>
+<td><code>util</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/util/chunked-list"><code>chunked-list</code></a></td>
+<td><code>util</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/util/deque"><code>deque</code></a></td>
+<td><code>util</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/util/error"><code>error</code></a></td>
+<td><code>util</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/util/home-paths"><code>home-paths</code></a></td>
+<td><code>util</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/util/http-proxy"><code>http-proxy</code></a></td>
+<td><code>util</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/util/launch-environment"><code>launch-environment</code></a></td>
+<td><code>util</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/util/lazy-require"><code>lazy-require</code></a></td>
+<td><code>util</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/util/native-command"><code>native-command</code></a></td>
+<td><code>util</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/util/official-bundles"><code>official-bundles</code></a></td>
+<td><code>util</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/util/output-retention"><code>output-retention</code></a></td>
+<td><code>util</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/util/package-manifest"><code>package-manifest</code></a></td>
+<td><code>util</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/util/plugin-detail"><code>plugin-detail</code></a></td>
+<td><code>util</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/util/plugin-market-index"><code>plugin-market-index</code></a></td>
+<td><code>util</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/util/timeout"><code>timeout</code></a></td>
+<td><code>util</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/util/code-language"><code>util-code-language</code></a></td>
+<td><code>util</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/util/crypto"><code>util-crypto</code></a></td>
+<td><code>util</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/util/file-drag"><code>util-file-drag</code></a></td>
+<td><code>util</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/util/text-search"><code>util-text-search</code></a></td>
+<td><code>util</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/util/time"><code>util-time</code></a></td>
+<td><code>util</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/util/values"><code>util-values</code></a></td>
+<td><code>util</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/util/workspace-path"><code>util-workspace-path</code></a></td>
+<td><code>util</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/llm/deepseek-llm-api-extensions"><code>deepseek-llm-api-extensions</code></a></td>
+<td><code>llm</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/core/scope"><code>scope</code></a></td>
+<td><code>core</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/fs/fs-patch"><code>fs-patch</code></a></td>
+<td><code>fs</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/api/gateway"><code>api-gateway</code></a></td>
+<td><code>api</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/api/job-controller"><code>api-job-controller</code></a></td>
+<td><code>api</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/api/remote-access"><code>api-remote-access</code></a></td>
+<td><code>api</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/api/workspace-files"><code>api-workspace-files</code></a></td>
+<td><code>api</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/boot/cmdline"><code>cmdline</code></a></td>
+<td><code>boot</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/browser-use/browser-use"><code>browser-use</code></a></td>
+<td><code>browser-use</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/bundle/acp-app"><code>acp-app</code></a></td>
+<td><code>bundle</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/bundle/base"><code>base</code></a></td>
+<td><code>bundle</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/bundle/sdk-app"><code>sdk-app</code></a></td>
+<td><code>bundle</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/bundle/sdk-minimal"><code>sdk-minimal</code></a></td>
+<td><code>bundle</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/config"><code>client-config</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/file-upload"><code>client-file-upload</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/hmr"><code>client-hmr</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/locale"><code>client-locale</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/modules"><code>client-modules</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/product-analytics"><code>client-product-analytics</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/resources"><code>client-resources</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/script-realm"><code>client-script-realm</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/script-realm-iframe"><code>client-script-realm-iframe</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/shortcuts"><code>client-shortcuts</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/store"><code>client-store</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-account-notifications"><code>client-ui-account-notifications</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-action-cards"><code>client-ui-action-cards</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-agent-preset"><code>client-ui-agent-preset</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-agent-team"><code>client-ui-agent-team</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-approval"><code>client-ui-approval</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-attachment"><code>client-ui-attachment</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-brand-official"><code>client-ui-brand-official</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-chat"><code>client-ui-chat</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-commands"><code>client-ui-commands</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-connector-account"><code>client-ui-connector-account</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-context-menu"><code>client-ui-context-menu</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-conversation"><code>client-ui-conversation</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-creation-recommendations"><code>client-ui-creation-recommendations</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-deliverables"><code>client-ui-deliverables</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-directory-picker-browse"><code>client-ui-directory-picker-browse</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-directory-picker-native"><code>client-ui-directory-picker-native</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-dockkit"><code>client-ui-dockkit</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-entry-customization"><code>client-ui-entry-customization</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-file-actions"><code>client-ui-file-actions</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-file-drag"><code>client-ui-file-drag</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-goal"><code>client-ui-goal</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-input-trigger"><code>client-ui-input-trigger</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-jobs"><code>client-ui-jobs</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-layout"><code>client-ui-layout</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-message-feedback"><code>client-ui-message-feedback</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-model-selection"><code>client-ui-model-selection</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-open-in-app"><code>client-ui-open-in-app</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-permission-presets"><code>client-ui-permission-presets</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-plan"><code>client-ui-plan</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-plugin-manager"><code>client-ui-plugin-manager</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-plugin-market"><code>client-ui-plugin-market</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-plugin-recommendations"><code>client-ui-plugin-recommendations</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-primitives"><code>client-ui-primitives</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-reference"><code>client-ui-reference</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-renderer"><code>client-ui-renderer</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-schedule"><code>client-ui-schedule</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-secret-mask"><code>client-ui-secret-mask</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-session"><code>client-ui-session</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-session-panel"><code>client-ui-session-panel</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-session-status"><code>client-ui-session-status</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-settings"><code>client-ui-settings</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-settings-account"><code>client-ui-settings-account</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-settings-agent-loop"><code>client-ui-settings-agent-loop</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-settings-general"><code>client-ui-settings-general</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-settings-models"><code>client-ui-settings-models</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-settings-session-log"><code>client-ui-settings-session-log</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-settings-shell"><code>client-ui-settings-shell</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-settings-subagent"><code>client-ui-settings-subagent</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-settings-web-search"><code>client-ui-settings-web-search</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-shortcuts"><code>client-ui-shortcuts</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-sidebar"><code>client-ui-sidebar</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-sidebar-browser"><code>client-ui-sidebar-browser</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-sidebar-documentpreview"><code>client-ui-sidebar-documentpreview</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-sidebar-files"><code>client-ui-sidebar-files</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-sidebar-right"><code>client-ui-sidebar-right</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-sidebar-terminal"><code>client-ui-sidebar-terminal</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-skill"><code>client-ui-skill</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-slots"><code>client-ui-slots</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-subagent"><code>client-ui-subagent</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-theme"><code>client-ui-theme</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-tool"><code>client-ui-tool</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-trajectory"><code>client-ui-trajectory</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-user-questions"><code>client-ui-user-questions</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-workflow-run"><code>client-ui-workflow-run</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/ui-workspace"><code>client-ui-workspace</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/client/web"><code>client-web</code></a></td>
+<td><code>client</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/computer-use/computer-use"><code>computer-use</code></a></td>
+<td><code>computer-use</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/connector/linear"><code>linear</code></a></td>
+<td><code>connector</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/connector/notion"><code>notion</code></a></td>
+<td><code>connector</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/connector/tencent-docs"><code>tencent-docs</code></a></td>
+<td><code>connector</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/document/office-kit"><code>office-kit</code></a></td>
+<td><code>document</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/cua-bundle"><code>cua-bundle</code></a></td>
+<td><code>experimental</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/badge-skill-bundle"><code>experimental-badge-skill-bundle</code></a></td>
+<td><code>experimental</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/client-ui-claude-code-mods"><code>experimental-client-ui-claude-code-mods</code></a></td>
+<td><code>experimental</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/client-ui-stats"><code>experimental-client-ui-stats</code></a></td>
+<td><code>experimental</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/client-ui-voice-input"><code>experimental-client-ui-voice-input</code></a></td>
+<td><code>experimental</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/cot-translation-bundle"><code>experimental-cot-translation-bundle</code></a></td>
+<td><code>experimental</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/forge"><code>experimental-forge</code></a></td>
+<td><code>experimental</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/forge-bundle"><code>experimental-forge-bundle</code></a></td>
+<td><code>experimental</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/inspector"><code>experimental-inspector</code></a></td>
+<td><code>experimental</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/inspector-profile"><code>experimental-inspector-profile</code></a></td>
+<td><code>experimental</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/liveshare-protocol"><code>experimental-liveshare-protocol</code></a></td>
+<td><code>experimental</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/plugin-market-bundle"><code>experimental-plugin-market-bundle</code></a></td>
+<td><code>experimental</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/ralph-bundle"><code>experimental-ralph-bundle</code></a></td>
+<td><code>experimental</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/session-inspector"><code>experimental-session-inspector</code></a></td>
+<td><code>experimental</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/session-search"><code>experimental-session-search</code></a></td>
+<td><code>experimental</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/session-titles-bundle"><code>experimental-session-titles-bundle</code></a></td>
+<td><code>experimental</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/terminal-bundle"><code>experimental-terminal-bundle</code></a></td>
+<td><code>experimental</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/voice-input-bundle"><code>experimental-voice-input-bundle</code></a></td>
+<td><code>experimental</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/webworker-packer"><code>experimental-webworker-packer</code></a></td>
+<td><code>experimental</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/extensions/ui-cordis"><code>client-ui-cordis</code></a></td>
+<td><code>extensions</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/extensions/cordis-client-runner"><code>cordis-client-runner</code></a></td>
+<td><code>extensions</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/host/directory-picker"><code>host-directory-picker</code></a></td>
+<td><code>host</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/host/directory-picker-browse"><code>host-directory-picker-browse</code></a></td>
+<td><code>host</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/host/directory-picker-native"><code>host-directory-picker-native</code></a></td>
+<td><code>host</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/host/open-in-app"><code>host-open-in-app</code></a></td>
+<td><code>host</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/host/webserver"><code>host-webserver</code></a></td>
+<td><code>host</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/mcp/mcp-account"><code>mcp-account</code></a></td>
+<td><code>mcp</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/session/message-quotes"><code>message-quotes</code></a></td>
+<td><code>session</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/session/session-format"><code>session-format</code></a></td>
+<td><code>session</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/session/session-format-v0-to-v1"><code>session-format-v0-to-v1</code></a></td>
+<td><code>session</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/session/session-format-v1-to-v2"><code>session-format-v1-to-v2</code></a></td>
+<td><code>session</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/session/session-format-v2-to-v3"><code>session-format-v2-to-v3</code></a></td>
+<td><code>session</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/session/session-format-v3-to-v4"><code>session-format-v3-to-v4</code></a></td>
+<td><code>session</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/ssh/ssh-helper-runtime"><code>ssh-helper-runtime</code></a></td>
+<td><code>ssh</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/storage/storage"><code>storage</code></a></td>
+<td><code>storage</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/test-support/llm-mock-server"><code>llm-mock-server</code></a></td>
+<td><code>test-support</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/typert/generator"><code>typert-generator</code></a></td>
+<td><code>typert</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/typert/registry"><code>typert-registry</code></a></td>
+<td><code>typert</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="../../packages/util/atomic-write"><code>atomic-write</code></a></td>
+<td><code>util</code></td>
+<td><a href="../../packages/util/error"><code>error</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/llm/llm"><code>llm</code></a></td>
+<td><code>llm</code></td>
+<td><a href="../../packages/util/error"><code>error</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/core/session"><code>session</code></a></td>
+<td><code>core</code></td>
+<td><a href="../../packages/core/scope"><code>scope</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/web/web"><code>web</code></a></td>
+<td><code>web</code></td>
+<td><a href="../../packages/util/error"><code>error</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/api/remotes"><code>api-remotes</code></a></td>
+<td><code>api</code></td>
+<td><a href="../../packages/core/scope"><code>scope</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/attachment/attachment"><code>attachment</code></a></td>
+<td><code>attachment</code></td>
+<td><a href="../../packages/util/error"><code>error</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/boot/app-boot"><code>app-boot</code></a></td>
+<td><code>boot</code></td>
+<td><a href="../../packages/util/home-paths"><code>home-paths</code></a>, <a href="../../packages/util/launch-environment"><code>launch-environment</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/client/connection"><code>client-connection</code></a></td>
+<td><code>client</code></td>
+<td><a href="../../packages/core/scope"><code>scope</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/credentials/credentials"><code>credentials</code></a></td>
+<td><code>credentials</code></td>
+<td><a href="../../packages/util/launch-environment"><code>launch-environment</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/computer-use-cua-driver-mcp"><code>experimental-computer-use-cua-driver-mcp</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/computer-use/computer-use"><code>computer-use</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/identity/anonymous-user-id"><code>anonymous-user-id</code></a></td>
+<td><code>identity</code></td>
+<td><a href="../../packages/util/brand"><code>brand</code></a>, <a href="../../packages/util/home-paths"><code>home-paths</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/storage/storage-domain"><code>storage-domain</code></a></td>
+<td><code>storage</code></td>
+<td><a href="../../packages/storage/storage"><code>storage</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/storage/storage-json"><code>storage-json</code></a></td>
+<td><code>storage</code></td>
+<td><a href="../../packages/storage/storage"><code>storage</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/storage/storage-sqlite"><code>storage-sqlite</code></a></td>
+<td><code>storage</code></td>
+<td><a href="../../packages/storage/storage"><code>storage</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/subprocess/subprocess"><code>subprocess</code></a></td>
+<td><code>subprocess</code></td>
+<td><a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/util/http-proxy"><code>http-proxy</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/subprocess/win32-process"><code>win32-process</code></a></td>
+<td><code>subprocess</code></td>
+<td><a href="../../packages/util/error"><code>error</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/typert/loader"><code>typert-loader</code></a></td>
+<td><code>typert</code></td>
+<td><a href="../../packages/typert/registry"><code>typert-registry</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/typert/protocol"><code>typert-protocol</code></a></td>
+<td><code>typert</code></td>
+<td><a href="../../packages/util/error"><code>error</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/util/ripgrep"><code>util-ripgrep</code></a></td>
+<td><code>util</code></td>
+<td><a href="../../packages/subprocess/subprocess"><code>subprocess</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/skill/skill"><code>skill</code></a></td>
+<td><code>skill</code></td>
+<td><a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/scope"><code>scope</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/web/web-fetch-http"><code>web-fetch-http</code></a></td>
+<td><code>web</code></td>
+<td><a href="../../packages/util/timeout"><code>timeout</code></a>, <a href="../../packages/web/web"><code>web</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/spill/spill"><code>spill</code></a></td>
+<td><code>spill</code></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/api/terminal-controller"><code>api-terminal-controller</code></a></td>
+<td><code>api</code></td>
+<td><a href="../../packages/subprocess/subprocess"><code>subprocess</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/attachment/attachment-local"><code>attachment-local</code></a></td>
+<td><code>attachment</code></td>
+<td><a href="../../packages/attachment/attachment"><code>attachment</code></a>, <a href="../../packages/util/home-paths"><code>home-paths</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/boot/hmr"><code>hmr</code></a></td>
+<td><code>boot</code></td>
+<td><a href="../../packages/boot/app-boot"><code>app-boot</code></a>, <a href="../../packages/boot/cmdline"><code>cmdline</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/client/remote-connection"><code>client-remote-connection</code></a></td>
+<td><code>client</code></td>
+<td><a href="../../packages/credentials/credentials"><code>credentials</code></a>, <a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/host/webserver"><code>host-webserver</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/credentials/authorization"><code>authorization</code></a></td>
+<td><code>credentials</code></td>
+<td><a href="../../packages/credentials/credentials"><code>credentials</code></a>, <a href="../../packages/util/error"><code>error</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/credentials/credentials-local"><code>credentials-local</code></a></td>
+<td><code>credentials</code></td>
+<td><a href="../../packages/util/atomic-write"><code>atomic-write</code></a>, <a href="../../packages/credentials/credentials"><code>credentials</code></a>, <a href="../../packages/util/home-paths"><code>home-paths</code></a>, <a href="../../packages/util/launch-environment"><code>launch-environment</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/cua-mcp"><code>cua-mcp</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/boot/app-boot"><code>app-boot</code></a>, <a href="../../packages/attachment/attachment"><code>attachment</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/webworker-runtime"><code>experimental-webworker-runtime</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/client/connection"><code>client-connection</code></a>, <a href="../../packages/client/modules"><code>client-modules</code></a>, <a href="../../packages/host/webserver"><code>host-webserver</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/host/authentication-desktop"><code>host-authentication-desktop</code></a></td>
+<td><code>host</code></td>
+<td><a href="../../packages/client/connection"><code>client-connection</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/host/authentication-token"><code>host-authentication-token</code></a></td>
+<td><code>host</code></td>
+<td><a href="../../packages/client/connection"><code>client-connection</code></a>, <a href="../../packages/host/webserver"><code>host-webserver</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/host/directory-picker-auto"><code>host-directory-picker-auto</code></a></td>
+<td><code>host</code></td>
+<td><a href="../../packages/client/connection"><code>client-connection</code></a>, <a href="../../packages/client/ui-directory-picker-browse"><code>client-ui-directory-picker-browse</code></a>, <a href="../../packages/client/ui-directory-picker-native"><code>client-ui-directory-picker-native</code></a>, <a href="../../packages/host/directory-picker-browse"><code>host-directory-picker-browse</code></a>, <a href="../../packages/host/directory-picker-native"><code>host-directory-picker-native</code></a>, <a href="../../packages/host/webserver"><code>host-webserver</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/host/frontend-static"><code>host-frontend-static</code></a></td>
+<td><code>host</code></td>
+<td><a href="../../packages/client/connection"><code>client-connection</code></a>, <a href="../../packages/host/webserver"><code>host-webserver</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/interaction/action-cards"><code>action-cards</code></a></td>
+<td><code>interaction</code></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/lsp/lsp"><code>lsp</code></a></td>
+<td><code>lsp</code></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/sandbox/sandbox"><code>sandbox</code></a></td>
+<td><code>sandbox</code></td>
+<td><a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/session/session-format-catalog"><code>session-format-catalog</code></a></td>
+<td><code>session</code></td>
+<td><a href="../../packages/core/session"><code>session</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/session/session-log-deepseek"><code>session-log-deepseek</code></a></td>
+<td><code>session</code></td>
+<td><a href="../../packages/llm/deepseek-llm-api-extensions"><code>deepseek-llm-api-extensions</code></a>, <a href="../../packages/core/session"><code>session</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/session/session-persistence"><code>session-persistence</code></a></td>
+<td><code>session</code></td>
+<td><a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/util/timeout"><code>timeout</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/session/session-projection"><code>session-projection</code></a></td>
+<td><code>session</code></td>
+<td><a href="../../packages/core/session"><code>session</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/settings/settings"><code>settings</code></a></td>
+<td><code>settings</code></td>
+<td><a href="../../packages/util/brand"><code>brand</code></a>, <a href="../../packages/core/session"><code>session</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/subprocess/subprocess-local"><code>subprocess-local</code></a></td>
+<td><code>subprocess</code></td>
+<td><a href="../../packages/subprocess/subprocess"><code>subprocess</code></a>, <a href="../../packages/util/timeout"><code>timeout</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/telemetry/otel"><code>otel</code></a></td>
+<td><code>telemetry</code></td>
+<td><a href="../../packages/core/session"><code>session</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/test-support/remote-mock"><code>remote-mock</code></a></td>
+<td><code>test-support</code></td>
+<td><a href="../../packages/typert/protocol"><code>typert-protocol</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/test-support/session-snapshot"><code>session-snapshot</code></a></td>
+<td><code>test-support</code></td>
+<td><a href="../../packages/util/http-proxy"><code>http-proxy</code></a>, <a href="../../packages/core/session"><code>session</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/core/system-prompt"><code>system-prompt</code></a></td>
+<td><code>core</code></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/scope"><code>scope</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/fs/fs"><code>fs</code></a></td>
+<td><code>fs</code></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/sandbox/sandbox"><code>sandbox</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/skill/skill-office"><code>skill-office</code></a></td>
+<td><code>skill</code></td>
+<td><a href="../../packages/skill/skill"><code>skill</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/spill/spill-local"><code>spill-local</code></a></td>
+<td><code>spill</code></td>
+<td><a href="../../packages/spill/spill"><code>spill</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/session-query/session-log-export"><code>session-log-export</code></a></td>
+<td><code>session-query</code></td>
+<td><a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-persistence"><code>session-persistence</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/account/deepseek-account"><code>deepseek-account</code></a></td>
+<td><code>account</code></td>
+<td><a href="../../packages/credentials/authorization"><code>authorization</code></a>, <a href="../../packages/util/brand"><code>brand</code></a>, <a href="../../packages/credentials/credentials"><code>credentials</code></a>, <a href="../../packages/host/webserver"><code>host-webserver</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a>, <a href="../../packages/util/values"><code>util-values</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/boot/config-editor"><code>config-editor</code></a></td>
+<td><code>boot</code></td>
+<td><a href="../../packages/boot/app-boot"><code>app-boot</code></a>, <a href="../../packages/boot/hmr"><code>hmr</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/connector/upstream-skills"><code>upstream-skills</code></a></td>
+<td><code>connector</code></td>
+<td><a href="../../packages/skill/skill"><code>skill</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/speech-to-text"><code>experimental-speech-to-text</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/settings/settings"><code>settings</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/translator"><code>experimental-translator</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/credentials/credentials"><code>credentials</code></a>, <a href="../../packages/util/launch-environment"><code>launch-environment</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-persistence"><code>session-persistence</code></a>, <a href="../../packages/util/timeout"><code>timeout</code></a>, <a href="../../packages/util/values"><code>util-values</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/skill-badge"><code>skill-badge</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/skill/skill"><code>skill</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/host/product-telemetry-otel"><code>host-product-telemetry-otel</code></a></td>
+<td><code>host</code></td>
+<td><a href="../../packages/telemetry/otel"><code>otel</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/ptc-runtime/ptc-runtime"><code>ptc-runtime</code></a></td>
+<td><code>ptc-runtime</code></td>
+<td><a href="../../packages/attachment/attachment"><code>attachment</code></a>, <a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/sandbox/sandbox"><code>sandbox</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/sandbox/sandbox-local"><code>sandbox-local</code></a></td>
+<td><code>sandbox</code></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/sandbox/sandbox"><code>sandbox</code></a>, <a href="../../packages/core/session"><code>session</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/sandbox/sandbox-windows-acl"><code>sandbox-windows-acl</code></a></td>
+<td><code>sandbox</code></td>
+<td><a href="../../packages/skill/skill"><code>skill</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/session/session-persistence-jsonl"><code>session-persistence-jsonl</code></a></td>
+<td><code>session</code></td>
+<td><a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-persistence"><code>session-persistence</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/session/session-persistence-sqlite"><code>session-persistence-sqlite</code></a></td>
+<td><code>session</code></td>
+<td><a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-persistence"><code>session-persistence</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/session/session-projection-cache"><code>session-projection-cache</code></a></td>
+<td><code>session</code></td>
+<td><a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/storage/storage-domain"><code>storage-domain</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/session/session-stats"><code>session-stats</code></a></td>
+<td><code>session</code></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/session/session-turn-outline"><code>session-turn-outline</code></a></td>
+<td><code>session</code></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/shell/shell"><code>shell</code></a></td>
+<td><code>shell</code></td>
+<td><a href="../../packages/sandbox/sandbox"><code>sandbox</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/workspace/workspace"><code>workspace</code></a></td>
+<td><code>workspace</code></td>
+<td><a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-persistence"><code>session-persistence</code></a>, <a href="../../packages/storage/storage"><code>storage</code></a>, <a href="../../packages/storage/storage-domain"><code>storage-domain</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/llm/llm-deepseek"><code>llm-deepseek</code></a></td>
+<td><code>llm</code></td>
+<td><a href="../../packages/identity/anonymous-user-id"><code>anonymous-user-id</code></a>, <a href="../../packages/util/atomic-write"><code>atomic-write</code></a>, <a href="../../packages/attachment/attachment"><code>attachment</code></a>, <a href="../../packages/llm/deepseek-llm-api-extensions"><code>deepseek-llm-api-extensions</code></a>, <a href="../../packages/fs/fs"><code>fs</code></a>, <a href="../../packages/util/home-paths"><code>home-paths</code></a>, <a href="../../packages/util/launch-environment"><code>launch-environment</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/util/timeout"><code>timeout</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/llm/llm-pi-ai"><code>llm-pi-ai</code></a></td>
+<td><code>llm</code></td>
+<td><a href="../../packages/attachment/attachment"><code>attachment</code></a>, <a href="../../packages/credentials/authorization"><code>authorization</code></a>, <a href="../../packages/credentials/credentials"><code>credentials</code></a>, <a href="../../packages/fs/fs"><code>fs</code></a>, <a href="../../packages/util/launch-environment"><code>launch-environment</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/util/timeout"><code>timeout</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/core/agent"><code>agent</code></a></td>
+<td><code>core</code></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/scope"><code>scope</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a>, <a href="../../packages/util/values"><code>util-values</code></a>, <a href="../../packages/workspace/workspace"><code>workspace</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/fs/fs-local"><code>fs-local</code></a></td>
+<td><code>fs</code></td>
+<td><a href="../../packages/fs/fs"><code>fs</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/fs/fs-observation-policy"><code>fs-observation-policy</code></a></td>
+<td><code>fs</code></td>
+<td><a href="../../packages/fs/fs"><code>fs</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/skill/skill-filesystem"><code>skill-filesystem</code></a></td>
+<td><code>skill</code></td>
+<td><a href="../../packages/fs/fs"><code>fs</code></a>, <a href="../../packages/util/home-paths"><code>home-paths</code></a>, <a href="../../packages/skill/skill"><code>skill</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/account/deepseek-auth"><code>deepseek-auth</code></a></td>
+<td><code>account</code></td>
+<td><a href="../../packages/credentials/credentials"><code>credentials</code></a>, <a href="../../packages/account/deepseek-account"><code>deepseek-account</code></a>, <a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/util/launch-environment"><code>launch-environment</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/api/workspace-controller"><code>api-workspace-controller</code></a></td>
+<td><code>api</code></td>
+<td><a href="../../packages/api/gateway"><code>api-gateway</code></a>, <a href="../../packages/client/connection"><code>client-connection</code></a>, <a href="../../packages/host/directory-picker"><code>host-directory-picker</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/storage/storage-domain"><code>storage-domain</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a>, <a href="../../packages/workspace/workspace"><code>workspace</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/connector/cli-account"><code>cli-account</code></a></td>
+<td><code>connector</code></td>
+<td><a href="../../packages/subprocess/subprocess"><code>subprocess</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/deliverables/deliverable-file-references"><code>deliverable-file-references</code></a></td>
+<td><code>deliverables</code></td>
+<td><a href="../../packages/core/system-prompt"><code>system-prompt</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/api-speech-to-text"><code>experimental-api-speech-to-text</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/experimental/speech-to-text"><code>experimental-speech-to-text</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/client-ui-cot-translation"><code>experimental-client-ui-cot-translation</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/experimental/translator"><code>experimental-translator</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/speech-to-text-sensevoice"><code>experimental-speech-to-text-sensevoice</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/experimental/speech-to-text"><code>experimental-speech-to-text</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/hook-protocol"><code>hook-protocol</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/shell/shell"><code>shell</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/lsp/lsp-stdio"><code>lsp-stdio</code></a></td>
+<td><code>lsp</code></td>
+<td><a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/fs/fs"><code>fs</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/lsp/lsp"><code>lsp</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a>, <a href="../../packages/util/timeout"><code>timeout</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/preset/persona"><code>persona</code></a></td>
+<td><code>preset</code></td>
+<td><a href="../../packages/core/system-prompt"><code>system-prompt</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/shell/bash-local"><code>bash-local</code></a></td>
+<td><code>shell</code></td>
+<td><a href="../../packages/shell/shell"><code>shell</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a>, <a href="../../packages/util/timeout"><code>timeout</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/shell/pwsh-local"><code>pwsh-local</code></a></td>
+<td><code>shell</code></td>
+<td><a href="../../packages/shell/shell"><code>shell</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a>, <a href="../../packages/util/timeout"><code>timeout</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/llm/llm-deepseek-account"><code>llm-deepseek-account</code></a></td>
+<td><code>llm</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/account/deepseek-account"><code>deepseek-account</code></a>, <a href="../../packages/account/deepseek-auth"><code>deepseek-auth</code></a>, <a href="../../packages/util/launch-environment"><code>launch-environment</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/llm/llm-deepseek"><code>llm-deepseek</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/llm/llm-deepseek-api-key"><code>llm-deepseek-api-key</code></a></td>
+<td><code>llm</code></td>
+<td><a href="../../packages/credentials/credentials"><code>credentials</code></a>, <a href="../../packages/account/deepseek-auth"><code>deepseek-auth</code></a>, <a href="../../packages/util/launch-environment"><code>launch-environment</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/llm/llm-deepseek"><code>llm-deepseek</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/llm/llm-retry"><code>llm-retry</code></a></td>
+<td><code>llm</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/util/timeout"><code>timeout</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/core/agent-default-model"><code>agent-default-model</code></a></td>
+<td><code>core</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/goal/goal"><code>goal</code></a></td>
+<td><code>goal</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/scope"><code>scope</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/web/web-deepseek-api"><code>web-deepseek-api</code></a></td>
+<td><code>web</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/credentials/credentials"><code>credentials</code></a>, <a href="../../packages/account/deepseek-auth"><code>deepseek-auth</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/web/web"><code>web</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/web/web-search-deepseek"><code>web-search-deepseek</code></a></td>
+<td><code>web</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/credentials/credentials"><code>credentials</code></a>, <a href="../../packages/account/deepseek-auth"><code>deepseek-auth</code></a>, <a href="../../packages/util/launch-environment"><code>launch-environment</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/web/web"><code>web</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/connector/dingtalk"><code>dingtalk</code></a></td>
+<td><code>connector</code></td>
+<td><a href="../../packages/connector/cli-account"><code>cli-account</code></a>, <a href="../../packages/skill/skill"><code>skill</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/connector/feishu"><code>feishu</code></a></td>
+<td><code>connector</code></td>
+<td><a href="../../packages/connector/cli-account"><code>cli-account</code></a>, <a href="../../packages/skill/skill"><code>skill</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/connector/tencent-meeting"><code>tencent-meeting</code></a></td>
+<td><code>connector</code></td>
+<td><a href="../../packages/connector/cli-account"><code>cli-account</code></a>, <a href="../../packages/connector/upstream-skills"><code>upstream-skills</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/connector/wecom"><code>wecom</code></a></td>
+<td><code>connector</code></td>
+<td><a href="../../packages/connector/cli-account"><code>cli-account</code></a>, <a href="../../packages/connector/upstream-skills"><code>upstream-skills</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/context/file-reference"><code>file-reference</code></a></td>
+<td><code>context</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/context/harness-dev-context"><code>harness-dev-context</code></a></td>
+<td><code>context</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/context/time-context"><code>time-context</code></a></td>
+<td><code>context</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/util/time"><code>util-time</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/context/tmux-context"><code>tmux-context</code></a></td>
+<td><code>context</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/shell/shell"><code>shell</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/interaction/commands"><code>commands</code></a></td>
+<td><code>interaction</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/attachment/attachment"><code>attachment</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/scope"><code>scope</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/interaction/user-approval"><code>user-approval</code></a></td>
+<td><code>interaction</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/scope"><code>scope</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/interaction/user-questions"><code>user-questions</code></a></td>
+<td><code>interaction</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/scope"><code>scope</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/jobs/jobs"><code>jobs</code></a></td>
+<td><code>jobs</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/workspace/workspace"><code>workspace</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/sandbox/sandbox-policy"><code>sandbox-policy</code></a></td>
+<td><code>sandbox</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/sandbox/sandbox"><code>sandbox</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/session/session-telemetry"><code>session-telemetry</code></a></td>
+<td><code>session</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/core/session"><code>session</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/session/session-title"><code>session-title</code></a></td>
+<td><code>session</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+<td><code>session</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/fs/fs"><code>fs</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/terminal/terminal"><code>terminal</code></a></td>
+<td><code>terminal</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/util/error"><code>error</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/test-support/loader-smoke"><code>loader-smoke</code></a></td>
+<td><code>test-support</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/util/http-proxy"><code>http-proxy</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/workflow/workflow"><code>workflow</code></a></td>
+<td><code>workflow</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/core/tools"><code>tools</code></a></td>
+<td><code>core</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/scope"><code>scope</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/interaction/user-approval"><code>user-approval</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/goal/command-goal"><code>command-goal</code></a></td>
+<td><code>goal</code></td>
+<td><a href="../../packages/interaction/commands"><code>commands</code></a>, <a href="../../packages/goal/goal"><code>goal</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/fs/fs-sandbox"><code>fs-sandbox</code></a></td>
+<td><code>fs</code></td>
+<td><a href="../../packages/fs/fs"><code>fs</code></a>, <a href="../../packages/fs/fs-local"><code>fs-local</code></a>, <a href="../../packages/sandbox/sandbox"><code>sandbox</code></a>, <a href="../../packages/sandbox/sandbox-policy"><code>sandbox-policy</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/compaction/compaction"><code>compaction</code></a></td>
+<td><code>compaction</code></td>
+<td><a href="../../packages/interaction/commands"><code>commands</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/feedback/command-feedback"><code>command-feedback</code></a></td>
+<td><code>feedback</code></td>
+<td><a href="../../packages/identity/anonymous-user-id"><code>anonymous-user-id</code></a>, <a href="../../packages/interaction/commands"><code>commands</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/interaction/permission-presets"><code>permission-presets</code></a></td>
+<td><code>interaction</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/interaction/commands"><code>commands</code></a>, <a href="../../packages/sandbox/sandbox"><code>sandbox</code></a>, <a href="../../packages/sandbox/sandbox-policy"><code>sandbox-policy</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/shell/shell"><code>shell</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a>, <a href="../../packages/interaction/user-approval"><code>user-approval</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/jobs/jobs-local"><code>jobs-local</code></a></td>
+<td><code>jobs</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/jobs/jobs"><code>jobs</code></a>, <a href="../../packages/core/scope"><code>scope</code></a>, <a href="../../packages/util/timeout"><code>timeout</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/ptc-runtime/ptc-runtime-node"><code>ptc-runtime-node</code></a></td>
+<td><code>ptc-runtime</code></td>
+<td><a href="../../packages/fs/fs"><code>fs</code></a>, <a href="../../packages/ptc-runtime/ptc-runtime"><code>ptc-runtime</code></a>, <a href="../../packages/sandbox/sandbox"><code>sandbox</code></a>, <a href="../../packages/sandbox/sandbox-policy"><code>sandbox-policy</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a>, <a href="../../packages/util/timeout"><code>timeout</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/session/session-title-llm"><code>session-title-llm</code></a></td>
+<td><code>session</code></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-title"><code>session-title</code></a>, <a href="../../packages/util/timeout"><code>timeout</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/shell/bash-sandbox"><code>bash-sandbox</code></a></td>
+<td><code>shell</code></td>
+<td><a href="../../packages/shell/bash-local"><code>bash-local</code></a>, <a href="../../packages/sandbox/sandbox"><code>sandbox</code></a>, <a href="../../packages/sandbox/sandbox-policy"><code>sandbox-policy</code></a>, <a href="../../packages/shell/shell"><code>shell</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/shell/pwsh-sandbox"><code>pwsh-sandbox</code></a></td>
+<td><code>shell</code></td>
+<td><a href="../../packages/shell/pwsh-local"><code>pwsh-local</code></a>, <a href="../../packages/sandbox/sandbox"><code>sandbox</code></a>, <a href="../../packages/sandbox/sandbox-policy"><code>sandbox-policy</code></a>, <a href="../../packages/shell/shell"><code>shell</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/terminal/terminal-bash"><code>terminal-bash</code></a></td>
+<td><code>terminal</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/sandbox/sandbox"><code>sandbox</code></a>, <a href="../../packages/sandbox/sandbox-policy"><code>sandbox-policy</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a>, <a href="../../packages/terminal/terminal"><code>terminal</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/core/agent-loop"><code>agent-loop</code></a></td>
+<td><code>core</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/scope"><code>scope</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-persistence"><code>session-persistence</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/core/agent-tool-presentation"><code>agent-tool-presentation</code></a></td>
+<td><code>core</code></td>
+<td><a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/core/tool-executor-native"><code>tool-executor-native</code></a></td>
+<td><code>core</code></td>
+<td><a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/core/tool-executor-ptc"><code>tool-executor-ptc</code></a></td>
+<td><code>core</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/ptc-runtime/ptc-runtime"><code>ptc-runtime</code></a>, <a href="../../packages/sandbox/sandbox"><code>sandbox</code></a>, <a href="../../packages/sandbox/sandbox-policy"><code>sandbox-policy</code></a>, <a href="../../packages/core/scope"><code>scope</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/interaction/user-approval"><code>user-approval</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/goal/tool-goal"><code>tool-goal</code></a></td>
+<td><code>goal</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/goal/goal"><code>goal</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/fs/tool-fs"><code>tool-fs</code></a></td>
+<td><code>fs</code></td>
+<td><a href="../../packages/attachment/attachment"><code>attachment</code></a>, <a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/fs/fs"><code>fs</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/sandbox/sandbox"><code>sandbox</code></a>, <a href="../../packages/sandbox/sandbox-policy"><code>sandbox-policy</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/interaction/user-approval"><code>user-approval</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/fs/tool-fs-search"><code>tool-fs-search</code></a></td>
+<td><code>fs</code></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/util/output-retention"><code>output-retention</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/spill/spill"><code>spill</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/util/timeout"><code>timeout</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/fs/tool-str-replace-editor"><code>tool-str-replace-editor</code></a></td>
+<td><code>fs</code></td>
+<td><a href="../../packages/fs/fs"><code>fs</code></a>, <a href="../../packages/util/output-retention"><code>output-retention</code></a>, <a href="../../packages/sandbox/sandbox"><code>sandbox</code></a>, <a href="../../packages/sandbox/sandbox-policy"><code>sandbox-policy</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/skill/tool-skill"><code>tool-skill</code></a></td>
+<td><code>skill</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/skill/skill"><code>skill</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/skill/tool-workspace-dependencies"><code>tool-workspace-dependencies</code></a></td>
+<td><code>skill</code></td>
+<td><a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/web/tool-web"><code>tool-web</code></a></td>
+<td><code>web</code></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/web/web"><code>web</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/todo/tool-todo"><code>tool-todo</code></a></td>
+<td><code>todo</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/plan/plan-mode"><code>plan-mode</code></a></td>
+<td><code>plan</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/interaction/commands"><code>commands</code></a>, <a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/interaction/user-questions"><code>user-questions</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/compaction/command-compact"><code>command-compact</code></a></td>
+<td><code>compaction</code></td>
+<td><a href="../../packages/interaction/commands"><code>commands</code></a>, <a href="../../packages/compaction/compaction"><code>compaction</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/compaction/compaction-image-offload"><code>compaction-image-offload</code></a></td>
+<td><code>compaction</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/compaction/compaction"><code>compaction</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/context/agent-instructions"><code>agent-instructions</code></a></td>
+<td><code>context</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/fs/fs"><code>fs</code></a>, <a href="../../packages/util/home-paths"><code>home-paths</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/context/file-reference-local"><code>file-reference-local</code></a></td>
+<td><code>context</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/context/file-reference"><code>file-reference</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/deliverables/tool-present"><code>tool-present</code></a></td>
+<td><code>deliverables</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/fs/fs"><code>fs</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/deliverables/workspace-changes"><code>workspace-changes</code></a></td>
+<td><code>deliverables</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/fs/fs"><code>fs</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/cua-macos"><code>cua-macos</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/computer-use/computer-use"><code>computer-use</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/interaction/user-questions"><code>user-questions</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/cua-windows"><code>cua-windows</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/computer-use/computer-use"><code>computer-use</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/interaction/user-questions"><code>user-questions</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/browser-use-chrome-devtools-mcp"><code>experimental-browser-use-chrome-devtools-mcp</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/browser-use/browser-use"><code>browser-use</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/browser-use-playwright-mcp"><code>experimental-browser-use-playwright-mcp</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/browser-use/browser-use"><code>browser-use</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/browser-use-stagehand-native"><code>experimental-browser-use-stagehand-native</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/browser-use/browser-use"><code>browser-use</code></a>, <a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/computer-use-cua-driver-native"><code>experimental-computer-use-cua-driver-native</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/computer-use/computer-use"><code>computer-use</code></a>, <a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/liveshare"><code>experimental-liveshare</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/fs/fs"><code>fs</code></a>, <a href="../../packages/core/scope"><code>scope</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/hooks-codex"><code>hooks-codex</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/experimental/hook-protocol"><code>hook-protocol</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/session-title-all-prompts-llm"><code>session-title-all-prompts-llm</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-title"><code>session-title</code></a>, <a href="../../packages/session/session-title-llm"><code>session-title-llm</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/terminal-panel"><code>terminal-panel</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/api/terminal-controller"><code>api-terminal-controller</code></a>, <a href="../../packages/util/output-retention"><code>output-retention</code></a>, <a href="../../packages/terminal/terminal"><code>terminal</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/timeline"><code>timeline</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/core/scope"><code>scope</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/tool-terminal"><code>tool-terminal</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/jobs/jobs"><code>jobs</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/util/output-retention"><code>output-retention</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/terminal/terminal"><code>terminal</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/extensions/cordis-host-runner"><code>cordis-host-runner</code></a></td>
+<td><code>extensions</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/scope"><code>scope</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/feedback/message-feedback"><code>message-feedback</code></a></td>
+<td><code>feedback</code></td>
+<td><a href="../../packages/feedback/command-feedback"><code>command-feedback</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-persistence"><code>session-persistence</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/guard/repeat-tool-reminder"><code>repeat-tool-reminder</code></a></td>
+<td><code>guard</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/guard/timeout-policy"><code>tool-call-timeout-policy</code></a></td>
+<td><code>guard</code></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/util/timeout"><code>timeout</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/interaction/tool-ask-user"><code>tool-ask-user</code></a></td>
+<td><code>interaction</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/interaction/user-questions"><code>user-questions</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/jobs/tool-jobs"><code>tool-jobs</code></a></td>
+<td><code>jobs</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/jobs/jobs"><code>jobs</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/util/output-retention"><code>output-retention</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/lsp/tool-lsp"><code>tool-lsp</code></a></td>
+<td><code>lsp</code></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/lsp/lsp"><code>lsp</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/util/timeout"><code>timeout</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/mcp/mcp-resources"><code>mcp-resources</code></a></td>
+<td><code>mcp</code></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/scope"><code>scope</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/preset/agent-preset-registry"><code>agent-preset-registry</code></a></td>
+<td><code>preset</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/core/scope"><code>scope</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/settings/settings"><code>settings</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/session/session-checkpoint-policy"><code>session-checkpoint-policy</code></a></td>
+<td><code>session</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-persistence"><code>session-persistence</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/session/session-title-first-prompt-llm"><code>session-title-first-prompt-llm</code></a></td>
+<td><code>session</code></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-title"><code>session-title</code></a>, <a href="../../packages/session/session-title-llm"><code>session-title-llm</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/shell/shell-env"><code>shell-env</code></a></td>
+<td><code>shell</code></td>
+<td><a href="../../packages/boot/app-boot"><code>app-boot</code></a>, <a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/util/home-paths"><code>home-paths</code></a>, <a href="../../packages/shell/shell"><code>shell</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/shell/tool-bash-persistent"><code>tool-bash-persistent</code></a></td>
+<td><code>shell</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/util/output-retention"><code>output-retention</code></a>, <a href="../../packages/terminal/terminal"><code>terminal</code></a>, <a href="../../packages/util/timeout"><code>timeout</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/shell/tool-pwsh-persistent"><code>tool-pwsh-persistent</code></a></td>
+<td><code>shell</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/util/output-retention"><code>output-retention</code></a>, <a href="../../packages/terminal/terminal"><code>terminal</code></a>, <a href="../../packages/util/timeout"><code>timeout</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/ssh/ssh"><code>ssh</code></a></td>
+<td><code>ssh</code></td>
+<td><a href="../../packages/util/brand"><code>brand</code></a>, <a href="../../packages/fs/fs"><code>fs</code></a>, <a href="../../packages/fs/fs-local"><code>fs-local</code></a>, <a href="../../packages/fs/fs-sandbox"><code>fs-sandbox</code></a>, <a href="../../packages/sandbox/sandbox"><code>sandbox</code></a>, <a href="../../packages/sandbox/sandbox-local"><code>sandbox-local</code></a>, <a href="../../packages/sandbox/sandbox-policy"><code>sandbox-policy</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a>, <a href="../../packages/subprocess/subprocess-local"><code>subprocess-local</code></a>, <a href="../../packages/util/values"><code>util-values</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/test-support/llm-replay"><code>llm-replay</code></a></td>
+<td><code>test-support</code></td>
+<td><a href="../../packages/compaction/compaction"><code>compaction</code></a>, <a href="../../packages/llm/deepseek-llm-api-extensions"><code>deepseek-llm-api-extensions</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/test-support/tool-testkit"><code>tool-testkit</code></a></td>
+<td><code>test-support</code></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/workflow/tool-workflow"><code>tool-workflow</code></a></td>
+<td><code>workflow</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/jobs/jobs"><code>jobs</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/workflow/workflow"><code>workflow</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/llm/plugin-package-inventory-deepseek"><code>plugin-package-inventory-deepseek</code></a></td>
+<td><code>llm</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/preset/agent-preset-registry"><code>agent-preset-registry</code></a>, <a href="../../packages/llm/deepseek-llm-api-extensions"><code>deepseek-llm-api-extensions</code></a>, <a href="../../packages/core/session"><code>session</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/llm/token-meter"><code>token-meter</code></a></td>
+<td><code>llm</code></td>
+<td><a href="../../packages/compaction/compaction"><code>compaction</code></a>, <a href="../../packages/compaction/compaction-image-offload"><code>compaction-image-offload</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/llm/llm-retry"><code>llm-retry</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/session-query/session-query"><code>session-query</code></a></td>
+<td><code>session-query</code></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-persistence"><code>session-persistence</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/session/session-projection-cache"><code>session-projection-cache</code></a>, <a href="../../packages/session/session-title"><code>session-title</code></a>, <a href="../../packages/todo/tool-todo"><code>tool-todo</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/api/settings-controller"><code>api-settings-controller</code></a></td>
+<td><code>api</code></td>
+<td><a href="../../packages/preset/agent-preset-registry"><code>agent-preset-registry</code></a>, <a href="../../packages/credentials/credentials"><code>credentials</code></a>, <a href="../../packages/util/native-command"><code>native-command</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/settings/settings"><code>settings</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/bundle/web-app"><code>web-app</code></a></td>
+<td><code>bundle</code></td>
+<td><a href="../../packages/shell/shell-env"><code>shell-env</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/cua"><code>cua</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/attachment/attachment"><code>attachment</code></a>, <a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/ptc-runtime/ptc-runtime-node"><code>ptc-runtime-node</code></a>, <a href="../../packages/core/scope"><code>scope</code></a>, <a href="../../packages/core/tool-executor-ptc"><code>tool-executor-ptc</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/interaction/user-questions"><code>user-questions</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/deepseek-chat-import"><code>deepseek-chat-import</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-title"><code>session-title</code></a>, <a href="../../packages/web/tool-web"><code>tool-web</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/auto-review"><code>experimental-auto-review</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/context/agent-instructions"><code>agent-instructions</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/interaction/permission-presets"><code>permission-presets</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/forge-session"><code>experimental-forge-session</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/experimental/forge"><code>experimental-forge</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/sandbox/sandbox-policy"><code>sandbox-policy</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/shell/shell"><code>shell</code></a>, <a href="../../packages/shell/shell-env"><code>shell-env</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/webhook"><code>webhook</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/core/agent-default-model"><code>agent-default-model</code></a>, <a href="../../packages/preset/agent-preset-registry"><code>agent-preset-registry</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/interaction/permission-presets"><code>permission-presets</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-title"><code>session-title</code></a>, <a href="../../packages/workspace/workspace"><code>workspace</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/extensions/tool-cordis"><code>tool-cordis</code></a></td>
+<td><code>extensions</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/boot/app-boot"><code>app-boot</code></a>, <a href="../../packages/extensions/cordis-host-runner"><code>cordis-host-runner</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/host/plugin-inventory"><code>host-plugin-inventory</code></a></td>
+<td><code>host</code></td>
+<td><a href="../../packages/preset/agent-preset-registry"><code>agent-preset-registry</code></a>, <a href="../../packages/util/brand"><code>brand</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/mcp/mcp-client"><code>mcp-client</code></a></td>
+<td><code>mcp</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/attachment/attachment"><code>attachment</code></a>, <a href="../../packages/credentials/authorization"><code>authorization</code></a>, <a href="../../packages/credentials/credentials"><code>credentials</code></a>, <a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/host/webserver"><code>host-webserver</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/mcp/mcp-resources"><code>mcp-resources</code></a>, <a href="../../packages/util/output-retention"><code>output-retention</code></a>, <a href="../../packages/core/scope"><code>scope</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/util/timeout"><code>timeout</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/preset/agent-preset"><code>agent-preset</code></a></td>
+<td><code>preset</code></td>
+<td><a href="../../packages/preset/agent-preset-registry"><code>agent-preset-registry</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/session/session-telemetry-otel"><code>session-telemetry-otel</code></a></td>
+<td><code>session</code></td>
+<td><a href="../../packages/identity/anonymous-user-id"><code>anonymous-user-id</code></a>, <a href="../../packages/feedback/command-feedback"><code>command-feedback</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/feedback/message-feedback"><code>message-feedback</code></a>, <a href="../../packages/telemetry/otel"><code>otel</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-telemetry"><code>session-telemetry</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/shell/tool-bash"><code>tool-bash</code></a></td>
+<td><code>shell</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/jobs/jobs"><code>jobs</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/sandbox/sandbox"><code>sandbox</code></a>, <a href="../../packages/sandbox/sandbox-policy"><code>sandbox-policy</code></a>, <a href="../../packages/shell/shell"><code>shell</code></a>, <a href="../../packages/shell/shell-env"><code>shell-env</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/interaction/user-approval"><code>user-approval</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/shell/tool-pwsh"><code>tool-pwsh</code></a></td>
+<td><code>shell</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/jobs/jobs"><code>jobs</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/sandbox/sandbox"><code>sandbox</code></a>, <a href="../../packages/sandbox/sandbox-policy"><code>sandbox-policy</code></a>, <a href="../../packages/shell/shell"><code>shell</code></a>, <a href="../../packages/shell/shell-env"><code>shell-env</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/interaction/user-approval"><code>user-approval</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/ssh/fs-ssh"><code>fs-ssh</code></a></td>
+<td><code>ssh</code></td>
+<td><a href="../../packages/fs/fs"><code>fs</code></a>, <a href="../../packages/sandbox/sandbox"><code>sandbox</code></a>, <a href="../../packages/sandbox/sandbox-policy"><code>sandbox-policy</code></a>, <a href="../../packages/ssh/ssh"><code>ssh</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/ssh/sandbox-ssh"><code>sandbox-ssh</code></a></td>
+<td><code>ssh</code></td>
+<td><a href="../../packages/sandbox/sandbox"><code>sandbox</code></a>, <a href="../../packages/ssh/ssh"><code>ssh</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/ssh/subprocess-ssh"><code>subprocess-ssh</code></a></td>
+<td><code>ssh</code></td>
+<td><a href="../../packages/ssh/ssh"><code>ssh</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a>, <a href="../../packages/subprocess/subprocess-local"><code>subprocess-local</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/test-support/agent-loop-testkit"><code>agent-loop-testkit</code></a></td>
+<td><code>test-support</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/core/agent-loop"><code>agent-loop</code></a>, <a href="../../packages/fs/fs-local"><code>fs-local</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/subagent/subagent"><code>subagent</code></a></td>
+<td><code>subagent</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/preset/agent-preset-registry"><code>agent-preset-registry</code></a>, <a href="../../packages/attachment/attachment"><code>attachment</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/interaction/permission-presets"><code>permission-presets</code></a>, <a href="../../packages/sandbox/sandbox"><code>sandbox</code></a>, <a href="../../packages/sandbox/sandbox-policy"><code>sandbox-policy</code></a>, <a href="../../packages/core/scope"><code>scope</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-persistence"><code>session-persistence</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/session-query/session-query"><code>session-query</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a>, <a href="../../packages/interaction/user-approval"><code>user-approval</code></a>, <a href="../../packages/util/time"><code>util-time</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a>, <a href="../../packages/workspace/workspace"><code>workspace</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/spill/spill-policy"><code>spill-policy</code></a></td>
+<td><code>spill</code></td>
+<td><a href="../../packages/attachment/attachment"><code>attachment</code></a>, <a href="../../packages/fs/fs"><code>fs</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/util/output-retention"><code>output-retention</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/spill/spill"><code>spill</code></a>, <a href="../../packages/llm/token-meter"><code>token-meter</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/session-query/session-query-sqlite"><code>session-query-sqlite</code></a></td>
+<td><code>session-query</code></td>
+<td><a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-persistence"><code>session-persistence</code></a>, <a href="../../packages/session-query/session-query"><code>session-query</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/session-query/tool-session-list"><code>tool-session-list</code></a></td>
+<td><code>session-query</code></td>
+<td><a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/session/session-projection-cache"><code>session-projection-cache</code></a>, <a href="../../packages/session-query/session-query"><code>session-query</code></a>, <a href="../../packages/session/session-title"><code>session-title</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/workspace/workspace"><code>workspace</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/acp/acp"><code>acp</code></a></td>
+<td><code>acp</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/attachment/attachment"><code>attachment</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/mcp/mcp-client"><code>mcp-client</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-persistence"><code>session-persistence</code></a>, <a href="../../packages/llm/token-meter"><code>token-meter</code></a>, <a href="../../packages/interaction/user-approval"><code>user-approval</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/boot/plugin-manager"><code>plugin-manager</code></a></td>
+<td><code>boot</code></td>
+<td><a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/boot/hmr"><code>hmr</code></a>, <a href="../../packages/host/plugin-inventory"><code>host-plugin-inventory</code></a>, <a href="../../packages/sandbox/sandbox"><code>sandbox</code></a>, <a href="../../packages/sandbox/sandbox-policy"><code>sandbox-policy</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a>, <a href="../../packages/interaction/user-approval"><code>user-approval</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/compaction/compaction-tool-result-pruner"><code>compaction-tool-result-pruner</code></a></td>
+<td><code>compaction</code></td>
+<td><a href="../../packages/compaction/compaction"><code>compaction</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/llm/token-meter"><code>token-meter</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/browser-use-runtime"><code>experimental-browser-use-runtime</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/browser-use/browser-use"><code>browser-use</code></a>, <a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/mcp/mcp-client"><code>mcp-client</code></a>, <a href="../../packages/core/scope"><code>scope</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/claude-code-mods"><code>experimental-claude-code-mods</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/interaction/commands"><code>commands</code></a>, <a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/fs/fs"><code>fs</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/scope"><code>scope</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/storage/storage-domain"><code>storage-domain</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a>, <a href="../../packages/llm/token-meter"><code>token-meter</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a>, <a href="../../packages/interaction/user-questions"><code>user-questions</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/forge-github"><code>experimental-forge-github</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/experimental/forge"><code>experimental-forge</code></a>, <a href="../../packages/experimental/forge-session"><code>experimental-forge-session</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/worktree"><code>experimental-worktree</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/fs/fs"><code>fs</code></a>, <a href="../../packages/sandbox/sandbox"><code>sandbox</code></a>, <a href="../../packages/sandbox/sandbox-policy"><code>sandbox-policy</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/session/session-projection-cache"><code>session-projection-cache</code></a>, <a href="../../packages/session-query/session-query"><code>session-query</code></a>, <a href="../../packages/settings/settings"><code>settings</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a>, <a href="../../packages/workspace/workspace"><code>workspace</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/forge-gitlab"><code>forge-gitlab</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/experimental/forge"><code>experimental-forge</code></a>, <a href="../../packages/experimental/forge-session"><code>experimental-forge-session</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/tool-session-query"><code>tool-session-query</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session-query/session-query"><code>session-query</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/util/timeout"><code>timeout</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/webhook-github"><code>webhook-github</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/credentials/credentials"><code>credentials</code></a>, <a href="../../packages/host/webserver"><code>host-webserver</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/experimental/webhook"><code>webhook</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/mcp/mcp-manager"><code>mcp-manager</code></a></td>
+<td><code>mcp</code></td>
+<td><a href="../../packages/credentials/credentials"><code>credentials</code></a>, <a href="../../packages/mcp/mcp-client"><code>mcp-client</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a>, <a href="../../packages/util/values"><code>util-values</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/goal/goal-round-driver"><code>goal-round-driver</code></a></td>
+<td><code>goal</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/goal/goal"><code>goal</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/subagent/subagent-acp"><code>subagent-acp</code></a></td>
+<td><code>subagent</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a>, <a href="../../packages/util/timeout"><code>timeout</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/subagent/subagent-claude-code"><code>subagent-claude-code</code></a></td>
+<td><code>subagent</code></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a>, <a href="../../packages/util/timeout"><code>timeout</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/subagent/subagent-codex"><code>subagent-codex</code></a></td>
+<td><code>subagent</code></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a>, <a href="../../packages/util/timeout"><code>timeout</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/subagent/subagent-fork-in-process"><code>subagent-fork-in-process</code></a></td>
+<td><code>subagent</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/subagent/subagent-spawn-in-process"><code>subagent-spawn-in-process</code></a></td>
+<td><code>subagent</code></td>
+<td><a href="../../packages/subagent/subagent"><code>subagent</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/subagent/tool-subagent"><code>tool-subagent</code></a></td>
+<td><code>subagent</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/preset/agent-preset-registry"><code>agent-preset-registry</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/api/session-controller"><code>api-session-controller</code></a></td>
+<td><code>api</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/core/agent-default-model"><code>agent-default-model</code></a>, <a href="../../packages/preset/agent-preset-registry"><code>agent-preset-registry</code></a>, <a href="../../packages/api/gateway"><code>api-gateway</code></a>, <a href="../../packages/attachment/attachment"><code>attachment</code></a>, <a href="../../packages/client/connection"><code>client-connection</code></a>, <a href="../../packages/client/file-upload"><code>client-file-upload</code></a>, <a href="../../packages/interaction/commands"><code>commands</code></a>, <a href="../../packages/credentials/credentials"><code>credentials</code></a>, <a href="../../packages/context/file-reference"><code>file-reference</code></a>, <a href="../../packages/fs/fs"><code>fs</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/util/native-command"><code>native-command</code></a>, <a href="../../packages/core/scope"><code>scope</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-persistence"><code>session-persistence</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/session/session-projection-cache"><code>session-projection-cache</code></a>, <a href="../../packages/session-query/session-query"><code>session-query</code></a>, <a href="../../packages/session/session-title"><code>session-title</code></a>, <a href="../../packages/settings/settings"><code>settings</code></a>, <a href="../../packages/skill/skill"><code>skill</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a>, <a href="../../packages/typert/registry"><code>typert-registry</code></a>, <a href="../../packages/util/time"><code>util-time</code></a>, <a href="../../packages/util/values"><code>util-values</code></a>, <a href="../../packages/util/workspace-path"><code>util-workspace-path</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a>, <a href="../../packages/workspace/workspace"><code>workspace</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/boot/plugin-market"><code>plugin-market</code></a></td>
+<td><code>boot</code></td>
+<td><a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/boot/plugin-manager"><code>plugin-manager</code></a>, <a href="../../packages/settings/settings"><code>settings</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/bundle/headless"><code>headless</code></a></td>
+<td><code>bundle</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/core/agent-default-model"><code>agent-default-model</code></a>, <a href="../../packages/fs/fs"><code>fs</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/interaction/permission-presets"><code>permission-presets</code></a>, <a href="../../packages/sandbox/sandbox-policy"><code>sandbox-policy</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session-query/session-query"><code>session-query</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/interaction/user-approval"><code>user-approval</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/compaction/compaction-basic"><code>compaction-basic</code></a></td>
+<td><code>compaction</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/interaction/commands"><code>commands</code></a>, <a href="../../packages/compaction/compaction"><code>compaction</code></a>, <a href="../../packages/compaction/compaction-tool-result-pruner"><code>compaction-tool-result-pruner</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/llm/token-meter"><code>token-meter</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/context/session-reference"><code>session-reference</code></a></td>
+<td><code>context</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/compaction/compaction"><code>compaction</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/util/output-retention"><code>output-retention</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/session/session-projection-cache"><code>session-projection-cache</code></a>, <a href="../../packages/session-query/session-query"><code>session-query</code></a>, <a href="../../packages/session/session-title"><code>session-title</code></a>, <a href="../../packages/spill/spill"><code>spill</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/document/tool-office"><code>tool-office</code></a></td>
+<td><code>document</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/attachment/attachment"><code>attachment</code></a>, <a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/fs/fs"><code>fs</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/document/office-kit"><code>office-kit</code></a>, <a href="../../packages/skill/skill"><code>skill</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/client-ui-forge"><code>experimental-client-ui-forge</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/experimental/forge"><code>experimental-forge</code></a>, <a href="../../packages/experimental/worktree"><code>experimental-worktree</code></a>, <a href="../../packages/fs/fs"><code>fs</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/util/timeout"><code>timeout</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/subagent-oar"><code>experimental-subagent-oar</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/tool-subagent-oar"><code>experimental-tool-subagent-oar</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/tool-worktree"><code>experimental-tool-worktree</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/experimental/worktree"><code>experimental-worktree</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/hooks-claude-code"><code>hooks-claude-code</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/experimental/hook-protocol"><code>hook-protocol</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/experimental/tool-ralph"><code>tool-ralph</code></a></td>
+<td><code>experimental</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/workflow/workflow"><code>workflow</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/extensions/creation-recommendations"><code>creation-recommendations</code></a></td>
+<td><code>extensions</code></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/boot/plugin-manager"><code>plugin-manager</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/skill/skill"><code>skill</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/extensions/plugin-recommendations"><code>plugin-recommendations</code></a></td>
+<td><code>extensions</code></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/boot/plugin-manager"><code>plugin-manager</code></a>, <a href="../../packages/skill/skill"><code>skill</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/sdk/protocol"><code>sdk-protocol</code></a></td>
+<td><code>sdk</code></td>
+<td><a href="../../packages/interaction/commands"><code>commands</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/interaction/user-questions"><code>user-questions</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/team/agent-team"><code>agent-team</code></a></td>
+<td><code>team</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-persistence"><code>session-persistence</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/workflow/workflow-ptc"><code>workflow-ptc</code></a></td>
+<td><code>workflow</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/ptc-runtime/ptc-runtime"><code>ptc-runtime</code></a>, <a href="../../packages/sandbox/sandbox"><code>sandbox</code></a>, <a href="../../packages/sandbox/sandbox-policy"><code>sandbox-policy</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/workflow/workflow"><code>workflow</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/subagent/tool-subagent-control"><code>tool-subagent-control</code></a></td>
+<td><code>subagent</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/team/agent-team"><code>agent-team</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/schedule/schedule"><code>schedule</code></a></td>
+<td><code>schedule</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/api/session-controller"><code>api-session-controller</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/session/session-persistence"><code>session-persistence</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/storage/storage-domain"><code>storage-domain</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a>, <a href="../../packages/util/time"><code>util-time</code></a>, <a href="../../packages/workspace/workspace"><code>workspace</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/sdk/client"><code>sdk-client</code></a></td>
+<td><code>sdk</code></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/sdk/protocol"><code>sdk-protocol</code></a>, <a href="../../packages/core/session"><code>session</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/session/tool-session-control"><code>tool-session-control</code></a></td>
+<td><code>session</code></td>
+<td><a href="../../packages/api/session-controller"><code>api-session-controller</code></a>, <a href="../../packages/util/brand"><code>brand</code></a>, <a href="../../packages/util/error"><code>error</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/core/tools"><code>tools</code></a>, <a href="../../packages/workspace/workspace"><code>workspace</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/team/tool-agent-team"><code>tool-agent-team</code></a></td>
+<td><code>team</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/team/agent-team"><code>agent-team</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/test-support/client-runtime"><code>client-test-runtime</code></a></td>
+<td><code>test-support</code></td>
+<td><a href="../../packages/api/gateway"><code>api-gateway</code></a>, <a href="../../packages/api/session-controller"><code>api-session-controller</code></a>, <a href="../../packages/api/workspace-controller"><code>api-workspace-controller</code></a>, <a href="../../packages/attachment/attachment"><code>attachment</code></a>, <a href="../../packages/client/connection"><code>client-connection</code></a>, <a href="../../packages/client/hmr"><code>client-hmr</code></a>, <a href="../../packages/client/modules"><code>client-modules</code></a>, <a href="../../packages/client/store"><code>client-store</code></a>, <a href="../../packages/client/ui-chat"><code>client-ui-chat</code></a>, <a href="../../packages/client/ui-context-menu"><code>client-ui-context-menu</code></a>, <a href="../../packages/client/ui-conversation"><code>client-ui-conversation</code></a>, <a href="../../packages/client/ui-renderer"><code>client-ui-renderer</code></a>, <a href="../../packages/client/ui-session"><code>client-ui-session</code></a>, <a href="../../packages/client/ui-session-status"><code>client-ui-session-status</code></a>, <a href="../../packages/client/ui-settings"><code>client-ui-settings</code></a>, <a href="../../packages/client/ui-slots"><code>client-ui-slots</code></a>, <a href="../../packages/client/web"><code>client-web</code></a>, <a href="../../packages/test-support/remote-mock"><code>remote-mock</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/typert/protocol"><code>typert-protocol</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/subagent/subagent-dsh-sdk"><code>subagent-dsh-sdk</code></a></td>
+<td><code>subagent</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/sdk/client"><code>sdk-client</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/subprocess/subprocess"><code>subprocess</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/schedule/tool-schedule"><code>tool-schedule</code></a></td>
+<td><code>schedule</code></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/schedule/schedule"><code>schedule</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/core/system-prompt"><code>system-prompt</code></a>, <a href="../../packages/core/tools"><code>tools</code></a></td>
+</tr>
+<tr>
+<td><a href="../../packages/sdk/server"><code>sdk-jsonrpc-server</code></a></td>
+<td><code>sdk</code></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/attachment/attachment"><code>attachment</code></a>, <a href="../../packages/interaction/commands"><code>commands</code></a>, <a href="../../packages/account/deepseek-auth"><code>deepseek-auth</code></a>, <a href="../../packages/goal/goal"><code>goal</code></a>, <a href="../../packages/llm/llm"><code>llm</code></a>, <a href="../../packages/llm/llm-deepseek-api-key"><code>llm-deepseek-api-key</code></a>, <a href="../../packages/interaction/permission-presets"><code>permission-presets</code></a>, <a href="../../packages/schedule/schedule"><code>schedule</code></a>, <a href="../../packages/core/scope"><code>scope</code></a>, <a href="../../packages/sdk/protocol"><code>sdk-protocol</code></a>, <a href="../../packages/core/session"><code>session</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/interaction/user-approval"><code>user-approval</code></a>, <a href="../../packages/interaction/user-questions"><code>user-questions</code></a>, <a href="../../packages/util/time"><code>util-time</code></a>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+</tbody>
+</table></div>
+<!-- END GENERATED module-graph:packages -->
+</article></div></main>
+</body>
+</html>

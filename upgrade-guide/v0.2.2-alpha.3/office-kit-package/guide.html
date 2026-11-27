@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@deepseek-ai/dsh-office-kit 取代 @deepseek-ai/dsh-office-to-pdf · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="deepseek-aidsh-office-kit-取代-deepseek-aidsh-office-to-pdf"><code>@deepseek-ai/dsh-office-kit</code> 取代 <code>@deepseek-ai/dsh-office-to-pdf</code></h1>
+<h2 id="变更">变更</h2>
+<p>Office 转换提供方从 <code>@deepseek-ai/dsh-office-to-pdf</code> 移到 <code>@deepseek-ai/dsh-office-kit</code>。引用旧包、服务、Remote 方法或导出符号的组合、插件和 Client 受到影响：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>旧名</th>
+<th>新名</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cordis.yml</code> 行 <code>id: office-to-pdf</code>、<code>name: '@deepseek-ai/dsh-office-to-pdf'</code></td>
+<td><code>id: office-kit</code>、<code>name: '@deepseek-ai/dsh-office-kit'</code>；配置项不变</td>
+</tr>
+<tr>
+<td><code>ctx.officeToPdf</code></td>
+<td><code>ctx.officeKit</code></td>
+</tr>
+<tr>
+<td>Remote <code>officeToPdf/render</code>、<code>officeToPdf/generation</code></td>
+<td><code>officeKit/render</code>、<code>officeKit/generation</code></td>
+</tr>
+<tr>
+<td><code>OfficeToPdf</code></td>
+<td><code>OfficeKit</code></td>
+</tr>
+<tr>
+<td><code>OfficeToPdfError</code>、<code>OfficeToPdfErrorCode</code></td>
+<td><code>OfficeKitError</code>、<code>OfficeKitErrorCode</code></td>
+</tr>
+<tr>
+<td><code>OfficeToPdfGeneration</code></td>
+<td><code>OfficeKitGeneration</code></td>
+</tr>
+<tr>
+<td><code>OfficeToPdfRequest</code>、<code>OfficeToPdfResult</code>、<code>OfficeToPdfPriority</code>、<code>OfficeToPdfKey</code></td>
+<td><code>OfficeKitRequest</code>、<code>OfficeKitResult</code>、<code>OfficeKitPriority</code>、<code>OfficeKitKey</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Remote 错误 <code>document-render/failed</code>、<code>RenderedDocumentBytes</code>、<code>OfficeSourceKey</code> 和 <code>OfficeExtension</code> 保持原名。<code>/types</code> 和 <code>/remote</code> 入口仍然保留。</p>
+<p>原先 LibreOffice Kit 缺失时提供方加载失败。现在没有 Kit 时提供方照常注册；每次需要转换器的转换都以代码为 <code>unavailable</code> 的 <code>OfficeKitError</code> 拒绝，并重新定位 Kit，因此之后安装的 Kit 无需重新加载提供方即可生效。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在 <code>cordis.yml</code>、patch 和 overlay 中，把 <code>id: office-to-pdf</code> 行改为 <code>id: office-kit</code>，并把其 <code>name</code> 改为 <code>'@deepseek-ai/dsh-office-kit'</code>。<code>config</code> 块保持不变。</li>
+<li>在 <code>package.json</code> 中用 <code>@deepseek-ai/dsh-office-kit</code> 替换依赖 <code>@deepseek-ai/dsh-office-to-pdf</code>，并更新导入路径，包括 <code>/types</code> 和 <code>/remote</code>。</li>
+<li>按上表重命名 <code>ctx.officeToPdf</code>、Remote 方法名和导出符号。</li>
+<li>原先把转换行加载失败视为“Kit 缺失”的代码，改为检查转换返回的、代码为 <code>unavailable</code> 的 <code>OfficeKitError</code>。</li>
+<li>在项目中搜索 <code>office-to-pdf</code>、<code>officeToPdf</code> 和 <code>OfficeToPdf</code> 确认已无残留，然后在 Web 文档预览中打开一个 DOCX 文件，确认迁移完成。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

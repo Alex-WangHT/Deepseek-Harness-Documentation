@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cordis 继承接口 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-4">Cordis 接口参考</a></nav><article>
+<h1 id="cordis-继承接口">Cordis 继承接口</h1>
+<p>插件可通过 <code>ctx</code> 使用 Cordis 核心以及加载器、热更新和计时器提供的基础接口。完整定义见<a href="context.html">上下文</a>、<a href="fiber.html">插件生命周期单元</a>、<a href="registry.html">注册表</a>、<a href="service.html">服务</a>和<a href="events.html">事件</a>。英文源表由 <code>scripts/gen-cordis-catalog.ts</code> 生成，使用 <code>pnpm run verify-cordis-catalog</code> 核验。</p>
+<h2 id="上下文成员">上下文成员</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>成员</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ctx.on</code>、<code>ctx.once</code></td>
+<td>注册可释放的事件监听器</td>
+</tr>
+<tr>
+<td><code>ctx.emit</code>、<code>ctx.parallel</code>、<code>ctx.serial</code>、<code>ctx.bail</code>、<code>ctx.waterfall</code></td>
+<td>按同步、并行等待、串行等待、首个有效结果或瀑布链语义派发事件</td>
+</tr>
+<tr>
+<td><code>ctx.plugin</code>、<code>ctx.inject</code></td>
+<td>加载插件或声明所需服务</td>
+</tr>
+<tr>
+<td><code>ctx.effect</code></td>
+<td>注册与插件生命周期绑定的可释放副作用</td>
+</tr>
+<tr>
+<td><code>ctx.get</code>、<code>ctx.set</code>、<code>ctx.provide</code>、<code>ctx.accessor</code>、<code>ctx.mixin</code></td>
+<td>低层服务存储访问与绑定</td>
+</tr>
+<tr>
+<td><code>ctx.extend</code>、<code>ctx.isolate</code>、<code>ctx.intercept</code></td>
+<td>派生子上下文，提供局部服务、隔离或拦截</td>
+</tr>
+<tr>
+<td><code>ctx[Context.root]</code>、<code>ctx.fiber</code>、<code>ctx.registry</code>、<code>ctx.reflect</code>、<code>ctx.events</code>、<code>ctx.logger</code></td>
+<td>访问运行中的上下文及关联设施</td>
+</tr>
+<tr>
+<td><code>ctx.timer</code></td>
+<td>运行时计时器服务。四个可释放辅助方法 <code>interval</code>、<code>timeout</code>、<code>throttle</code>、<code>debounce</code> 直接混入上下文</td>
+</tr>
+<tr>
+<td><code>ctx.loader</code></td>
+<td>使用加载器启动时可用，指向负责启动应用的配置加载器</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="继承事件">继承事件</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>事件</th>
+<th>触发条件或行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>internal/plugin</code></td>
+<td>创建插件生命周期单元</td>
+</tr>
+<tr>
+<td><code>internal/status</code></td>
+<td>生命周期状态发生变化</td>
+</tr>
+<tr>
+<td><code>internal/service</code></td>
+<td>刷新匹配隔离范围内的服务绑定</td>
+</tr>
+<tr>
+<td><code>internal/update</code></td>
+<td>以瀑布方式应用已解析的配置。跳过 <code>next()</code> 时保留当前实例</td>
+</tr>
+<tr>
+<td><code>internal/commit</code></td>
+<td>持久化程序更新的原始配置，设置 <code>noSave</code> 时跳过</td>
+</tr>
+<tr>
+<td><code>internal/config</code></td>
+<td>注入生效后，以瀑布方式解析候选配置，暂不发布</td>
+</tr>
+<tr>
+<td><code>internal/get</code>、<code>internal/set</code></td>
+<td>以瀑布方式读取或写入服务存储</td>
+</tr>
+<tr>
+<td><code>internal/listener</code>、<code>internal/dispatch</code></td>
+<td>注册监听器或向监听器派发事件</td>
+</tr>
+<tr>
+<td><code>exit</code></td>
+<td>收到信号后进程退出</td>
+</tr>
+<tr>
+<td><code>loader/config-update</code></td>
+<td>加载器配置树发生变化</td>
+</tr>
+<tr>
+<td><code>loader/entry-init</code></td>
+<td>配置项正在初始化</td>
+</tr>
+<tr>
+<td><code>loader/partial-dispose</code></td>
+<td>重载时部分释放配置项</td>
+</tr>
+<tr>
+<td><code>loader/patch-context</code></td>
+<td>重载时对上下文应用补丁</td>
+</tr>
+<tr>
+<td><code>loader/volatile-update</code></td>
+<td>将临时配置提交给运行中的生命周期单元。只通知归属单元，且无需重新挂载</td>
+</tr>
+</tbody>
+</table></div>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E4%B8%8A%E4%B8%8B%E6%96%87%E6%88%90%E5%91%98">上下文成员</a></li>
+<li class="h2"><a href="#%E7%BB%A7%E6%89%BF%E4%BA%8B%E4%BB%B6">继承事件</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subagent 运行时归属 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="subagent-运行时归属">Subagent 运行时归属</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-agent</code> 删除 create/resume 的运行时归属参数（<code>parentAgent</code> 或 <code>ownerAgent</code>）、<code>AgentRegistry.isOwnedBy()</code>、<code>AgentRegistry.roots()</code> 以及 <code>enter()</code> 的 owner 参数。直接通过工厂创建 Agent 不再将其加入托管 subagent 树。自定义工厂不再实现运行时树归属。</p>
+<p>subagent 服务通过 <code>rootOf(agent)</code> 从已有 Activation 解析运行时成员关系。Session 格式和 Cordis 上下文对句柄的所有权不变。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>通过 <code>ctx.subagents.startActivation()</code> 和已注册提供方创建委派工作。删除直接调用 <code>ctx.agents.create()</code> 与 <code>resume()</code> 时的归属参数；这些操作创建独立的运行时实例。</li>
+<li>通过 <code>ctx.agents.get(id)</code> 与 <code>list()</code> 查询存活实例。筛选普通存活 Agent 时，用 <code>agent.session.header.origin !== 'subagent'</code> 过滤 <code>list()</code>；历史普通 fork 仍可能包含 <code>parentSession</code>。</li>
+<li>通过 <code>ctx.subagents.rootOf(agent)</code> 查询存活树根，并比较 Agent 对象，而非仅比较 id。普通存活 Agent 返回自身；非托管的委派实例或失效实例抛出代码为 <code>UNAUTHORIZED</code> 的 <code>SubagentError</code>。直接创建者读取 <code>session.header.parentSession</code>；遍历离线创建祖先时使用持久化 subagent 目录。</li>
+<li>更新自定义工厂，在 setup 后调用 <code>ctx.agents.enter(agent)</code>。保留调用方上下文释放、初始化回滚和确切实例注册检查。运行时树成员关系在托管 activation 发布后可用；<code>agent/created</code> 早于该时点。验证失效实例不能复用已释放实例的归属。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

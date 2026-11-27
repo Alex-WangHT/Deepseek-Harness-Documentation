@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>通过 agents 读取 list_agents 成员 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="通过-agents-读取-list_agents-成员">通过 agents 读取 list_agents 成员</h1>
+<h2 id="变更">变更</h2>
+<p><code>list_agents</code> 的结构化结果从成员数组改为 <code>{ running, limit, agents }</code>。直接遍历结果的调用方须改用 <code>result.agents</code>。文本结果在原有成员行前增加一行容量信息。</p>
+<p><code>running</code> 统计调用方所在树的已占用子代理槽位，包含启动中、空闲驻留、停止中和外部子代理。它不包含根代理；降低上限后，数值可能超过 <code>limit</code>。容量查询仅反映当前情况，不预留名额。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在消费 <code>list_agents</code> 结果的代码中，将遍历 <code>result</code> 改为遍历 <code>result.agents</code>；成员字段保持不变。</li>
+<li>通过 <code>result.running</code> 和 <code>result.limit</code> 获取容量，不要通过成员行数或 <code>status</code> 统计占用量。</li>
+<li>确认空树返回 <code>running: 0</code>，并在 <code>agents</code> 中列出根代理；存在活跃外部子代理时，容量占用增加，即使该子代理不在成员列表中。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

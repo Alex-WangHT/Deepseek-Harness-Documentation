@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>右键菜单类型和图标 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="右键菜单类型和图标">右键菜单类型和图标</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-client-ui-context-menu/client</code> 导出的 <code>MenuTarget</code> 更名为 <code>ContextMenuTarget</code>，与 <code>ContextMenuTargetMap</code> 保持一致。旧名不保留兼容别名，目标字段和运行时行为不变。工作区与侧栏注入的 <code>menuTarget</code> / <code>useMenuTarget</code> 改为 <code>contextMenuTarget</code> / <code>useContextMenuTarget</code>。操作图标改用 <code>{ key, src? }</code>，通过 keyed Slot <code>contextMenu.icon</code> 渲染，不再接收 React 节点。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>将 <code>MenuTarget</code> 导入及类型引用替换为 <code>ContextMenuTarget</code>。</li>
+<li>将注入源 <code>menuTarget</code> 和消费者 <code>useMenuTarget</code> 分别改为 <code>contextMenuTarget</code>、<code>useContextMenuTarget</code>。</li>
+<li>将操作图标元素替换为 <code>{ key: 'my-plugin.action' }</code>，需要时通过 <code>src</code> 携带已捕获的图片 URL。通过 <code>ctx.slots.inject('contextMenu.icon', ...)</code> 和 <code>ctx.slots.register()</code> 在该 key 下注册图标组件，参见<a href="../../../../../packages/client/ui-context-menu/README.zh.md#use-this-package">菜单包</a>。</li>
+<li>重新构建自定义 Client 插件，确认类型检查通过，并打开菜单验证图标渲染和插件卸载后的清理。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

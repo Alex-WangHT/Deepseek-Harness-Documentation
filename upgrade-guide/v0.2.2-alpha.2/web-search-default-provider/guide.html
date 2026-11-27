@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search 默认使用 DeepSeek Search API；Exa 与 Perplexity 已移除 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="search-默认使用-deepseek-search-apiexa-与-perplexity-已移除">Search 默认使用 DeepSeek Search API；Exa 与 Perplexity 已移除</h1>
+<h2 id="变更">变更</h2>
+<p>过去，共享的基础组合把 <code>web.searchProvider</code> 设为 <code>deepseek-official</code>：每次搜索都是发往 <code>web-search-deepseek</code> 端点的一次辅助 Messages 请求，以 <code>Perform a web search for the query: &lt;query&gt;</code> 调用带服务端 <code>web_search</code> 工具的 <code>deepseek-v4-flash</code>，按模型 token 计费。现在它设为 <code>deepseek-search-api</code>：每次搜索是一次直接发往 DeepSeek Search API 的请求，不调用模型，可能产生 Search API 费用而非模型 token 费用。该请求发送 <code>query</code>、<code>count</code>、<code>need_content: false</code>，并且除非 <code>web-deepseek-api.sendOriginalQuestion</code> 为 <code>false</code>，还会把用户最近一条提示截取前 128 个字符作为 <code>ori_question</code> 发送。其凭据和端点跟随 <a href="../web-search-credential-modes/guide.html">DeepSeek 模型路由</a>。自行设置了 <code>web.searchProvider</code> 的组合不受影响，Fetch 仍默认为 <code>http</code>。</p>
+<p>可选包 <code>@deepseek-ai/dsh-web-search-exa</code>（提供方 <code>exa</code>）与 <code>@deepseek-ai/dsh-web-search-perplexity</code>（提供方 <code>perplexity</code>）已移除。指名任一包的条目不再能加载，<code>searchProvider: exa</code> 或 <code>searchProvider: perplexity</code> 也不再对应任何提供方。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>要继续使用旧版 Messages 搜索，在 <code>@deepseek-ai/dsh-web</code> 条目的 <code>config</code> 中设置 <code>searchProvider: deepseek-official</code>，或在「网页搜索与获取」设置页的「网页搜索提供方」菜单中选择 DeepSeek（旧版）。确认：该菜单显示 DeepSeek（旧版），且每次搜索都会向会话日志追加一个 <code>web/deepseek-search-llm-request</code> 事件。</li>
+<li>挂载过 Exa 或 Perplexity 的部署：从 <code>cordis.yml</code> 或 profile 补丁中删除 <code>@deepseek-ai/dsh-web-search-exa</code> 或 <code>@deepseek-ai/dsh-web-search-perplexity</code> 条目；若 <code>EXA_API_KEY</code> 或 <code>PERPLEXITY_API_KEY</code> 不再被其他地方使用，一并移除；再把 <code>searchProvider</code> 设为 <code>deepseek-search-api</code> 或 <code>deepseek-official</code>，或删除该字段以采用默认值。确认：<code>dsh</code> 启动时没有这两个包的加载错误，「网页搜索提供方」菜单显示所选提供方，且搜索返回结果。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

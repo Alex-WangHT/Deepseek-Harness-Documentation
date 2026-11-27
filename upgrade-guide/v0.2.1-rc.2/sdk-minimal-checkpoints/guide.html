@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDK-minimal 要求持久化检查点 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="sdk-minimal-要求持久化检查点">SDK-minimal 要求持久化检查点</h1>
+<h2 id="变更">变更</h2>
+<p><code>sdk-minimal</code> profile 启用 <code>session-checkpoint-policy</code>，在模型请求、顶层工具执行和 agent step 之前等待会话历史刷盘。此前，JSONL 写入尚在缓冲时这些操作也可以继续，持久化错误可能只记录为后台警告。现在，检查点失败会停止依赖它的操作。首次文件锁初始化发生在第一次模型请求之前，检查点写入也计入请求延迟。此变更不修改 Session 格式，也不保证强制终止时保留最后尚未刷盘的回复。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>确保选定的 <code>dsh_home</code> 可写，并让请求超时覆盖存储初始化和检查点写入。仅延长关闭超时不会影响请求前的检查点。</li>
+<li>检查 profile 和调用级 patch 是否覆盖了 <code>session-checkpoint-policy</code>。要使用此持久化策略，应在 <code>sessions</code> 旁保留其默认启用状态。</li>
+<li>运行一轮 SDK 短对话，正常关闭，再使用相同 home 和会话 ID 调用 <code>resume_session()</code> 验证恢复。重试模型或工具操作前，先排查检查点失败；只有检查点成功后，操作才会执行。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

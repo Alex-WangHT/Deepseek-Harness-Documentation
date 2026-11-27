@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>显式下载可选 Python 运行时资源 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="显式下载可选-python-运行时资源">显式下载可选 Python 运行时资源</h1>
+<h2 id="变更">变更</h2>
+<p>Python 运行时 wheel 不包含 Office sidecar、创作解释器和库。SDK 启动不会下载这些资源。Office 操作需要显式下载；创作环境和转换引擎可以独立选择。SDK 仍打包常规 <code>dsh</code> CLI，无需系统 Node.js。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>处理 Office 文件前调用 <code>deepseek_harness_runtime.download_office()</code>。使用内置创作环境前调用 <code>deepseek_harness_runtime.download_primary_runtime()</code>。两者复用完整缓存并返回绝对路径。</li>
+<li>离线部署时，在目标平台使用匹配的运行时发布版本准备缓存，并将其复制到该平台的部署环境。下载和启动 SDK 前，将 <code>DSH_RESOURCE_CACHE</code> 设为缓存的绝对根目录。详见<a href="../../../../../python/sdk-runtime/README.zh.md">运行时参考</a>。</li>
+<li>启动 SDK 并确认所需资源可用。<code>deepseek_harness_runtime.resolve_office_launch_args()</code> 检查 Office CLI 路径，不执行下载。既有 <code>DSH_PRIMARY_RUNTIME</code> 路径仍受支持；空值禁用创作环境查询。Profile patch 可独立禁用 <code>skill-office</code>。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>后台 job id 标识一次执行 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="后台-job-id-标识一次执行">后台 job id 标识一次执行</h1>
+<h2 id="变更">变更</h2>
+<p>job 注册表返回 <code>&lt;kind&gt;-&lt;short-uuid&gt;</code>，不再返回 <code>&lt;kind&gt;-N</code>；后缀是 UUID 的 16 位小写十六进制字符。运行期控制、<code>job/registered</code> 和 <code>job/settled</code> 使用同一个 <code>JobId</code>；生命周期记录不再携带 <code>executionId</code>。访问仍按所有者授权。已有 Session 历史保持原样，不会恢复其中的 job。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>把启动结果或 <code>jobs.list()</code> 返回的原始 id 传给 <code>job_output</code> 和 <code>job_kill</code>；等待时为 <code>job_output</code> 设置 <code>wait: true</code>。移除按 kind 和序号构造 id 的代码。</li>
+<li>使用 <code>data.jobId</code> 配对 SDK 生命周期事件。移除 <code>JobExecutionId</code> 导入，以及将它映射为进程内 <code>jobId</code> 的代码。</li>
+<li>核对新 job 的注册与结算含有相同 <code>jobId</code>，后续注册表实例发放不同 id。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

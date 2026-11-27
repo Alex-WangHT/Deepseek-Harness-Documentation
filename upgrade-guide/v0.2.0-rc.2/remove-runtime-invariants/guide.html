@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>运行时不变式插件被移除 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="运行时不变式插件被移除">运行时不变式插件被移除</h1>
+<h2 id="变更">变更</h2>
+<p>在 v0.2.0-rc.2 中，<code>@deepseek-ai/dsh-invariants</code> 提供 <code>ctx.invariants</code> 服务，<code>@deepseek-ai/dsh-session</code>、<code>@deepseek-ai/dsh-agent</code>、<code>@deepseek-ai/dsh-scope</code>、<code>@deepseek-ai/dsh-agent-loop</code> 等 workspace 包发布向该服务注册检查的 <code>./invariant</code> 配套插件。<code>sdk-minimal</code> profile 挂载其中五行，id 为 <code>invariants</code>、<code>session-invariant</code>、<code>agent-invariant</code>、<code>scope-invariant</code> 和 <code>agent-loop-invariant</code>。</p>
+<p>下一版本不再发布 <code>@deepseek-ai/dsh-invariants</code>、<code>InvariantRegistry</code>、<code>InvariantInstaller</code>、<code>InvariantFailure</code>、<code>InvariantError</code>，也不再发布任何 <code>&lt;package&gt;/invariant</code> 子路径。<code>sdk-minimal</code> profile 不再包含这五行。<code>credentials/reference-updated</code>、<code>credentials/record-updated</code>、<code>authorization/settled</code> 和 <code>llm/adapters-updated</code> 的发出方会隔离并记录每个监听器失败，包括 <code>code: 'INVARIANT'</code> 的错误，不再重新抛出。</p>
+<p>引用已移除模块的 <code>cordis.yml</code>、patch 或 overlay 无法加载该模块。指向上述五个 <code>sdk-minimal</code> id 之一的 patch 会记录 <code>patch: entry &lt;id&gt; not found</code>。导入已移除模块或符号的 TypeScript 代码无法编译。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>从 <code>cordis.yml</code>、<code>$DSH_HOME/profiles/&lt;name&gt;/cordis.patch.yml</code> 和 <code>--patch</code> overlay 中删除 <code>name</code> 为 <code>@deepseek-ai/dsh-invariants</code> 或以 <code>/invariant</code> 结尾的行。</li>
+<li>删除指向 id <code>invariants</code>、<code>session-invariant</code>、<code>agent-invariant</code>、<code>scope-invariant</code> 或 <code>agent-loop-invariant</code> 的 patch 条目。</li>
+<li>从 <code>package.json</code> 依赖中移除 <code>@deepseek-ai/dsh-invariants</code>，并删除对它和 <code>&lt;package&gt;/invariant</code> 子路径的导入。依赖上述四个发出方重新抛出 <code>INVARIANT</code> 失败的插件，必须通过自己的通道报告该失败。</li>
+<li>确认：<code>dsh</code> 启动该 profile 时没有模块未找到错误或 <code>patch: entry ... not found</code> 警告，<code>tsc</code> 不再报告缺失的模块或导出。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>归档清理不再参考创建者的沙箱策略 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="归档清理不再参考创建者的沙箱策略">归档清理不再参考创建者的沙箱策略</h1>
+<h2 id="变更">变更</h2>
+<p><a href="../../v0.2.2-rc.1/archive-worktrees/guide.html">v0.2.2-rc.1</a> 中，创建者的沙箱策略为只读时会保留被归档 Session 的检出目录，删除用的 Git 命令也受该策略约束。现在归档即视为用户授权删除该目录：清理不读取任何沙箱策略，无论创建者是什么模式都会删除，<code>git status</code> 与 <code>git worktree remove</code> 以 Host 用户的权限在沙箱外执行。Git 照常读取仓库配置；hooks 与文件系统监视器仍然关闭。</p>
+<p>约束删除的检查不变：目录位于源检出目录配置的池中，登记在记录的分支上，没有锁也不是 detached HEAD，没有已跟踪改动、未跟踪文件或已初始化的子模块；没有未归档 Session 引用它；分支及其提交保留。</p>
+<p>依赖只读创建者在归档后保留检出目录、或依赖沙箱约束清理的用户会受影响。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>要在归档时保留所有检出目录，在 <code>cordis.yml</code> 中为 worktree 服务设置 <code>retainOnArchive: true</code>，或在插件页 Forge 面板的开关中打开。</li>
+<li>要保留某一个检出目录，在归档创建者之前让其中留有已跟踪改动或未跟踪文件，或让一个未归档 Session 在其中工作。</li>
+<li>归档一个创建过干净 worktree 的测试 Session，再查看 <code>ctx.worktrees.cleanupOf(sessionId, null)</code>：<code>removed</code> 表示新行为生效，<code>null</code> 表示 <code>retainOnArchive</code> 生效。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

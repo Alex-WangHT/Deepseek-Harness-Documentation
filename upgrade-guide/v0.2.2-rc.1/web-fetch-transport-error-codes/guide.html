@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>本地 HTTP 抓取的传输故障使用分类代码 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="本地-http-抓取的传输故障使用分类代码">本地 HTTP 抓取的传输故障使用分类代码</h1>
+<h2 id="变更">变更</h2>
+<p>本地 HTTP 抓取提供方（<code>dsh-web-fetch-http</code>）以前在响应之前或响应期间遇到任何网络故障时，都会抛出 <code>WEB_PROVIDER_ERROR</code>，文本为 <code>web fetch failed: TypeError: fetch failed</code>。现在它会抛出 <code>WEB_FETCH_DNS_FAILED</code>、<code>WEB_FETCH_CONNECTION_REFUSED</code>、<code>WEB_FETCH_CONNECTION_TIMEOUT</code>、<code>WEB_FETCH_CERTIFICATE_INVALID</code>、<code>WEB_FETCH_CONNECTION_INTERRUPTED</code>、<code>WEB_FETCH_NETWORK_UNREACHABLE</code> 之一；无法识别的故障则抛出 <code>WEB_FETCH_NETWORK_ERROR</code>。错误消息会写明故障类别、系统错误码和底层错误。新的 <code>web_fetch</code> 工具结果的 <code>error.code</code> 中也会出现相同的代码。受影响的是 <code>ctx.web.fetch()</code> 的调用方，以及对网络故障匹配 <code>WEB_PROVIDER_ERROR</code> 的工具结果错误码读取方。其他提供方，以及 <code>dsh-web-fetch-http</code> 的其他故障，均不受影响。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>如果代码按 <code>WEB_PROVIDER_ERROR</code> 路由本地抓取的网络故障，改为匹配上述七个代码。</li>
+<li>不要解析错误消息文本；它仅用于诊断，可能会变化。</li>
+<li>抓取一个无法解析的主机（例如 <code>http://example.invalid/</code>），确认错误码为 <code>WEB_FETCH_DNS_FAILED</code>。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fork 创建接收父来源 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="fork-创建接收父来源">fork 创建接收父来源</h1>
+<h2 id="变更">变更</h2>
+<p>fork 在 <code>seed</code> 之外传入 <code>CreateAgentOptions.parentSource: { sessionId, endSeq }</code>：父会话和子会话共享的父前缀长度（不包含末端位置）。前 <code>endSeq</code> 条 seed 事件必须是持久化读取或观察返回的父会话已存储事件。工厂把构造完成的 log 连同该父来源作为 <code>SessionPersistenceCreateOptions.parentSource</code> 传给后端，后端在 <code>create()</code> 返回前存储：SQLite 排空实时父写者、引用已持久化前缀并只写入 <code>endSeq</code> 之后的事件；JSONL 复制整个 log。父会话已存储历史短于 <code>endSeq</code> 时，SQLite 以 <code>SESSION_FORK_PREFIX_NOT_PERSISTED</code> 拒绝创建。</p>
+<p><code>session/fork</code> Remote 请求及其包含截点的 <code>atSeq</code> 保持不变。父会话后续事件不会扩展子会话历史。Agent（智能体）工厂调用方仍可通过完整 <code>seed</code> 事件直接回放或恢复历史，<code>ContinuableCreateSpec.seed</code> 仍提供子代理前缀。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>当历史来自父 Session 时，在 <code>seed</code> 之外加上 <code>parentSource: { sessionId, endSeq }</code>；保留 <code>inheritedEventCount</code> 和 <code>meta.isSeeded</code>。</li>
+<li>按持久化返回的原样提供父前缀。冷观察的 <code>persistedEventCount</code> 限定 <code>endSeq</code>；其后的事件（例如中断轮次修复）属于子会话。</li>
+<li>从已完成轮次 fork，重新打开子会话并确认其包含所选历史。再向父会话追加一个轮次，确认子会话历史保持不变。来源字段见 <a href="../../../../../packages/core/agent/README.zh.md#use-this-package">Agent 创建参考</a>，后端存储见<a href="../../../../../packages/session/session-persistence/README.zh.md">持久化服务</a>。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>替换内部插件根导入 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="替换内部插件根导入">替换内部插件根导入</h1>
+<h2 id="变更">变更</h2>
+<p>从 v0.2.2-rc.1 升级后，以下插件根入口不再导出这些值。对应实现在包内保留。从包根入口导入这些值的消费方需要更改导入或改用所属服务。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>包名后缀（<code>@deepseek-ai/dsh-</code>）</th>
+<th>移除的根辅助实体</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>file-reference-local</code></td>
+<td><code>DEFAULT_FILE_SEARCH_EXCLUDED_DIRECTORIES</code>、<code>DEFAULT_FILE_SEARCH_MAX_ENTRIES</code>、<code>DEFAULT_FILE_SEARCH_MAX_RESULTS</code>、<code>WorkspaceFileSearch</code>、<code>FILE_REFERENCE_PROMPT</code>、<code>activeAtToken</code>、<code>formatFileMention</code></td>
+</tr>
+<tr>
+<td><code>llm-pi-ai</code></td>
+<td><code>recordKeyFor</code></td>
+</tr>
+<tr>
+<td><code>lsp-stdio</code></td>
+<td><code>LspConnection</code>、<code>LspInstance</code>、<code>MessageDecoder</code>、<code>canonicalizeWorkspace</code>、<code>encodeMessage</code>、<code>negotiatePositionEncoding</code>、<code>normalizeHover</code>、<code>normalizeLocations</code>、<code>readHostSource</code>、<code>requestMethod</code>、<code>supportsOperation</code>、<code>supportsTransientOpen</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>品牌构造器、包子路径、持久化值和 Session 格式不变。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>停止从插件根入口导入上表的辅助实体值。包内测试可以相对导入对应内部模块。</li>
+<li>应用代码应使用注入的 <code>fileReferences</code> 或 <code>lsp</code> 服务，而不是提供方的实现类或协议辅助函数。文件引用语法仍在 <code>@deepseek-ai/dsh-file-reference/grammar</code>；<code>FILE_REFERENCE_PROMPT</code> 仍在 <code>@deepseek-ai/dsh-file-reference</code>。<code>recordKeyFor</code> 没有替代的公开入口。</li>
+<li>编译应用并运行其测试，同时用 Node 加载纯 JavaScript 消费方：仅检查 TypeScript 无法覆盖 <code>.mjs</code> 文件中缺少 ESM 命名导出的错误。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

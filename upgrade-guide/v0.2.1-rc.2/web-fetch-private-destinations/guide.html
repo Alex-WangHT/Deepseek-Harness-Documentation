@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>web_fetch 可以访问私有目标 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="web_fetch-可以访问私有目标"><code>web_fetch</code> 可以访问私有目标</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-web-fetch-http</code> 以前会解析每个主机名，以 <code>WEB_BLOCKED_URL</code> 拒绝任何 loopback、私有、link-local 或保留地址，并把连接固定到已校验地址。现在它通过已安装的代理策略和系统解析器发送每个请求，因此 <code>web_fetch</code> 可以访问 loopback、内网与云元数据主机。使用 fake-IP DNS 的 TUN 模式代理之后，抓取无需配置即可工作。</p>
+<p>本包不再导出 <code>HttpFetchResolver</code>，<code>HttpFetchProvider</code> 构造函数只接受 <code>HttpFetchLimits</code>。</p>
+<p>依赖该提供方阻止模型访问私有服务的部署会受影响；向 <code>HttpFetchProvider</code> 传入解析器的代码也会受影响。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>如果模型不得访问私有目标，请限制进程的网络访问、添加拒绝这些 <code>web_fetch</code> URL 的 <code>tools/pre-execute</code> 策略，或从组合中移除 <code>@deepseek-ai/dsh-tool-web</code> 的抓取工具。</li>
+<li>把 <code>new HttpFetchProvider(limits, resolveAddresses)</code> 替换为 <code>new HttpFetchProvider(limits)</code>。如需把测试请求指向本地服务器，请把服务器地址写进 URL，而不是覆盖解析。</li>
+<li>用 <code>pnpm run typecheck</code> 确认迁移完成，且不再引用 <code>HttpFetchResolver</code>。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

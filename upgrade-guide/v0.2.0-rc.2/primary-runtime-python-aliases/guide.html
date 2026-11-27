@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自定义 Python 运行时别名必须指向同目录解释器 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="自定义-python-运行时别名必须指向同目录解释器">自定义 Python 运行时别名必须指向同目录解释器</h1>
+<h2 id="变更">变更</h2>
+<p>在 macOS 和 Linux 上，<code>DSH_PRIMARY_RUNTIME</code> 之前接受指向 payload 外部或经过其他链接的解释器链接。现在，payload 校验要求 <code>dependencies/python/bin/python</code> 或 <code>python3</code> 的链接直接指向同目录的普通解释器文件，文件名由 <code>runtime.json</code> 中 Python 的主版本号和次版本号决定，例如 <code>python3.12</code>。普通命令文件仍受支持，包括 Python wheel 中分发的文件。Windows 不变。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>对于自定义 payload，将版本化解释器保留在 <code>dependencies/python/bin/</code> 中，并让 <code>python</code> 和 <code>python3</code> 以该文件名为目标建立相对链接。<a href="../../../../../packages/skill/tool-workspace-dependencies/README.zh.md">运行时准备说明</a>列出了必需的目标与输出参数。</li>
+<li>复制准备好的资源时保留相对链接。使用 Node <code>fs.cp</code> 时设置 <code>verbatimSymlinks: true</code>；wheel 构建器必须将命令展开为普通文件，因为 pip 不会还原链接。本机构建冒烟检查要求准备好的资源目录保留两个别名。</li>
+<li>确认 <code>readlink</code> 对两个别名都只返回同目录解释器的文件名，再将 payload 移离构建目录，将 <code>DSH_PRIMARY_RUNTIME</code> 指向新目录，验证 <code>load_workspace_dependencies</code> 和返回的 Python 命令均可成功执行。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

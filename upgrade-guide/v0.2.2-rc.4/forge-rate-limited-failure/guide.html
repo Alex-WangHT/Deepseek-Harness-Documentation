@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ForgeFailure.code 新增 rate-limited · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="forgefailurecode-新增-rate-limited"><code>ForgeFailure.code</code> 新增 <code>rate-limited</code></h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-experimental-forge</code> 的 <code>ForgeFailure['code']</code> 新增 <code>'rate-limited'</code>：托管平台按限流拒绝了读取，限额重置之后再读才会成功。<a href="../../../../../packages/experimental/forge-github/README.zh.md#use-this-package">forge-github</a> 遇到 GraphQL <code>RATE_LIMITED</code> 错误、HTTP 429，或提到主限流、次级限流的消息时返回它，此前这些情况都报告为 <code>unavailable</code>。状态轮询、检查读取、评审读取、diff、文件读取、登录用户的列表与描述读取都可能返回它。</p>
+<p>受影响的是对 <code>ForgeFailure['code']</code> 做穷尽 switch 的第三方插件：以 <code>assertNever</code> 结尾、或声明了 <code>Record&lt;ForgeFailure['code'], …&gt;</code> 的代码会编译失败；把文档列出的代码之外的值都当作不可能出现的代码也会受影响。从不返回 <code>rate-limited</code> 的提供方无需修改。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在插件中搜索 <code>ForgeFailure['code']</code>、<code>failure.code</code>，以及针对 forge 失败的 <code>assertNever(</code>，给每个穷尽的 switch 或 record 加上 <code>'rate-limited'</code>。没有限流处理时按 <code>unavailable</code> 对待；有限流处理时，等一段时间再读取。</li>
+<li>能识别主机限流的提供方，可以在任何返回 <code>ForgeFailure</code> 的读取中返回 <code>{ code: 'rate-limited', message }</code>。</li>
+<li>运行类型检查；所有穷尽的 switch 都列出新代码后即可通过。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

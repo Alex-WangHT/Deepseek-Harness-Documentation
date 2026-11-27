@@ -1,0 +1,1405 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>项目术语表 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-12">文档与翻译维护</a></nav><article>
+<h1 id="项目术语表">项目术语表</h1>
+<p>本表约定本仓库的中英术语统一译法。</p>
+<p><strong>通用规则：</strong></p>
+<ul>
+<li>"中文"列为中文译文的正文默认用词。若该列为英文，则中文译文的正文中保留英文不翻译。</li>
+<li>首次出现按"首次出现"列书写（带括号注释）；后续出现只写括号前的部分（可能为中文，也可能为英文），不出现括号内的注释。</li>
+<li>"不要译作"列为严格禁止的译法。</li>
+<li>如果某术语已经作为另一个术语的组成部分被括注过（如 <code>agent loop（智能体循环）</code> 中已包含 <code>agent</code> 的括注），则该术语后续单独出现时无需再次括注。</li>
+</ul>
+<h2 id="缩写类中英文文本中均使用缩写">缩写类（中英文文本中均使用缩写）</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>英文</th>
+<th>中文</th>
+<th>首次出现</th>
+<th>不要译作</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ACP</td>
+<td>ACP</td>
+<td>ACP（Agent Client Protocol）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>AI</td>
+<td>AI</td>
+<td>AI（人工智能）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>API</td>
+<td>API</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>CI</td>
+<td>CI</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>CLI</td>
+<td>CLI</td>
+<td>CLI（命令行界面）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>e2e</td>
+<td>e2e</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>HMR</td>
+<td>HMR</td>
+<td>HMR（热模块替换）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>JSON Schema</td>
+<td>JSON Schema</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>JSONL</td>
+<td>JSONL</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>LLM</td>
+<td>LLM</td>
+<td>LLM（大语言模型）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>MCP</td>
+<td>MCP</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>PR</td>
+<td>PR</td>
+<td>PR（Pull Request）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>RAG</td>
+<td>RAG</td>
+<td>RAG（检索增强生成）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>SDK</td>
+<td>SDK</td>
+<td></td>
+<td></td>
+<td>只指受支持的 Python 与 TypeScript SDK 所使用的 JSON-RPC 客户端／服务器协议；DeepSeek Harness 项目本身不是 SDK</td>
+</tr>
+<tr>
+<td>SSE</td>
+<td>SSE</td>
+<td>SSE（Server-Sent Events）</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="英文类中英文文本中均使用英文">英文类（中英文文本中均使用英文）</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>英文</th>
+<th>中文</th>
+<th>首次出现</th>
+<th>不要译作</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>agent</td>
+<td>agent</td>
+<td>agent（智能体）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Agent Note</td>
+<td>Agent Note</td>
+<td></td>
+<td>智能体注记、智能体笔记</td>
+<td>仓库定义的文档类型，涵盖提案、已实现决策和被否决提案；中文对侧 H1 保持固定前缀 <code># Agent Note: </code>，标题中不加术语括注</td>
+</tr>
+<tr>
+<td>agent harness</td>
+<td>agent harness</td>
+<td>agent harness（智能体框架）</td>
+<td></td>
+<td>agent 组合词（agent harness/workflow/loop/skill 等）整体保留英文；未括注过 agent 时首现按对应组合词或 agent 行处理</td>
+</tr>
+<tr>
+<td>agent loop</td>
+<td>agent loop</td>
+<td>agent loop（智能体循环）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>blob hash</td>
+<td>blob hash</td>
+<td></td>
+<td></td>
+<td><code>git hash-object</code> 的结果</td>
+</tr>
+<tr>
+<td>coding agent</td>
+<td>coding agent</td>
+<td>coding agent（编程智能体）</td>
+<td></td>
+<td>agent 组合词，正文保留英文</td>
+</tr>
+<tr>
+<td>Cordis</td>
+<td>Cordis</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>dispose</td>
+<td>dispose</td>
+<td>dispose（资源释放）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>doc-sync</td>
+<td>doc-sync</td>
+<td>doc-sync（文档同步门禁）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>fiber</td>
+<td>fiber</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>fixture</td>
+<td>fixture</td>
+<td>fixture（测试前置数据）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>fork</td>
+<td>fork</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Function Calling</td>
+<td>Function Calling</td>
+<td>Function Calling（函数调用）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>harness</td>
+<td>harness</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>harness engineering</td>
+<td>harness engineering</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>KV Cache</td>
+<td>KV Cache</td>
+<td></td>
+<td></td>
+<td>专有技术名称，保持大小写与空格</td>
+</tr>
+<tr>
+<td>lint</td>
+<td>lint</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>mock</td>
+<td>mock</td>
+<td></td>
+<td></td>
+<td>保留英文；指测试替身</td>
+</tr>
+<tr>
+<td>loader</td>
+<td>loader</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>manifest</td>
+<td>manifest</td>
+<td>manifest（元数据清单）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>monorepo</td>
+<td>monorepo</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Round</td>
+<td>Round</td>
+<td></td>
+<td>回合、目标回合、Ralph 回合</td>
+<td>外层策略使用 Round 时，领域层级为 Session &gt; Round &gt; Turn（轮次） &gt; Step（步骤）；Round 是可选的外层策略迭代，并非每个会话轮次都具有的通用层级。Goal Round 与 Ralph Round 均保留英文。一个 Round 承载一个轮次，步骤隶属于该轮次；明确的零步骤轮次仍保持原义。</td>
+</tr>
+<tr>
+<td>schema</td>
+<td>schema</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>schema DSL</td>
+<td>schema DSL</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>seam</td>
+<td>seam</td>
+<td></td>
+<td>接缝</td>
+<td>一个可替换能力的整体，包含 Service Definition / Service Provider / Consumer 三种角色；角色需要独立演化时才拆包，也可由同一包承担多个角色。以 <code>packages/shell</code> 为范例；Service Definition 是 Cordis <code>Service</code>（抽象类或具体 registry 服务），不是 TypeScript interface。任何单一角色、普通边界或扩展点都不能称为 seam。本仓库正文保留英文；与 <code>extension point</code> 是不同概念</td>
+</tr>
+<tr>
+<td>Service Provider</td>
+<td>Service Provider</td>
+<td></td>
+<td>Service provider</td>
+<td>能力 seam 的命名角色；单数固定写作 Service Provider，复数写作 Service Providers。泛指提供服务的 provider 不适用本词条</td>
+</tr>
+<tr>
+<td>skill</td>
+<td>skill</td>
+<td>skill（技能）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>slot</td>
+<td>slot</td>
+<td></td>
+<td>坑位、孔位</td>
+<td>客户端架构中的具名可注册位置，保留英文</td>
+</tr>
+<tr>
+<td>spill</td>
+<td>spill</td>
+<td></td>
+<td></td>
+<td>工具输出超限落盘机制；组合词写 <code>spill 文件</code>、<code>spill 路径</code></td>
+</tr>
+<tr>
+<td>spawn</td>
+<td>spawn</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>steering</td>
+<td>steering</td>
+<td>steering（中途引导）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>job id</td>
+<td>job id</td>
+<td></td>
+<td>任务 id</td>
+<td>保留英文</td>
+</tr>
+<tr>
+<td>subagent</td>
+<td>subagent</td>
+<td></td>
+<td></td>
+<td>文档正文保留英文；中文 UI 中译作「子智能体」，不使用「子代理」</td>
+</tr>
+<tr>
+<td>transcript</td>
+<td>transcript</td>
+<td>transcript（文本记录）</td>
+<td></td>
+<td>指会话渲染给用户或编辑器的完整文本，区别于事件日志</td>
+</tr>
+<tr>
+<td>Typert</td>
+<td>Typert</td>
+<td></td>
+<td>TypeRT、typeRT、Type RT</td>
+<td>DeepSeek Harness 类型图、生成器、loader 与运行时 registry 的产品拼写</td>
+</tr>
+<tr>
+<td>waterfall</td>
+<td>waterfall</td>
+<td>waterfall（瀑布式事件）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>wheel</td>
+<td>wheel 包</td>
+<td></td>
+<td></td>
+<td>Python 打包格式</td>
+</tr>
+<tr>
+<td>worktree</td>
+<td>worktree</td>
+<td></td>
+<td></td>
+<td>git 工作区概念</td>
+</tr>
+<tr>
+<td>Zstandard</td>
+<td>Zstandard</td>
+<td></td>
+<td></td>
+<td>RFC 8878 compression format; <code>zstd</code> remains a code value.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="双语类中英文文本各自使用中英文">双语类（中英文文本各自使用中英文）</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>英文</th>
+<th>中文</th>
+<th>首次出现</th>
+<th>不要译作</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>adapter</td>
+<td>适配器</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>adapter contract</td>
+<td>适配器约定</td>
+<td>适配器约定（adapter contract）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>append-only</td>
+<td>仅追加</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>artifact</td>
+<td>产物</td>
+<td></td>
+<td>制品</td>
+<td></td>
+</tr>
+<tr>
+<td>backend</td>
+<td>后端</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>binder</td>
+<td>绑定器</td>
+<td></td>
+<td></td>
+<td>命名角色：把已声明接口绑定到调用方 context 或生命周期</td>
+</tr>
+<tr>
+<td>config</td>
+<td>配置</td>
+<td></td>
+<td></td>
+<td>命名角色：一个已解析配置值或边界严格的配置记录</td>
+</tr>
+<tr>
+<td>controller</td>
+<td>控制器</td>
+<td></td>
+<td></td>
+<td>命名角色：接受意图并改变一项既有领域或展示状态</td>
+</tr>
+<tr>
+<td>directory</td>
+<td>目录</td>
+<td></td>
+<td></td>
+<td>命名角色：暴露供发现或选择的条目及元数据</td>
+</tr>
+<tr>
+<td>engine</td>
+<td>引擎</td>
+<td></td>
+<td></td>
+<td>命名角色：实现领域算法或有状态执行模型</td>
+</tr>
+<tr>
+<td>gateway</td>
+<td>网关</td>
+<td></td>
+<td></td>
+<td>命名角色：适配进程、网络、RPC 或 API 边界</td>
+</tr>
+<tr>
+<td>handle</td>
+<td>句柄</td>
+<td></td>
+<td></td>
+<td>命名角色：引用并控制或观察一个实时资源</td>
+</tr>
+<tr>
+<td>policy</td>
+<td>策略</td>
+<td></td>
+<td></td>
+<td>命名角色：决定允许、选择、限制或观察什么</td>
+</tr>
+<tr>
+<td>presenter</td>
+<td>展示转换器</td>
+<td></td>
+<td></td>
+<td>命名角色：把领域值纯转换为渲染意图</td>
+</tr>
+<tr>
+<td>resolver</td>
+<td>解析器</td>
+<td></td>
+<td></td>
+<td>命名角色：根据输入计算或定位一个答案</td>
+</tr>
+<tr>
+<td>store</td>
+<td>存储</td>
+<td></td>
+<td></td>
+<td>命名角色：拥有一组数据并主要提供数据操作</td>
+</tr>
+<tr>
+<td>background job</td>
+<td>后台任务</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>block</td>
+<td>块</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>build target</td>
+<td>构建目标</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>cancel</td>
+<td>取消</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>canary test</td>
+<td>canary 测试</td>
+<td></td>
+<td>金丝雀测试</td>
+<td>本仓库保留 <code>canary</code></td>
+</tr>
+<tr>
+<td>capability</td>
+<td>能力</td>
+<td></td>
+<td></td>
+<td>必须与 <code>feature</code> → <code>功能</code> 区分</td>
+</tr>
+<tr>
+<td>capability seam</td>
+<td>能力 seam</td>
+<td></td>
+<td>功能 seam、能力接缝</td>
+<td>本仓库 Service Definition、Service Provider 与 Consumer 三种角色组成完整可替换能力的命名架构概念；普通 <code>seam</code> 仍按其词条处理</td>
+</tr>
+<tr>
+<td>feature</td>
+<td>功能</td>
+<td></td>
+<td>能力</td>
+<td>SDK 产品与工程模型中的可管理产品单元</td>
+</tr>
+<tr>
+<td>feature option</td>
+<td>功能选项</td>
+<td></td>
+<td>variant</td>
+<td>一项 SDK 功能内有限、可选择的实现或配置</td>
+</tr>
+<tr>
+<td>checkpoint</td>
+<td>检查点</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>chunk</td>
+<td>分片</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>compaction</td>
+<td>压缩</td>
+<td>压缩（compaction）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>companion tool</td>
+<td>配套工具</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>composition bundle</td>
+<td>组合包</td>
+<td></td>
+<td></td>
+<td>只约束应用或插件的组合语境，不约束所有 <code>bundle</code></td>
+</tr>
+<tr>
+<td>Cordis plugin config</td>
+<td>Cordis 插件配置</td>
+<td></td>
+<td></td>
+<td>Cordis 插件公开的 <code>Config</code> 对象或配置结构</td>
+</tr>
+<tr>
+<td>config key</td>
+<td>配置键</td>
+<td></td>
+<td></td>
+<td>Cordis 插件配置中的单个字段</td>
+</tr>
+<tr>
+<td>consumer</td>
+<td>消费方</td>
+<td></td>
+<td>消费者</td>
+<td></td>
+</tr>
+<tr>
+<td>content block</td>
+<td>内容块</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Cookbook</td>
+<td>实操手册</td>
+<td></td>
+<td></td>
+<td>文档标题用语</td>
+</tr>
+<tr>
+<td>context</td>
+<td>上下文</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>counterpart</td>
+<td>对侧文件</td>
+<td></td>
+<td>对应物、配对物</td>
+<td>双语配对语境；泛指"另一侧"时可写「另一侧」</td>
+</tr>
+<tr>
+<td>configurable-provider directory</td>
+<td>可配置提供方目录</td>
+<td></td>
+<td></td>
+<td>llm seam 中 <code>registerConfigurableProviders()</code> 维护的目录；沿用 Service Catalog →「服务目录」先例</td>
+</tr>
+<tr>
+<td>context compaction</td>
+<td>上下文压缩</td>
+<td>上下文压缩（context compaction）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>contract</td>
+<td>约定</td>
+<td></td>
+<td></td>
+<td>如：<code>pairing contract</code> →<code>配对约定</code></td>
+</tr>
+<tr>
+<td>Cordis config entry</td>
+<td>Cordis 配置项</td>
+<td></td>
+<td></td>
+<td>指 <code>cordis.yml</code> 插件列表中的一项；插件实现本身写<code>Cordis 插件</code></td>
+</tr>
+<tr>
+<td>Cordis plugin</td>
+<td>Cordis 插件</td>
+<td></td>
+<td></td>
+<td>Cordis 加载的插件实现，不指 <code>cordis.yml</code> 中的一项配置</td>
+</tr>
+<tr>
+<td>crash recovery</td>
+<td>崩溃恢复</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>deploy root</td>
+<td>部署根目录</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>dormant</td>
+<td>休眠</td>
+<td></td>
+<td>睡眠、蛰伏</td>
+<td>指已声明可配置但当前未注册路由的提供方</td>
+</tr>
+<tr>
+<td>durability</td>
+<td>持久性</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>feature requirement</td>
+<td>功能依赖</td>
+<td></td>
+<td></td>
+<td>功能或功能选项通过 <code>requires</code> 声明的关系</td>
+</tr>
+<tr>
+<td>event</td>
+<td>事件</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>event log</td>
+<td>事件日志</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>event stream</td>
+<td>事件流</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>event-sourced</td>
+<td>事件溯源</td>
+<td></td>
+<td></td>
+<td>沿用 DDD 社区通行译法</td>
+</tr>
+<tr>
+<td>exchange</td>
+<td>交互段</td>
+<td></td>
+<td>回合、交换</td>
+<td>Chat 中从真人输入开启的轮次起、到下一个这样的轮次为止的连续轮次；见术语表</td>
+</tr>
+<tr>
+<td>Executive summary</td>
+<td>摘要</td>
+<td></td>
+<td></td>
+<td>事故复盘标题用语</td>
+</tr>
+<tr>
+<td>executor</td>
+<td>执行器</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>expected output</td>
+<td>预期输出</td>
+<td></td>
+<td>金标</td>
+<td>指 snapshot 比较产物；翻译语料的人工校准样例不在此列</td>
+</tr>
+<tr>
+<td>extension</td>
+<td>扩展</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>extension point</td>
+<td>扩展点</td>
+<td></td>
+<td></td>
+<td>注意与 <code>seam</code> 区分</td>
+</tr>
+<tr>
+<td>fail-fast</td>
+<td>快速失败</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>fenced code block</td>
+<td>围栏代码块</td>
+<td></td>
+<td></td>
+<td>沿用 MDN 中文翻译</td>
+</tr>
+<tr>
+<td>fingerprint</td>
+<td>指纹</td>
+<td></td>
+<td></td>
+<td>通用内容指纹；双语配对机制使用 sidecar record 按分节记录两侧 hash</td>
+</tr>
+<tr>
+<td>finish reason</td>
+<td>结束原因</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>fold</td>
+<td>折叠区</td>
+<td></td>
+<td></td>
+<td>配置界面语境：默认收起的字段分区（collapsed →「收起」）</td>
+</tr>
+<tr>
+<td>foreground run</td>
+<td>前台运行</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>freshness</td>
+<td>新鲜度</td>
+<td></td>
+<td></td>
+<td>沿用 MDN 中文翻译；在本项目中指译文相对源文的同步状态</td>
+</tr>
+<tr>
+<td>hook</td>
+<td>钩子</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>implementation</td>
+<td>实现</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>inference</td>
+<td>推理</td>
+<td>推理（inference）</td>
+<td></td>
+<td>需要和 <code>reasoning</code> 区分时保留英文括注</td>
+</tr>
+<tr>
+<td>info string</td>
+<td>信息字符串</td>
+<td></td>
+<td></td>
+<td>沿用 CommonMark 中文翻译；指代码围栏 ``` 之后的语言标注</td>
+</tr>
+<tr>
+<td>injection</td>
+<td>注入</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>integration</td>
+<td>集成</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>interface</td>
+<td>接口</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>language switcher</td>
+<td>语言切换行</td>
+<td></td>
+<td></td>
+<td>i18n 配对机制用语：双语配对文件顶部的互链行</td>
+</tr>
+<tr>
+<td>merge</td>
+<td>合并</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>message</td>
+<td>消息</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>mod</td>
+<td>模组</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>model provider</td>
+<td>模型提供商</td>
+<td></td>
+<td></td>
+<td>指为模型提供 API 的厂商或网关：模型设置页文案、用户指南 providers 与 <code>ui-settings-models</code> README 用「提供商」；llm seam 的开发者文档（可配置提供方目录、dormant 等）沿用「提供方」</td>
+</tr>
+<tr>
+<td>model selection</td>
+<td>模型选择</td>
+<td></td>
+<td>模型目标</td>
+<td>面向 Agent 的提供方、模型和可选推理强度选择。</td>
+</tr>
+<tr>
+<td>module</td>
+<td>模块</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>non-escalation</td>
+<td>非升权</td>
+<td></td>
+<td>非升级、不可升级</td>
+<td>仅用于安全与权限语境，指主体不得获得超出既有授权的权限；普通升级不适用此行</td>
+</tr>
+<tr>
+<td>npm dependency</td>
+<td>NPM 依赖</td>
+<td></td>
+<td></td>
+<td><code>package.json</code> 中的包关系；<code>dependencies</code>、<code>devDependencies</code> 等字段保持原样</td>
+</tr>
+<tr>
+<td>opt-out ratio</td>
+<td>opt-out 比例</td>
+<td></td>
+<td>退出检查比例</td>
+<td></td>
+</tr>
+<tr>
+<td>orphan</td>
+<td>遗留</td>
+<td></td>
+<td>孤儿、孤立</td>
+<td>指英文源已不存在的 <code>.zh.md</code>（如「遗留译文」）；进程语境按 OS 惯用语译「孤儿进程」</td>
+</tr>
+<tr>
+<td>orphan branch</td>
+<td>孤立分支</td>
+<td></td>
+<td>孤儿分支</td>
+<td>沿用 git 官方中文翻译</td>
+</tr>
+<tr>
+<td>package</td>
+<td>包</td>
+<td></td>
+<td></td>
+<td>指 npm 包（<code>@deepseek-ai/dsh-*</code>）；<code>package.json</code> 等代码标识保持原样</td>
+</tr>
+<tr>
+<td>pairing</td>
+<td>配对</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>parent-subset grants</td>
+<td>父级子集授权</td>
+<td></td>
+<td>父集合授权</td>
+<td>指授权范围仅限于父级所持授权的子集</td>
+</tr>
+<tr>
+<td>peer dependency</td>
+<td>对等依赖</td>
+<td>对等依赖（peer dependency）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>permission</td>
+<td>权限</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>persistence</td>
+<td>持久化</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>pipeline</td>
+<td>流水线</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>plugin</td>
+<td>插件</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>postmortem</td>
+<td>事故复盘</td>
+<td>事故复盘（postmortem）</td>
+<td>事后分析、事故记录</td>
+<td>事故记录与分析文档；目录或路径中的 <code>postmortem</code> 保持代码形式</td>
+</tr>
+<tr>
+<td>prompt</td>
+<td>提示词</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>provider</td>
+<td>提供方</td>
+<td></td>
+<td></td>
+<td>泛指的提供方（搜索、检查、settings 文件、subagent 等）；模型厂商或网关见 model provider 行</td>
+</tr>
+<tr>
+<td>provider-neutral</td>
+<td>提供方无关</td>
+<td></td>
+<td>提供方中立</td>
+<td></td>
+</tr>
+<tr>
+<td>quality gate</td>
+<td>质量门禁</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>quiescence</td>
+<td>完全停稳</td>
+<td></td>
+<td>静默、静止状态</td>
+<td>指生命周期工作全部结算后的状态</td>
+</tr>
+<tr>
+<td>reasoning</td>
+<td>推理</td>
+<td>推理（reasoning）</td>
+<td></td>
+<td>需要和 <code>inference</code> 区分时保留英文括注</td>
+</tr>
+<tr>
+<td>reasoning_content</td>
+<td>思考内容</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>registry</td>
+<td>注册表</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>replay</td>
+<td>回放</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>resume</td>
+<td>恢复</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>runtime</td>
+<td>运行时</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>same-world subprocess</td>
+<td>与宿主共享文件系统和内核的子进程</td>
+<td></td>
+<td>同世界子进程</td>
+<td></td>
+</tr>
+<tr>
+<td>sandbox</td>
+<td>沙箱</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>service</td>
+<td>服务</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>serving interface</td>
+<td>对外服务接口</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>session</td>
+<td>会话</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>session event</td>
+<td>会话事件</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>setup card</td>
+<td>设置卡片</td>
+<td></td>
+<td></td>
+<td>首次运行时代替行卡直接展开的配置卡</td>
+</tr>
+<tr>
+<td>sidecar file</td>
+<td>伴随文件</td>
+<td></td>
+<td></td>
+<td>指与文档同目录的普通伴随文件</td>
+</tr>
+<tr>
+<td>sidecar record</td>
+<td>伴随记录</td>
+<td></td>
+<td>旁挂记录</td>
+<td>指与文档同目录的伴随记录文件</td>
+</tr>
+<tr>
+<td>smoke test</td>
+<td>冒烟测试</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>snapshot</td>
+<td>快照</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>source of truth</td>
+<td>真源</td>
+<td></td>
+<td>事实来源、唯一来源</td>
+<td></td>
+</tr>
+<tr>
+<td>spine</td>
+<td>主干</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>stale</td>
+<td>陈旧</td>
+<td></td>
+<td>过期</td>
+<td>与 <code>fresh</code>（<code>新鲜</code>）成对；门禁输出中保留英文 <code>stale</code> 不翻译；<code>expired</code> 才译为<code>过期</code></td>
+</tr>
+<tr>
+<td>step</td>
+<td>步骤</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>stream</td>
+<td>流</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>structural signature</td>
+<td>结构签名</td>
+<td></td>
+<td></td>
+<td>i18n 配对机制用语：门禁比对两侧文件时提取的有序结构序列（标题层级、代码块、列表等）</td>
+</tr>
+<tr>
+<td>Summary</td>
+<td>概述</td>
+<td></td>
+<td></td>
+<td>事故复盘标题用语</td>
+</tr>
+<tr>
+<td>system prompt</td>
+<td>系统提示词</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>taxonomy</td>
+<td>分类体系</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>token usage</td>
+<td>token 用量</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>tool</td>
+<td>工具</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>tool call</td>
+<td>工具调用</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>tool result</td>
+<td>工具结果</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>tool schema</td>
+<td>工具 schema</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>toolkit</td>
+<td>工具包</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>turn</td>
+<td>轮次</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>VFS</td>
+<td>VFS</td>
+<td>虚拟文件系统（VFS）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>typecheck</td>
+<td>类型检查</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>vocabulary</td>
+<td>词汇</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>wire format</td>
+<td>协议格式</td>
+<td>协议格式（wire format）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>workflow</td>
+<td>工作流</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>wrapper</td>
+<td>包装层</td>
+<td></td>
+<td></td>
+<td>软件层或 SDK 包装层</td>
+</tr>
+<tr>
+<td>wrapper script</td>
+<td>包装脚本</td>
+<td></td>
+<td></td>
+<td>可执行脚本包装层</td>
+</tr>
+</tbody>
+</table></div>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E7%BC%A9%E5%86%99%E7%B1%BB%E4%B8%AD%E8%8B%B1%E6%96%87%E6%96%87%E6%9C%AC%E4%B8%AD%E5%9D%87%E4%BD%BF%E7%94%A8%E7%BC%A9%E5%86%99">缩写类（中英文文本中均使用缩写）</a></li>
+<li class="h2"><a href="#%E8%8B%B1%E6%96%87%E7%B1%BB%E4%B8%AD%E8%8B%B1%E6%96%87%E6%96%87%E6%9C%AC%E4%B8%AD%E5%9D%87%E4%BD%BF%E7%94%A8%E8%8B%B1%E6%96%87">英文类（中英文文本中均使用英文）</a></li>
+<li class="h2"><a href="#%E5%8F%8C%E8%AF%AD%E7%B1%BB%E4%B8%AD%E8%8B%B1%E6%96%87%E6%96%87%E6%9C%AC%E5%90%84%E8%87%AA%E4%BD%BF%E7%94%A8%E4%B8%AD%E8%8B%B1%E6%96%87">双语类（中英文文本各自使用中英文）</a></li></ul></nav></aside></main>
+</body>
+</html>

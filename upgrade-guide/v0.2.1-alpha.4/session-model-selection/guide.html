@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 模型选择从下一个步骤开始生效 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="session-模型选择从下一个步骤开始生效">Session 模型选择从下一个步骤开始生效</h1>
+<h2 id="变更">变更</h2>
+<p>ACP（Agent Client Protocol）的模型与推理强度变更从下一个模型步骤开始生效，包括当前轮次的工具后续步骤。此前，ACP 会在整个提示词轮次中固定选择。已准备的步骤及其重试保留捕获的选择。图片准入检查准入开始时选择的路由；后续选项变更可能在步骤开始前选中另一条路由。</p>
+<p><code>AgentLoop</code> 拥有持久 <code>modelSelection</code> 投影，并为每个 Agent 的 <code>model</code> 属性构建一个 <code>AgentModel</code> 实例。API Session 控制器不再注册该投影。程序化恢复优先还原记录中的选择，包括尚未使用的选择，然后才回退到 <code>AgentOptions</code>。配置式 Agent-loop 恢复、headless 接管与 SDK 恢复会记录各自的部署路由；省略推理强度时，仅在路由相同的情况下保留已保存的显式强度。</p>
+<p>插件必须在提示词组装前选定提供方、模型及可选的显式推理强度。<code>agent/request</code> 已弃用。现有监听器仍在主循环的每次请求尝试中运行，可以调整其他控制参数，但不能改变提供方或模型，也不能添加、修改或清除推理强度。未指定的强度仍在每次尝试时通过适配器默认值解析。压缩等辅助调用不会分发该事件。<code>installModelSelection</code> 现在只安装切换提示监听器；其选择参数与 <code>ModelSelectionRef</code> 已移除。</p>
+<p>客户端投影与 Host 状态类型移至 <code>dsh-agent/types</code>；API 包不再导出这些类型。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在自定义 Cordis 组合中将 <code>dsh-session-projection</code> 与 <code>dsh-agent-loop</code> 一起挂载。循环构建 <code>agent.model</code>；消费方不需要独立的模型选择服务。</li>
+<li>将可变引用与选择 hook 替换为校验后的 <code>agent.model.select(selection)</code>，使用 <code>current()</code> 读取选择。在 Agent setup 中保留 <code>installModelSelection(agentCtx)</code> 以提供切换提示，并移除原来的选择参数。不要添加 <code>agent/request</code> 监听器。</li>
+<li>通过 <code>AgentOptions.maxTokens</code> 设置输出上限。其他逐请求控制参数覆盖没有替代 API；仍需要该行为时，保留现有监听器。</li>
+<li>要在程序化恢复时覆盖已保存路由，先形成配置选择，仅在路由不变且配置省略强度时保留已保存的显式强度，再在 Agent setup 回调中调用 <code>agent.model.select(selection)</code>。仅提供 <code>agentOptions</code> 时，它只为没有选择或请求记录的 Session 提供回退值。</li>
+<li>通过 <code>agent/pre-step.modelSelection</code> 传入捕获的 <code>Readonly&lt;ModelSelection&gt;</code>，包含已选定的显式强度；<code>AssembleContext.modelSelection</code> 携带同一选择。直接调用 <code>SessionReferenceResolver.prepare()</code> 时，将路由作为第四个参数，放在可选信号之前。</li>
+<li>要求整轮使用同一个模型的 ACP 控制器，必须等待活跃提示词完成后再更改选项。验证轮次中的变更被记录为 <code>model/selection</code>、下一个步骤使用该选择，且恢复保留尚未使用的选择。</li>
+<li>从 <code>@deepseek-ai/dsh-agent/types</code> 导入 <code>ModelSelectionProjection</code>，替换 API 包别名。<code>ModelSelection</code> 仍位于 <code>dsh-agent/types</code>。仅在实现驱动器时从 <code>@deepseek-ai/dsh-agent</code> 导入 <code>ModelSelectionProjectionState</code>；普通读取使用 <code>agent.model.current()</code>。强度值使用 <code>dsh-llm/brand</code> 中的 <code>ReasoningEffortId</code>。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在堆叠 PR 链中回应评审意见 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-2">开发操作手册</a></nav><article>
+<h1 id="在堆叠-pr-链中回应评审意见">在堆叠 PR 链中回应评审意见</h1>
+<p>评审意见可能同时针对一条依赖堆叠（<code>A ← B ← C …</code>）中的多个 PR（Pull Request）。请通过 GitHub 官方的堆叠 PR 功能保持这条链的关联。本指南负责评审修复的归属与传播；<a href="../../../.agents/skills/dsh-merging-stacked-prs/SKILL.md">dsh-merging-stacked-prs</a> skill（技能）负责检查关联关系和落地。</p>
+<h2 id="基本规则">基本规则</h2>
+<ol>
+<li><strong>每个 PR 分支一个 worktree。</strong> 每个 PR 的修复在该 PR 自己的 worktree 中进行；并行修复绝不共享同一个 checkout。</li>
+<li><strong>GitHub 的 stack 对象是权威依据。</strong> base 分支确定预期的依赖顺序，<code>PullRequest.stack</code> 和 <code>stackEntry.position</code> 则证明 GitHub 已识别该堆叠。未经检查这些字段，不得仅凭分支链吻合就将其视为官方堆叠。</li>
+<li><strong>修复落在引入问题的那个 PR 上，然后沿堆叠向上流动。</strong> 当 PR <code>B</code> 上的评论指向 <code>B</code> 引入的代码时，在 <code>B</code> 上修复，再将 <code>B</code> 的变更传播到 <code>C</code>，即使 <code>C</code> 也包含该文件。把修复发起在下游会导致 <code>B</code> 带着未修复的代码交付，并对 <code>B</code> 的评审者隐藏修复。</li>
+<li><strong>每项评审修复都保留为独立 commit。</strong> 后续 rebase 可能改变其 OID，但不得通过 amend 把已经评审的修复从分支历史中抹去。只有你自己尚未推送且尚未评审的工作才可以 amend。</li>
+<li><strong>以启用 rerere 的 rebase 传播修复。</strong> rebase 前运行 <code>git config rerere.enabled true</code>，让 Git 复用已记录的冲突解决结果；暂存前检查每个复用的解决结果。只有 PR 作者明确要求时才使用 merge-forward。改写历史的推送必须受 lease 保护；如果远端 head 在此期间前移，操作必须中止，不得将其覆盖。禁止直接使用 <code>--force</code>（<a href="../../../.agents/notes/implemented/process/2026-11-19-prefer-rebase-with-rerere.zh.md">理由</a>）。</li>
+</ol>
+<h2 id="沿堆叠解决评审意见">沿堆叠解决评审意见</h2>
+<ol>
+<li>在行动之前先就事论事地审视每条评论：对照代码验证其论断——评审者指出了正确的症状，但仍可能误诊原因。</li>
+<li>将每个被接受的发现映射到引入该问题的 PR，并在那里修复。</li>
+<li>将修复后的层按顺序传播到每个受影响的子 PR：
+<ul>
+<li><strong>原生级联 rebase：</strong> 使用 <code>gh stack rebase</code>，验证所有已改写的层，然后通过 <code>gh stack push</code> 发布；也可以使用 <code>gh stack sync</code>，该命令可能先发布，因此必须按照 <a href="../../../.agents/skills/dsh-pre-push-checks/SKILL.md">dsh-pre-push-checks</a> 在同步后立即验证。</li>
+<li><strong>Merge-forward（仅在 PR 作者明确要求时）：</strong> 将修复后的父分支合并到其子分支，验证子分支，然后继续沿堆叠向上传播。保留每个正在处理的检查点。</li>
+</ul>
+</li>
+<li>委派的修复需要信任但验证：subagent 的报告描述的是意图，不一定是实际落地的内容。请亲自在实际代码树上重新运行门禁；对于回归守卫，要证明它在未修复的代码上<strong>失败</strong>（引入回归、观察变红、再还原）——两种情况都通过的守卫什么也守不住。subagent 将问题重新定性为「已处理」时，这是一个需要亲自深入的信号。</li>
+<li>在评审线程中回复（<code>gh api repos/{owner}/{repo}/pulls/{pr}/comments/{id}/replies</code>），而非发顶层评论；说明修复内容及当前承载修复的 commit 或 head。</li>
+<li>每次改写推送后，都要重新读取未解决线程、批准状态、可合并性和检查结果。经 force-push 改写的 commit OID 或已过时的内联锚点，都不足以证明该发现当前仍处于已解决状态。</li>
+<li>仅可通过官方堆叠流程落地。如果这些 PR 尚未关联，落地 skill 会自动关联作者相同的链；如果作者不同，则先询问用户；如果原生堆叠支持不可用，则硬性停止流程。</li>
+</ol>
+<h2 id="验证">验证</h2>
+<ul>
+<li>每个已修复 PR 的当前 diff 都在引入问题的那一层包含预期修正。</li>
+<li>GraphQL 报告的官方堆叠只有一个且顺序符合预期；每个子 PR 相对于父 PR 的 diff 只显示该子 PR 自身的变更。</li>
+<li>每次改写推送后，均重新审计了未解决线程、批准状态、可合并性和检查结果。</li>
+<li>相关门禁在堆叠中的每个受影响 PR 上都通过，而不仅仅是顶部。</li>
+</ul>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%9F%BA%E6%9C%AC%E8%A7%84%E5%88%99">基本规则</a></li>
+<li class="h2"><a href="#%E6%B2%BF%E5%A0%86%E5%8F%A0%E8%A7%A3%E5%86%B3%E8%AF%84%E5%AE%A1%E6%84%8F%E8%A7%81">沿堆叠解决评审意见</a></li>
+<li class="h2"><a href="#%E9%AA%8C%E8%AF%81">验证</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模型列表自动刷新 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="模型列表自动刷新">模型列表自动刷新</h1>
+<h2 id="变更">变更</h2>
+<p>DeepSeek 账号与 API key 路由首次使用模型列表后会自动刷新，空闲时也会刷新。<code>modelsMaxAgeMs</code> 保留十分钟默认值，现在会安排后台请求，无需等待下一次访问。刷新失败时保留上次成功加载的列表及其角标。刷新成功时替换角标元数据，省略或 <code>null</code> 也会生效，并通知已打开的 Web 选择器。</p>
+<p><code>ModelListingCache</code> 的消费方必须提供 <code>settings</code> 与 <code>changed</code> 回调。其 <code>dispose()</code> 现在返回一个 promise，等待进行中的加载与自动凭据查询结束后才完成。<code>ListedCatalog</code> 还要求提供 <code>badges</code> 映射，<code>ModelSelectInjected</code> 要求提供 <code>resolveText</code> 回调。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>保留现有 <code>modelsMaxAgeMs</code> 值即可按相同间隔自动刷新。只有需要每次访问都刷新、且不运行自动定时器时，才使用 <code>0</code>。</li>
+<li>自定义 <code>ModelListingCache</code> 持有者必须提供 <code>settings: () =&gt; ListingSettings | undefined</code> 以读取最新路由配置，并通过 <code>changed: () =&gt; void</code> 通知目录消费方。路由停止跟随列表时，<code>settings</code> 返回 <code>undefined</code>。</li>
+<li>在持有该缓存的插件清理函数中返回或等待 <code>cache.dispose()</code>。</li>
+<li>构造 <code>ListedCatalog</code> 的代码在没有角标时必须提供 <code>badges: new Map()</code>，否则提供模型 id 到 <code>LlmModelBadge</code> 的映射。优先使用 <code>resolveListedCatalog</code> 从已解码的列表条目构造该结果。</li>
+<li>构造 <code>ModelSelectInjected</code> 的代码必须通过所属的 locale 服务提供 <code>resolveText: text =&gt; ctx.locale.resolveText(text)</code>。明确使用英语渲染的测试替身可以使用 <code>text =&gt; typeof text === 'string' ? text : text.en</code>。</li>
+<li>下一次刷新后，确认已打开的模型选择器无需重新加载页面就显示当前角标。移除角标字段或将其设为 <code>null</code> 即可清除角标。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

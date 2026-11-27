@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forge Git 查询权限与内容转换 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="forge-git-查询权限与内容转换">Forge Git 查询权限与内容转换</h1>
+<h2 id="变更">变更</h2>
+<p>Forge Git 查询使用 Session 的沙箱模式，不再强制 <code>read-only</code>。<code>danger-full-access</code> 无需沙箱后端；<code>workspace-write</code> 允许在其配置的根目录内写入。受限模式的后端不可用时仍拒绝执行。</p>
+<p>在 Git 2.31 或更新版本中，本地 diff 与统计仅对每次命令禁用已枚举的 clean/process filter。Git 内置的换行、ident 与编码转换仍然生效。已物化的 LFS 文件及其他过滤文件可能显示为变更，即使普通 Git 认为它们未变。面板不请求下载 LFS 对象。旧 Git 或并发新增的过滤器仍可能按 Session 权限执行辅助程序。子模块提交变化仍可见，但内部未提交修改不显示。</p>
+<p>过滤器配置读取失败（包括输出被截断）时，在任何比较之前报告 <code>forgePanel/filter-config-failed</code> 并提供重试，与 <code>forgePanel/diff-too-large</code> 区分。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>如果 Git 查询需要操作系统强制禁止写入，请将 Session 保持为 <code>read-only</code>。通过现有权限选择器选择所需的 Session 模式；配置键没有变化。</li>
+<li>对于需要内容转换或检查子模块工作区的仓库，请在所需的 Session 权限下显式运行 Git 命令检查这些变化。面板的本地比较在受支持的 Git 版本中绕过 clean/process filter。</li>
+<li>在没有沙箱后端的主机上选择“完全权限”，然后刷新 Forge 面板。检出信息和普通本地变更应可加载；切回受限模式后仍须报告后端不可用。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

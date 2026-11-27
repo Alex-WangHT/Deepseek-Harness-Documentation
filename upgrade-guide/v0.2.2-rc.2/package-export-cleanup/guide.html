@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>更新已移除的包子路径导入 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="更新已移除的包子路径导入">更新已移除的包子路径导入</h1>
+<h2 id="变更">变更</h2>
+<p>从 v0.2.2-rc.2 升级会移除下列七个包子路径。既有字符串恒等构造函数在保留的入口上仍然可用，其实现和品牌类型定义均保留。<code>/types</code> 入口仅再导出这些类型，不导出运行时值。持久化字符串、Session 格式、校验和 ID 生成行为不变。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>已移除子路径</th>
+<th>类型导入或受支持的替代方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@deepseek-ai/dsh-commands/brand</code></td>
+<td><code>@deepseek-ai/dsh-commands/types</code></td>
+</tr>
+<tr>
+<td><code>@deepseek-ai/dsh-browser-use/brand</code></td>
+<td><code>@deepseek-ai/dsh-browser-use/types</code></td>
+</tr>
+<tr>
+<td><code>@deepseek-ai/dsh-computer-use/brand</code></td>
+<td><code>@deepseek-ai/dsh-computer-use/types</code></td>
+</tr>
+<tr>
+<td><code>@deepseek-ai/dsh-jobs/brand</code></td>
+<td><code>@deepseek-ai/dsh-jobs/types</code></td>
+</tr>
+<tr>
+<td><code>@deepseek-ai/dsh-llm/brand</code></td>
+<td><code>@deepseek-ai/dsh-llm/types</code></td>
+</tr>
+<tr>
+<td><code>@deepseek-ai/dsh-tools/presentation</code></td>
+<td>从 <code>@deepseek-ai/dsh-tools</code> 导入类型</td>
+</tr>
+<tr>
+<td><code>@deepseek-ai/dsh-file-reference-local/search</code></td>
+<td>使用 <code>fileReferences</code> 服务；没有替代的公开搜索辅助值</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>
+<p>将标识符类型导入从五个 <code>/brand</code> 路径移至对应 <code>/types</code> 入口，并使用 <code>import type</code>。这些入口不能替代运行时构造函数导入。</p>
+</li>
+<li>
+<p>对原来从已移除路径调用构造函数的代码，commands、jobs 和 LLM 调用方可以改从包根入口导入保留的构造函数。Browser/computer provider-name 构造函数原本不是根出口，应使用 <code>brandString&lt;ProviderName&gt;(value)</code> 并从 <code>/types</code> 导入类型。导入这个运行时辅助函数时，应将 <code>@deepseek-ai/dsh-brand</code> 加为直接依赖。保留原有位置上的校验和 UUID/计数器生成操作。</p>
+<pre><code>import { brandString } from '@deepseek-ai/dsh-brand'
+import type { BrowserUseProviderName } from '@deepseek-ai/dsh-browser-use/types'
+
+const providerName = brandString&lt;BrowserUseProviderName&gt;('my-browser-provider')
+</code></pre>
+</li>
+<li>
+<p>编译并运行插件/SDK 测试，再用 Node 加载纯 JavaScript fixture。检查是否出现 <code>ERR_PACKAGE_PATH_NOT_EXPORTED</code> 或缺少具名出口错误；仅靠 TypeScript 检查覆盖不到 <code>.mjs</code> 消费者。</p>
+</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026-11-17-action-card-decision-event · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-9">持久化格式与变更记录</a></nav><article>
+<h1 id="2026-11-17-action-card-decision-event">2026-11-17-action-card-decision-event</h1>
+<h2 id="概述">概述</h2>
+<p>新增 action-cards/decision 事件，记录操作卡片的关闭和卡片种类的进度，取代原来的实验性插件记录。</p>
+<h2 id="目录">目录</h2>
+<ul>
+<li><a href="#declaration">声明</a></li>
+<li><a href="#compatibility">兼容性</a></li>
+<li><a href="#verification">验证</a></li>
+<li><a href="#dev-note">开发备注</a></li>
+</ul>
+<p><a id="declaration"></a></p>
+<h2 id="声明">声明</h2>
+<pre><code>schemaVersion: 1
+id: 2026-11-17-action-card-decision-event
+baseline: false
+changes:
+  - root: "event:action-cards/decision"
+    previous: null
+    after: "492fa1aa4c50b0476e236570fe9865de7959d2a4eeffc044ec47dcedf02909ec"
+    decision: same-version
+</code></pre>
+<p><a id="compatibility"></a></p>
+<h2 id="兼容性">兼容性</h2>
+<p>在同一会话格式版本内新增一个根。已有日志不含此事件，仍然有效；早于此变更的读取端遇到含此事件的日志会拒绝，与所有读取时必需的事件一致。此前写下的决定仍是可忽略的 plugin:action-cards/decision 记录，actionCards 投影继续读取它们，已关闭和已创建的卡片保持原状态。只有用户操作卡片或卡片种类记录进度时才追加此事件。它不发给模型；向模型报告决定的状态通知是单独的 user/message 事件。</p>
+<p><a id="verification"></a></p>
+<h2 id="验证">验证</h2>
+<p>pnpm exec vitest run packages/interaction/action-cards packages/extensions/creation-recommendations packages/extensions/plugin-recommendations：110 个测试通过，包括投影读取旧插件记录的用例。</p>
+<p><a id="dev-note"></a></p>
+<h2 id="开发备注">开发备注</h2>
+<p>无。</p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E6%A6%82%E8%BF%B0">概述</a></li>
+<li class="h2"><a href="#%E7%9B%AE%E5%BD%95">目录</a></li>
+<li class="h2"><a href="#%E5%A3%B0%E6%98%8E">声明</a></li>
+<li class="h2"><a href="#%E5%85%BC%E5%AE%B9%E6%80%A7">兼容性</a></li>
+<li class="h2"><a href="#%E9%AA%8C%E8%AF%81">验证</a></li>
+<li class="h2"><a href="#%E5%BC%80%E5%8F%91%E5%A4%87%E6%B3%A8">开发备注</a></li></ul></nav></aside></main>
+</body>
+</html>

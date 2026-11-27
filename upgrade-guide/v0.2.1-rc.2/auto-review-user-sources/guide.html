@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto review 识别 user-source 指令 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="auto-review-识别-user-source-指令">Auto review 识别 user-source 指令</h1>
+<h2 id="变更">变更</h2>
+<p>实验性 Auto review 将 <code>source.kind: 'user'</code> 的文本识别为任务指令，不再要求浏览器 <code>rpcId</code>。这包括 Headless、SDK、ACP、以用户身份提交内容的自定义生产者，以及已有的 user-source 历史。显式指令可在其声明范围内授权 medium 风险动作。Child 自身的创建 prompt 和直接父级消息保留从属角色；继承的创建 prompt 与无法验证的创建 prompt 仍是事实。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>检查自定义的 <code>createUserMessage</code> 调用。仅对作为用户任务提交的输入使用 user source。为后台或注入内容声明生产者自己的 <code>MessageSourceMap</code> 成员。</li>
+<li>恢复 Auto 前，检查已有 user-source 指令中可能授权 medium 风险动作的内容。在下一个任务中明确替换已失效的范围。</li>
+<li>验证 Auto 筛选历史将注入内容归为 <code>fact</code> 或 <code>constraint</code>，将接纳的用户文本归为 <code>user-instruction</code>。文件、工具结果和 checkpoint 不能授权动作。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

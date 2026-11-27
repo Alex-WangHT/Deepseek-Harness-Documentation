@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>处理 Script 程序与显式状态保留 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="处理-script-程序与显式状态保留">处理 Script 程序与显式状态保留</h1>
+<h2 id="变更">变更</h2>
+<p>已发布的 <code>@deepseek-ai/dsh-ptc-runtime</code> 服务将 <code>PtcRuntime.programFormat</code> 从 <code>'function-body' | 'repl'</code> 扩展为包含 <code>'script'</code>。对旧联合类型做穷举匹配的外部消费者必须处理新值。<code>retainsState</code> 表示提供方是否为 <code>stateOwner</code> 保留内存；基类实现返回 <code>false</code>，因此自定义保留状态的提供方必须覆盖该 getter。</p>
+<p>Node 仍默认使用 <code>per-call</code>。显式启用的 <code>executionMode: vm-script</code> 接受 Script 语句和顶层 await，<code>scriptPersistence</code> 独立选择是否跨调用保留内存。已有 Node 函数体和 REPL 配置仍然有效。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>从 <code>@deepseek-ai/dsh-ptc-runtime</code> 导入已导出的 <code>PtcProgramFormat</code>，不复制其联合类型字面量。更新自定义工具或工作流适配器中的 <code>programFormat</code> 分支。使用语句或末尾表达式处理 <code>'script'</code>，不使用顶层 <code>return</code>；参见 <a href="../../../../../packages/ptc-runtime/ptc-runtime-node/README.zh.md#use-this-package">Node 语法参考</a>。</li>
+<li>将通过 <code>programFormat === 'repl'</code> 推断内存保留的检查改为读取 <code>runtime.retainsState</code>。自定义 <code>PtcRuntime</code> 提供方若按所有者保留内存，应覆盖 <code>retainsState</code> 并返回 <code>true</code>，同时继续实现 <code>release(owner)</code>。</li>
+<li>使用新的包声明重新构建外部消费者。确认所有支持的格式均可编译，并且持久化控制对 REPL 和 Script 提供方都按 <code>retainsState</code> 判断。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

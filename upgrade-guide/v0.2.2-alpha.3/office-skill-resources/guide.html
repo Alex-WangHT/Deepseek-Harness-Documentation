@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Office 技能从包内 assets 加载 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="office-技能从包内-assets-加载">Office 技能从包内 assets 加载</h1>
+<h2 id="变更">变更</h2>
+<p>Web 和 SDK profile 不再为 <code>skill-office</code> 行设置 <code>assetRoot</code>，因此 <a href="../../../../../packages/skill/skill-office/README.zh.md"><code>@deepseek-ai/dsh-skill-office</code></a> 在所有部署中都从包内 <code>assets/</code> 读取 Office 技能：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>已删除</th>
+<th>替代</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DSH_BUNDLED_OFFICE_SKILLS</code></td>
+<td>profile patch 中的 <code>assetRoot</code>，或同名文件系统技能</td>
+</tr>
+<tr>
+<td>Desktop <code>resources/runtime/office-skills/</code></td>
+<td><code>resources/app.asar</code> 内的技能包</td>
+</tr>
+<tr>
+<td>Python 运行时 wheel 的 <code>&lt;platform&gt;-&lt;arch&gt;/office-skills/</code></td>
+<td>运行时可执行程序内的技能包</td>
+</tr>
+<tr>
+<td><code>pnpm run prepare:primary-runtime</code> 输出和下载的创作载荷中与 <code>primary-runtime/</code> 同级的 <code>office-skills/</code></td>
+<td>无</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>pythonEnvironment</code> 及其取值不变。受影响的有：设置 <code>DSH_BUNDLED_OFFICE_SKILLS</code> 的启动器，读取或编辑上述目录中技能文件的工具，以及把 <code>office-skills/</code> 复制到 <code>primary-runtime/</code> 旁边的容器镜像。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>
+<p>不再设置 <code>DSH_BUNDLED_OFFICE_SKILLS</code>。要继续使用自定义技能目录，在 <code>$DSH_HOME/profiles/&lt;profile&gt;/cordis.patch.yml</code> 中设置 <code>assetRoot</code>。patch 会替换该行的整个 <code>config</code>，因此除非 profile 挂载了 <code>workspace-dependencies</code>（Desktop 和 SDK 都要求 <code>DSH_PRIMARY_RUNTIME</code> 非空），还要设置 <code>pythonEnvironment: user</code>：</p>
+<pre><code>- id: skill-office
+  config:
+    assetRoot: /absolute/path/to/office-skills
+    pythonEnvironment: user
+</code></pre>
+</li>
+<li>
+<p>也可以在<a href="../../../../../packages/skill/skill-filesystem/README.zh.md">项目或用户技能目录</a>中放置名为 <code>office</code>、<code>office-docx</code>、<code>office-pptx</code> 或 <code>office-xlsx</code> 的技能；文件系统技能优先于同名内置技能。</p>
+</li>
+<li>
+<p>删除从 Desktop 资源、Python wheel 或准备好的主运行时载荷中复制或读取 <code>office-skills/</code> 的步骤。容器只复制 <code>primary-runtime/</code>，并让 <code>DSH_PRIMARY_RUNTIME</code> 继续指向它。</p>
+</li>
+<li>
+<p>确认：在新 Session 中加载 <code>office-docx</code>，其结果给出的基础目录位于技能包的 <code>assets/</code> 下、所配置的 <code>assetRoot</code> 下，或覆盖它的技能目录中。</p>
+</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

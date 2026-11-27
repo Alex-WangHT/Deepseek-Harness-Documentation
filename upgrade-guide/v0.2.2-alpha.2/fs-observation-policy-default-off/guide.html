@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文件系统修改默认不再要求先读 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="文件系统修改默认不再要求先读">文件系统修改默认不再要求先读</h1>
+<h2 id="变更">变更</h2>
+<p>在 0.2.2-alpha.2 中，<code>dsh-base</code> 挂载了 <code>@deepseek-ai/dsh-fs-observation-policy</code>，因此所有叠加 base 的 profile 中，<code>write</code> 拒绝覆盖模型未读过的文件，<code>edit</code> 拒绝未读或被外部修改的文件，模型提示语也点名该策略。现在 <code>fs-observation-policy</code> 行以 <code>disabled: true</code> 交付：<code>write</code> 直接覆盖，<code>edit</code> 直接替换字面文本，新增的 <code>apply_patch</code> 只凭上下文匹配应用 hunk，三者均无条件执行。<code>write</code> 与 <code>edit</code> 的提示语仍要求先读，但不再引用该策略。Review 采集、沙箱围栏与 <code>fs/observed</code> 事件不变。</p>
+<p><code>dsh-base</code> 的 <code>tool-fs</code> 行（headless、SDK、ACP）与 Web 的 <code>standard</code> preset 现在列出 <code>apply_patch</code>（<code>applyPatch: true</code>）；Web 的 <code>ptc</code>、<code>cordis</code> preset 保持 <code>applyPatch: false</code>。</p>
+<p>受影响范围：叠加 base 的 profile（<code>headless</code>、<code>web</code>、<code>sdk</code>、<code>acp</code>；<code>sdk-minimal</code> 不叠加 <code>dsh-base</code>，从未挂载该策略，文本工具保持关闭），按 id 覆盖 <code>fs-observation-policy</code> 或 <code>tool-fs</code> 行的 profile patch，以及包含 <code>FS_NOT_OBSERVED</code> 或 <code>FS_STALE_VERSION</code> 拒绝的录制期望。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>
+<p>要保留先读后写行为，在 profile 的 <code>cordis.patch.yml</code>（<code>$DSH_HOME/profiles/&lt;profile&gt;/cordis.patch.yml</code>）中加入：</p>
+<pre><code>- id: fs-observation-policy
+  disabled: false
+</code></pre>
+<p>已带有该行且 <code>disabled: false</code> 的 profile patch 无需改动；为退出策略而写 <code>disabled: true</code> 的可以删掉该覆盖。</p>
+</li>
+<li>
+<p>要在没有 <code>apply_patch</code> 的情况下运行，为 <code>headless</code>、<code>sdk</code>、<code>acp</code> 在 profile 的 <code>cordis.patch.yml</code> 中加入 <code>- {id: tool-fs, config: {applyPatch: false}}</code>（随发行版交付的 <a href="../../../../../apps/cli/config/examples/ptc.yml">PTC overlay</a> 已这样做，与 Web <code>ptc</code> preset 一致）；对 Web <code>standard</code> preset，在 Agent presets 设置页编辑它，或在 <code>packages/bundle/web-app/presets/standard.patch.yml</code> 的 <code>tool-fs</code> 行上设置 <code>applyPatch: false</code>。</p>
+</li>
+<li>
+<p>用 <code>dsh --profile &lt;profile&gt; --dump-config</code> 确认：<code>fs-observation-policy</code> 行显示预期的 <code>disabled</code> 值，<code>tool-fs</code> 行显示预期的 <code>applyPatch</code> 值。在会话中，行禁用时对未读文件执行 <code>edit</code> 成功，启用时以 <code>FS_NOT_OBSERVED</code> 失败。</p>
+</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

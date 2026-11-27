@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>移除 SandboxUnsupportedPolicyError 导入 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="移除-sandboxunsupportedpolicyerror-导入">移除 SandboxUnsupportedPolicyError 导入</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-sandbox</code> 不再导出 <code>SandboxUnsupportedPolicyError</code>。Windows 子进程隔离忽略额外可写目录，不再以 <code>SANDBOX_UNSUPPORTED_POLICY</code> 拒绝执行。Harness 的 <code>write</code> 与 <code>edit</code> 工具仍执行这些目录的授权；Windows 进程在 <code>workspace-write</code> 下保留工作区与私有临时目录访问权限。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>移除针对 <code>SandboxUnsupportedPolicyError</code> 或 <code>SANDBOX_UNSUPPORTED_POLICY</code> 的导入与错误处理。</li>
+<li>在 Windows 上使用 Harness 文件工具写入额外目录。不要假定进程启动成功就意味着这些目录已获授权。</li>
+<li>重新构建消费方，验证工作区命令可以运行，额外目录仍仅能通过文件工具访问。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

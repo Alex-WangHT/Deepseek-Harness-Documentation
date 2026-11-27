@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forge 提供方注册绑定变更请求的命令 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="forge-提供方注册绑定变更请求的命令">Forge 提供方注册绑定变更请求的命令</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-experimental-forge-session</code> 过去自行识别 <code>gh pr create</code>、<code>gh pr view</code>、<code>gh pr edit</code> 与 <code>gh pr checkout</code>。现在它只识别 forge 提供方通过 <code>ctx.forgeSession.registerCommands(rule)</code> 注册的命令：<code>@deepseek-ai/dsh-experimental-forge-github</code> 注册 <code>gh</code>，<code>@deepseek-ai/dsh-forge-gitlab</code> 注册 <code>glab</code>。加载 forge-session 但不加载 forge-github 的组合，不再从 <code>gh</code> 命令绑定 pull request；<code>git push</code> 发现、<code>track</code> 与已记录的绑定不变。规则注册后，每个 Session 此前执行过的命令同样会绑定。</p>
+<p><code>forgeChangeRequests</code> 投影的状态版本现由已注册的规则派生，因此此前版本检查点中的每一行都会被丢弃一次：每个 Session 下次被读取时重新折叠其日志，在此之前 Session 列表不显示它的缓存绑定。绑定不会丢失。对未写明主机的编号，<code>gh</code> 查询现在执行 <code>gh pr view &lt;number&gt; --repo &lt;repository&gt; --json url --jq .url</code>。</p>
+<p>受影响的是自定义 <code>cordis.yml</code> 组合与注册命令规则的代码。forge 套件会加载两个提供方，无需改动。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在加载 forge-session 的组合中，同时加载 <code>@deepseek-ai/dsh-experimental-forge-github</code> 以识别 <code>gh</code> 命令、加载 <code>@deepseek-ai/dsh-forge-gitlab</code> 以识别 <code>glab</code> 命令，或两者都加载。</li>
+<li>若要绑定其他 CLI 的命令，像 <a href="../../../../../packages/experimental/forge-github/src/commands.ts"><code>packages/experimental/forge-github/src/commands.ts</code></a> 那样，从注入 <code>forgeSession</code> 的插件中通过 <code>ctx.forgeSession.registerCommands</code> 注册一条 <code>ForgeCommandRule</code>，并在其对任何命令的分类发生变化时提高 <code>version</code>。</li>
+<li>打开一个执行过 <code>gh pr create</code> 的 Session；forge 面板列出该命令打印的 pull request 时，迁移即已生效。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forge diff 读取指定的 head 提交 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="forge-diff-读取指定的-head-提交">Forge diff 读取指定的 head 提交</h1>
+<h2 id="变更">变更</h2>
+<p><code>ForgeProvider.diff(ref, signal)</code> 改为 <code>diff(ref, headSha, signal)</code>，<code>ctx.forge.diff(ref, signal)</code> 改为 <code>ctx.forge.diff(ref, headSha, signal)</code>。提供方只在补丁描述 <code>headSha</code> 时返回补丁；变更请求的 head 已是其他提交时，resolve 为代码为新增 <code>stale</code> 的 <code>ForgeFailure</code>。此时若该变更请求正被 watch，<code>ctx.forge.diff</code> 会立即重新轮询它。GitHub 提供方在一次 GraphQL 查询中读取 head 与基准提交，head 是其他提交时返回 <code>stale</code>，否则不再使用 <code>gh pr diff</code>，改经 compare API 读取这两个提交之间的补丁。超过 300 个文件、此前被 <code>gh pr diff</code> 判为过大的 GitHub pull request 现在显示完整 diff；只有输出超过 <code>maxOutputBytes</code> 或 GitHub 自身拒绝时才仍为 <code>too-large</code>。</p>
+<p><code>ForgeFailure['code']</code> 新增 <code>stale</code>。<code>ChangeRequestSnapshot</code> 新增必填字段 <code>threadsTruncated: boolean</code>；提供方只统计了部分评审讨论时，它表示 <code>unresolvedThreads</code> 只是下限。</p>
+<p><code>forgePanel.changeRequestDiff</code> Remote 以 <code>forgePanel/stale-head</code> 拒绝，不再返回在其他 head 读到的补丁。</p>
+<p>受影响的是用 <code>ctx.forge.register</code> 注册的第三方 <code>ForgeProvider</code> 实现、调用 <code>ctx.forge.diff</code> 或 <code>forgePanel.changeRequestDiff</code> 的代码、构造 <code>ChangeRequestSnapshot</code> 的代码，以及对 <code>ForgeFailure['code']</code> 做穷尽分支的代码。这些类型都来自 <code>@deepseek-ai/dsh-experimental-forge</code>。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在 <code>ForgeProvider</code> 的 <code>diff</code> 中，于 <code>signal</code> 之前加入 <code>headSha: string</code> 参数。只有托管平台在 <code>headSha</code> 处计算出补丁时才返回补丁，否则返回 <code>{ code: 'stale', message }</code>。<a href="../../../../../packages/experimental/forge-github/src/provider.ts"><code>GitHubProvider.diff</code></a> 先读取当前 head，再读取按提交寻址的 diff。</li>
+<li>每次调用 <code>ctx.forge.diff</code> 都传入 head 提交，通常是 <code>ctx.forge.latest(ref)</code> 的 <code>snapshot.headSha</code>。收到 <code>stale</code> 时，等待更新的状态并按其 head 重新读取；不要把结果缓存在旧 head 下。</li>
+<li>提供方构造的每个 <code>ChangeRequestSnapshot</code> 都要设置 <code>threadsTruncated</code>：<code>unresolvedThreads</code> 统计了全部评审讨论时为 <code>false</code>。</li>
+<li>凡对 <code>ForgeFailure['code']</code> 做穷尽分支的地方都处理 <code>stale</code>；凡区分 <code>forgePanel.changeRequestDiff</code> Remote 错误代码的调用方都处理 <code>forgePanel/stale-head</code>。</li>
+<li>运行类型检查；所有 <code>diff</code> 实现与调用都传入 head 提交、所有快照都设置 <code>threadsTruncated</code>、没有未处理的 <code>ForgeFailure</code> 代码时，检查通过。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>更新 Session.append 的替代实现 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="更新-sessionappend-的替代实现">更新 <code>Session.append</code> 的替代实现</h1>
+<h2 id="变更">变更</h2>
+<p>在 v0.2.2-rc.1 中，<code>Session.append</code> 只有一个调用签名。现在它可接收一个带类型的事件调用，也可接收事件元组数组。普通单事件调用仍可编译。赋值给 <code>Session['append']</code> 的测试替身和包装函数必须支持两种重载。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>包装 <code>Session.append</code> 时，用 <code>Proxy</code> 包装原函数，在 <code>apply</code> 拦截器内用 <code>Reflect.apply</code> 转发，以保留两种重载。若测试替身只接收单个事件，给该辅助函数单独声明类型并在相应测试中调用。</li>
+<li>检查赋值给 <code>Session['append']</code> 的代码能通过类型检查。分别以 <code>append('turn/start', { turn: 1 })</code> 和 <code>append([['turn/start', { turn: 1 }]])</code> 调用替代实现，验证前者返回一个事件，后者返回数组。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

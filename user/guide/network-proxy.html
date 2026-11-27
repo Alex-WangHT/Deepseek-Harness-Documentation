@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在网络代理后面运行 DSH · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../index.html">开发帮助</a><a href="../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../index.html#category-8">使用指南与插件开发</a></nav><article>
+<h1 id="在网络代理后面运行-dsh">在网络代理后面运行 DSH</h1>
+<p>DSH 会把自身的出站请求——模型调用、web 搜索、页面抓取、走 HTTP 的 MCP 服务器——都经由标准代理环境变量所指定的代理发出。它在启动时读取这些变量，不需要其他配置。有几条路径出于设计或运行时限制保持直连，下文"哪些保持直连"一节列出了它们。</p>
+<h2 id="导出环境变量">导出环境变量</h2>
+<pre><code>export HTTPS_PROXY=http://127.0.0.1:7890
+export HTTP_PROXY=http://127.0.0.1:7890
+</code></pre>
+<p>把这两行写进 shell 配置，这样每次调用 <code>dsh</code> 都会继承它们；也可以写进 <code>$DSH_HOME/.env</code>（默认 <code>~/.dsh/.env</code>），和 API key 放在一起；导出的环境变量始终优先于该文件。项目自己的 <code>.env</code> 不能设置它们：它随 <code>git clone</code> 一起到来，DSH 宁可拒绝启动，也不让一个仓库决定你的流量去向。</p>
+<p>需要凭据的代理把凭据写在 URL 里：<code>http://user:password@proxy.example:8080</code>。DSH 绝不会回显这个 URL：诊断只点名被拒绝的变量，因此用户名和密码都不会出现在任何地方。</p>
+<h2 id="为什么浏览器走代理终端却不走">为什么浏览器走代理、终端却不走</h2>
+<p>这是最常见的意外，而且并非 DSH 特有。<strong>根本不存在一个所有软件都遵循的"系统代理"</strong>——实际上有三套互不相干的机制：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>机制</th>
+<th>谁会遵循</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>操作系统的代理设置</td>
+<td>Safari、绝大多数 macOS 原生应用、Chrome 与 Edge</td>
+</tr>
+<tr>
+<td><code>HTTP_PROXY</code> / <code>HTTPS_PROXY</code> 环境变量</td>
+<td><code>curl</code>、<code>git</code>、<code>npm</code>、<code>pip</code> 以及 DSH</td>
+</tr>
+<tr>
+<td>TUN 模式（虚拟网卡）</td>
+<td>所有程序，且对应用透明</td>
+</tr>
+</tbody>
+</table></div>
+<p>Clash 这类代理软件里的"系统代理"开关只写第一套。浏览器会读到它，命令行工具则永远看不到。这就是为什么导出环境变量是一个独立步骤，也是为什么打开 TUN 模式后两者都能工作、且完全不需要变量。</p>
+<p>DSH 不读取操作系统的代理设置。请导出环境变量，或使用 TUN 模式。</p>
+<h2 id="指定哪些目标保持直连">指定哪些目标保持直连</h2>
+<p><code>NO_PROXY</code> 列出需要直连的主机：</p>
+<pre><code>export NO_PROXY=internal.example.com,.corp.example.com,registry.local
+</code></pre>
+<p>一个条目写的是主机名，它连同其下所有子域名一起匹配：<code>NO_PROXY=example.com</code> 也会让 <code>api.example.com</code> 直连。前缀 <code>.</code> 或 <code>*.</code> 可以写，含义相同。条目可带 <code>:port</code>，<code>*</code> 则放行全部。</p>
+<p><strong>CIDR 网段不生效。</strong> 操作系统的绕过列表常含 <code>10.0.0.0/8</code> 或 <code>192.168.0.0/16</code> 这类条目；把它们复制进 <code>NO_PROXY</code> 不会有任何效果。请改用主机名或域名后缀。</p>
+<p>不需要列出 <code>localhost</code> 或 <code>127.0.0.1</code>。DSH 始终绕过 loopback，否则它自己的 Web UI 与本地服务器都会经由代理并形成回环。</p>
+<h2 id="值得知道的限制">值得知道的限制</h2>
+<p><strong>不支持 SOCKS 代理。</strong> <code>socks5://</code> 形式的值会在启动时被报告并跳过，指定它的那个 scheme 转为直连——把 <code>HTTPS_PROXY=socks5://…</code> 与一个可用的 <code>HTTP_PROXY</code> 一起设置时，<code>https:</code> 会保持直连，而不会去借用 HTTP 代理。请把变量指向代理软件的 HTTP 端口——多数软件两者都提供，且 HTTP 端口通常就在相邻的端口号上。</p>
+<p><strong>只设 <code>ALL_PROXY</code> 也够用。</strong> DSH 会用它为两种协议兜底，尽管 Node 与 curl 在这一点上并不一致。显式设置 <code>HTTPS_PROXY</code> 仍然更清楚。</p>
+<p><strong>做 TLS 拦截的企业代理需要它的证书。</strong> 如果代理已经可达但请求仍报证书错误，请在启动前把 Node 指向你所在组织的 CA 包：</p>
+<pre><code>export NODE_EXTRA_CA_CERTS=/path/to/corporate-ca.pem
+</code></pre>
+<p>Node 只在进程启动时读取该变量，所以要在运行 <code>dsh</code> 之前导出。</p>
+<p><strong>DSH 替你运行的工具遵循同一个代理。</strong> bash 工具里的命令、<code>git</code>、<code>gh</code>，以及作为子进程启动的 MCP 服务器都会继承这些变量。Node 子程序使用自己安装的运行时：Node 22.21+ 和 Node 24+ 遵循这些变量；更旧的运行时会直连。如果你的某个代理变量是 DSH 拒绝的值——比如 SOCKS URL——基于 Node 的工具同样直连而不是起不来，<code>curl</code> 与 <code>git</code> 则仍会读取那个值。</p>
+<p><strong>代理 URL 里的密码同样会到达这些工具。</strong> <code>HTTPS_PROXY=http://alice:s3cret@proxy.example:8080</code> 就是一个普通环境变量，因此 DSH 运行的每一条命令——包括模型编写的那些——都能读到它，而打印环境的命令会把密码写进被保留的输出。这与该变量在你 shell 里对其他一切程序的行为一致。若这一点重要，请为代理提供一个无需凭据的入口，或改用 URL 之外的方式认证。</p>
+<h2 id="哪些保持直连">哪些保持直连</h2>
+<p>并非 DSH 发出的每个请求都会走代理：</p>
+<ul>
+<li><strong>本机上的一切。</strong> loopback 始终直连：<code>localhost</code>、整个 <code>127.0.0.0/8</code> 段、<code>::1</code> 与 <code>0.0.0.0</code>。代理无法有意义地访问一个只在本地监听的服务。</li>
+<li><strong>模型编写的代码。</strong> Workflow worker 与 Node ptc-runtime 进程不接收代理配置，因此模型脚本读不到可能携带密码的代理 URL。直接请求必须自行配置所需代理，并继续受到执行沙箱的约束。</li>
+<li><strong>使用情况遥测。</strong> OTLP 导出器用的是 Node 自带的 HTTP 客户端，而不是代理所配置的那个，因此遥测直连；在禁止直连出网的环境里它只会失败。DSH 的任何功能都不依赖它。设 <code>DSH_TELEMETRY_MODE=DISABLED</code> 可完全关闭。</li>
+<li><strong><code>web_fetch</code> 访问字面量私网地址。</strong> 形如 <code>http://10.0.0.5/</code> 的 URL 会被拒绝而非交给代理，与未配置代理时得到的拒绝相同。</li>
+</ul>
+<h2 id="验证是否生效">验证是否生效</h2>
+<p>让 agent 抓取一个页面，同时观察代理软件的连接日志：</p>
+<pre><code>dsh --profile headless "fetch https://example.com and tell me the page title"
+</code></pre>
+<p>如果请求没有出现在那里，确认变量确实进入了 DSH 自己的环境：</p>
+<pre><code>env | grep -i proxy
+</code></pre>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%AF%BC%E5%87%BA%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F">导出环境变量</a></li>
+<li class="h2"><a href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E6%B5%8F%E8%A7%88%E5%99%A8%E8%B5%B0%E4%BB%A3%E7%90%86%E7%BB%88%E7%AB%AF%E5%8D%B4%E4%B8%8D%E8%B5%B0">为什么浏览器走代理、终端却不走</a></li>
+<li class="h2"><a href="#%E6%8C%87%E5%AE%9A%E5%93%AA%E4%BA%9B%E7%9B%AE%E6%A0%87%E4%BF%9D%E6%8C%81%E7%9B%B4%E8%BF%9E">指定哪些目标保持直连</a></li>
+<li class="h2"><a href="#%E5%80%BC%E5%BE%97%E7%9F%A5%E9%81%93%E7%9A%84%E9%99%90%E5%88%B6">值得知道的限制</a></li>
+<li class="h2"><a href="#%E5%93%AA%E4%BA%9B%E4%BF%9D%E6%8C%81%E7%9B%B4%E8%BF%9E">哪些保持直连</a></li>
+<li class="h2"><a href="#%E9%AA%8C%E8%AF%81%E6%98%AF%E5%90%A6%E7%94%9F%E6%95%88">验证是否生效</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从 @deepseek-ai/dsh-official-bundles 导入组合包列表 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="从-deepseek-aidsh-official-bundles-导入组合包列表">从 <code>@deepseek-ai/dsh-official-bundles</code> 导入组合包列表</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-app-boot</code> 不再导出 <code>PROFILE_TEMPLATES</code>、<code>ProfileTemplate</code>、<code>DEFAULT_PROFILE_BUNDLES</code>、<code>OPTIONAL_BUNDLES</code>、<code>ON_DEMAND_BUNDLES</code>、<code>OFFICIAL_ON_DEMAND_CATALOG</code> 和 <code>OfficialBundleCatalogEntry</code>。新发布的包 <code>@deepseek-ai/dsh-official-bundles</code> 导出它们，值和类型不变。从 <code>@deepseek-ai/dsh-app-boot</code> 导入这些名称的代码将无法编译或加载。<code>dsh</code> 启动器、profile 和组合包选择的行为不变。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在每个导入这些名称的包的 <code>dependencies</code> 中加入 <code>@deepseek-ai/dsh-official-bundles</code>。</li>
+<li>把这些导入从 <code>@deepseek-ai/dsh-app-boot</code> 改为 <code>@deepseek-ai/dsh-official-bundles</code>，例如 <code>import { PROFILE_TEMPLATES } from '@deepseek-ai/dsh-official-bundles'</code>。其他名称（如 <code>initProfile</code> 或 <code>loadProfile</code>）仍从 <code>@deepseek-ai/dsh-app-boot</code> 导入。</li>
+<li>运行类型检查或构建；不再有从 <code>@deepseek-ai/dsh-app-boot</code> 导入已移动名称的代码时即通过。各列表的说明见<a href="../../../../../packages/util/official-bundles/README.zh.md">包 README</a>。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

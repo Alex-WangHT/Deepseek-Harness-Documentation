@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OTel 上报 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-5">子系统参考</a></nav><article>
+<h1 id="otel-上报">OTel 上报</h1>
+<p><a href="../../../packages/telemetry/otel/README.zh.md">OTel 插件</a> 注册 <code>ctx.otel</code>，作为独立普通事件通道和 Session 日志通道的共享工厂。它持有传输与 SDK 聚合实现。业务调用方注入服务，显式提供传输、resource 和 scope 选项，并负责返回通道的关闭。</p>
+<p>UI 反馈通过现有 Remote API 到达 Session 反馈服务。记录反馈后，Session 适配器才获得规范日志前缀的捕获授权，完成脱敏后通过 OTel 通道上报。普通产品调用方通过产品适配器提交选定字段。共享服务没有自动身份或捕获策略，通道之间不共享队列或请求。</p>
+<p><a href="../../../packages/host/product-telemetry-otel/README.zh.md">产品适配器</a> 和 <a href="../../../packages/session/session-telemetry-otel/README.zh.md">Session 适配器</a> 保留各自部署配置及销毁期限。通道关闭后调用方不得复用。只挂载 OTel 服务不会分配 provider 或 transport。</p>
+<!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
+<p><a id="cordis-surface"></a></p>
+<h2 id="cordis-api">Cordis 接口</h2>
+<p>以下接口从源码生成，签名保留源码注释。<a href="../cordis-primer.html#dispatch-modes">查阅事件派发模式</a>，或查看<a href="../cordis-api/inherited.html">框架继承接口</a>。</p>
+<p><a id="ctxotel--otel"></a></p>
+<h3 id="ctxotel--otel-1"><code>ctx.otel</code> — <code>OTel</code></h3>
+<details class="source-note"><summary>查看接口原文说明</summary><p>Shared transport provider. Mounting creates no queue, identity, or network connection.</p></details>
+<pre><code>/**
+ * Create an independent ordinary-event channel with count-based batching.
+ * The injected consumer must drain it during its fiber disposal.
+ * @param options - transport, scope, resource, queue, and diagnostic settings selected by the consumer.
+ * @returns the caller-owned channel; no state is shared with other channels.
+ */
+createEventReporter(options: EventLogOptions): EventLogReporter
+
+/**
+ * Create an independent byte-bounded Session-log channel.
+ * Authorization and redaction precede reporting; the consumer owns shutdown and its outer deadline.
+ * @param options - transport, scope, resource, queue, and diagnostic settings selected by the consumer.
+ * @returns the caller-owned channel, preserving complete accepted events within the request byte ceiling.
+ */
+createSessionLogReporter(options: SessionLogOptions): SessionLogReporter
+</code></pre>
+<p>Source: <a href="../../../packages/telemetry/otel/src/index.ts"><code>packages/telemetry/otel/src/index.ts</code></a></p>
+<!-- END GENERATED cordis-surface -->
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#cordis-api">Cordis 接口</a></li>
+<li class="h3"><a href="#ctxotel--otel-1">ctx.otel — OTel</a></li></ul></nav></aside></main>
+</body>
+</html>

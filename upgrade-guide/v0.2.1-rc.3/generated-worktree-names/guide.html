@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>更新依赖自动生成 worktree 名称的使用方 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="更新依赖自动生成-worktree-名称的使用方">更新依赖自动生成 worktree 名称的使用方</h1>
+<h2 id="变更">变更</h2>
+<p>在 v0.2.1-rc.3 中，调用 <code>create_worktree</code> 或 <code>ctx.worktrees.create</code> 时省略 <code>name</code>，默认生成 <code>worktree-&lt;UUID&gt;</code>。下一版本默认生成 <code>dsh-&lt;Session id 中 UUID 的前八位十六进制数&gt;-&lt;四位随机十六进制数&gt;</code>，例如 <code>dsh-6b1f02c4-9a3e</code>。Session id 不含 UUID 时，生成 <code>dsh-&lt;八位随机十六进制数&gt;</code>。</p>
+<p>依赖 <code>worktree-</code> 前缀或完整 UUID 后缀的脚本和忽略规则需要更新。显式名称、配置的检出父目录以及已有的检出目录和分支保持不变。<code>namePrefix</code> 配置项仍然可用，但只控制前缀，不控制后缀格式。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>更新识别自动生成名称的脚本和忽略规则。优先使用返回的 <code>path</code> 与 <code>branch</code> 字段，不要按旧模式重新拼接；<a href="../../../../../packages/experimental/worktree/README.zh.md#use-this-package">worktree 服务参考</a>说明了这些字段。</li>
+<li>如需保留旧前缀，在现有的 <code>@deepseek-ai/dsh-experimental-worktree</code> 配置行中将 <code>config.namePrefix</code> 设为 <code>worktree-</code>。这不会恢复完整 UUID 后缀；集成要求特定完整名称时，请显式传入 <code>name</code>。</li>
+<li>创建一个省略 <code>name</code> 的 worktree，检查返回的 <code>branch</code> 与 <code>path</code>，确认更新后的自动化能识别它。已有 worktree 无需改名或迁移数据。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

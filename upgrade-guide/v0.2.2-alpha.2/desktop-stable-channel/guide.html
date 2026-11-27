@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>桌面正式渠道名称 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="桌面正式渠道名称">桌面正式渠道名称</h1>
+<h2 id="变更">变更</h2>
+<p>桌面安装包、更新清单及渠道配置使用 <code>stable</code>，不再使用 <code>latest</code>。<code>nightly</code> 渠道不变。旧渠道值会被拒绝，不提供别名。网站名为 <code>dsh-latest-*</code> 的固定下载文件保持不变。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在打包工作流中选择 <code>stable</code>，或在构建正式渠道包时设置 <code>DSH_DESKTOP_UPDATE_CHANNEL=stable</code>。使用不含预发布后缀的稳定版本号。</li>
+<li>如果本地桌面配置文件包含 <code>updates.channel: "latest"</code>，将该值改为 <code>"stable"</code> 并重启桌面应用。省略该字段时使用安装包默认值。</li>
+<li>使用更新后的工具发布：在各架构的清单目录内，Windows 写入 <code>stable.yml</code>，macOS 写入 <code>stable-mac.yml</code>；正式渠道二进制位于 <code>stable/</code> 下。在正式发布前，通过测试部署核对选定渠道和请求的清单。仍请求 <code>latest</code> 清单的旧包不会自动迁移。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

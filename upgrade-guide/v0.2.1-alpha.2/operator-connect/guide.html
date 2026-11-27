@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>为非页面客户端选择交互参与模式 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="为非页面客户端选择交互参与模式">为非页面客户端选择交互参与模式</h1>
+<h2 id="变更">变更</h2>
+<p>非页面 Connection 安装默认 <code>interactions: 'none'</code>。该模式不打开 <code>$events</code>，也不提供 <code>$on()</code> 和代际恢复辅助方法 <code>$stream()</code>；生成的 unary 和原始流方法仍可使用。浏览器认证、既有 Cookie、共享 Peer 与恢复行为均不变，无需重新认证。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>使用手动重定向处理，在 <code>GET /connect?token=&lt;launch-token&gt;&amp;interactions=none</code> 交换 launch token。将返回的 API Cookie 放在客户端独立存储中，供 HTTP 和返回的 302 Location 所指的生命周期 WebSocket 使用；HTTP 无需等待 socket 打开。</li>
+<li>被动流调用直接使用生成的原始流方法，不使用 <code>$stream()</code>。生命周期连接关闭或 Host 重启后，重试前先重新 connect。</li>
+<li>如果调用方确实要回答转发交互，请请求 <code>interactions=answer</code>，并用相同模式安装 Connection。确认被动调用方在两个事件端点被拒绝，而回答型调用方可以订阅。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

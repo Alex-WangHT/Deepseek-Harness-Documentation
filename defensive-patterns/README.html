@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>防御性模式 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-7">防御性编程与审查</a></nav><article>
+<h1 id="防御性模式">防御性模式</h1>
+<p>来之不易的规则：本目录中每条模式都是本仓库在评审中执行的<strong>要求</strong>，以「规则 + 它所防止的缺陷」的形式陈述。每条规则都写明：必须成立什么、评审据什么判定、边界在哪、例外由谁批准，以及一个正例与一个反例。动手修改某类制品之前，先读对应那一页。</p>
+<p><a id="why-these-rules"></a></p>
+<h2 id="这些规则背后的思想">这些规则背后的思想</h2>
+<p>下面五条习惯覆盖了绝大部分内容，每一页都是它们在某类制品上的落地：</p>
+<ul>
+<li><strong>把正确性显式化。</strong> 把它写进结构——具名调用点、显式生命周期、显式条件与类型——而不是事后用时序去补偿。</li>
+<li><strong>只留一个真相。</strong> 一份数据一条读取路径，一个事实一个正家，共享状态一个所有者。</li>
+<li><strong>走注册面扩展。</strong> 新能力靠注册接入；既有载体不再承接新逻辑，而不是在它内部长出分支。</li>
+<li><strong>把改动面压成评审面。</strong> 改动只包含其声明的行为变化所需的行；迁移是搬代码而不是重写；涉及性能的改动附带测量。</li>
+<li><strong>要求可证伪、可复算。</strong> 口径能被改动前后的实测或门禁证明/否证，而不是靠人肉同步。</li>
+</ul>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>你在改什么</th>
+<th>读哪篇</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>包导出面、包形态、构建面、依赖声明</td>
+<td><a href="package-surface.html">package-surface.zh.md</a></td>
+</tr>
+<tr>
+<td>远程服务、<code>@Remote</code> 方法、API 分发、API 层的业务归属</td>
+<td><a href="remote-and-api.html">remote-and-api.zh.md</a></td>
+</tr>
+<tr>
+<td>客户端组件、slots、store、hooks、effect、样式表选择器</td>
+<td><a href="client-components.html">client-components.zh.md</a></td>
+</tr>
+<tr>
+<td>Session 读取、持有、会话节点、renderer</td>
+<td><a href="conversation-and-session.html">conversation-and-session.zh.md</a></td>
+</tr>
+<tr>
+<td>时序、状态表示、共享归属、去中心化、重构、迁移、性能证据、清理、回调、子进程</td>
+<td><a href="general.html">general.zh.md</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>类型定义与各子系统语义见 <a href="../subsystems/README.html">subsystems/</a>；本目录承载<strong>规则</strong>，语义页承载<strong>类型的含义</strong>。<a href="../../../.agents/skills/dsh-code-review/SKILL.md">dsh-code-review</a> 在评审 pull request 时读本目录，日常修改经 <a href="../../../AGENTS.md">AGENTS.md</a> 路由到同一张表。带编号的代码设计规则见 <a href="../core-guidelines/README.html">DSH 核心准则</a>。</p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E8%BF%99%E4%BA%9B%E8%A7%84%E5%88%99%E8%83%8C%E5%90%8E%E7%9A%84%E6%80%9D%E6%83%B3">这些规则背后的思想</a></li></ul></nav></aside></main>
+</body>
+</html>

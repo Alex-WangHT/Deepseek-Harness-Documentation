@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>语音输入 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-5">子系统参考</a></nav><article>
+<h1 id="语音输入">语音输入</h1>
+<p>实验性语音识别包含三个角色：<a href="../../../packages/experimental/speech-to-text/README.zh.md">服务定义</a>路由具名 Provider，<a href="../../../packages/experimental/speech-to-text-sensevoice/README.zh.md">SenseVoice Provider</a>拥有本地推理，<a href="../../../packages/experimental/api-speech-to-text/README.zh.md">Remote 消费者</a>服务浏览器。<a href="../../../packages/experimental/voice-input-bundle/README.zh.md">可选 Bundle</a>将它们与麦克风 UI 组合。</p>
+<h2 id="provider-选择">Provider 选择</h2>
+<p><code>SpeechProviderId</code> 为注册标识添加类型品牌。<code>SpeechProviderInfo</code> 携带显示名称、支持的 <code>languages</code> 语言提示及 <code>host-local</code> 或 <code>cloud</code> 处理位置。<code>SpeechRequest</code> 包含 WAV 字节和可选的 Provider、语言选择；<code>resolve()</code> 生成捕获一个 Provider 实例的 <code>SpeechSpec</code>。缺失的 Provider 或不支持的语言会报错；替换或撤销会使已解析的任务失效。音频不会回退到其他 Provider。</p>
+<p><code>SpeechProvider.transcribe()</code> 接收完整的 <code>SpeechInput</code> 与 <code>AbortSignal</code>。<code>Transcript</code> 返回纯文本 <code>text</code>、<code>audioSeconds</code> 和 <code>inferenceSeconds</code>。Provider 响应取消，并在注销完成前结束其任务。本地 Provider 串行执行调用、限制队列，并独立于 Session 管理工作进程生命周期。</p>
+<h2 id="浏览器与-host-所有权">浏览器与 Host 所有权</h2>
+<p>浏览器拥有麦克风轨道与未发送的草稿。<code>TranscriptionRequest</code> 通过带认证的 Remote 发送规范 base64 PCM16 WAV。<code>SpeechCatalog</code> 公布可用 Provider、默认选择及录音字节和时长限制。API 在识别前校验这些进程输入。</p>
+<p>输入门面在录音前捕获带版本的选区。<code>InputActions.insertText()</code> 仅在选区版本仍有效且提交状态允许编辑时，插入一次可撤销的纯文本编辑。插入被拒绝时，转写文字保留以供显式插入。切换 Session 或释放插件使迟到结果失效。识别本身不写入 Session 事件；普通用户提交拥有最终的模型可见文字。</p>
+<h2 id="准备与设置">准备与设置</h2>
+<p><code>SpeechProviderInfo.downloadSources</code> 公布准备阶段的源。<code>SpeechPreparationOptions.downloadSource</code> 为单次任务选择一个源；省略时保留提供方策略。SenseVoice 校验公布的选项，固定使用手动指定的源而不回退，并拒绝在准备期间改源。UI 为当前卡片中的重试保留选择，但不会将其保存为识别偏好。</p>
+<p>Host Provider 在页面和 Session 变化期间拥有同一个准备任务。Client 在输入框、安装引导弹窗、Bundle 详情之间共享一份 <code>follow()</code> 订阅。可选 <code>SpeechSetupEstimate</code> 元数据提供各 Provider 的资源预期，与实测进度分开。<code>SpeechPreparationStepKind</code> 标识有序资源操作；<code>SpeechPreparationStep</code> 记录各步骤状态与开始时间。完整 <code>SpeechPreparationState</code> 在取消或失败后保留这些步骤。折叠 UI 显示当前操作，展开后列出所有步骤，仅进行中步骤显示字节进度或等待时间。关闭观察者不会取消准备。已校验文件在重试及空闲进程回收后继续复用。</p>
+<p>准备失败时可包含 <code>SpeechDownloadFailure</code>，提供文件、下载源、原因分类以及可选错误码或 HTTP 状态。Client 将恢复建议本地化；原始下载错误留在 Host。</p>
+<p>麦克风占用模型选择器与发送按钮之间的 <code>conversation.input.activity</code>。点击开始录音并展开工具栏；停止后转写并插入草稿。活动栏保留编辑器与提交按钮，拥有局部反馈，并在卸载时释放展开状态。取消、Escape 或隐藏页面会丢弃录音。波形历史展示实测麦克风音量。Bundle 详情包含识别偏好、准备状态和进度。显式启用时通过 <code>plugins.bundle.activation</code> 引导缺少模型的用户前往安装；列表只显示 Bundle 描述和开关。</p>
+<h2 id="设计依据">设计依据</h2>
+<p><a href="../../../.agents/notes/implemented/architecture/2026-09-16-experimental-voice-input.zh.md">语音输入决策</a>解释临时音频、显式 Provider 选择和延迟准备本地运行时。</p>
+<!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
+<p><a id="cordis-surface"></a></p>
+<h2 id="cordis-api">Cordis 接口</h2>
+<p>以下接口从源码生成，签名保留源码注释。<a href="../cordis-primer.html#dispatch-modes">查阅事件派发模式</a>，或查看<a href="../cordis-api/inherited.html">框架继承接口</a>。</p>
+<p><a id="ctxspeechcontroller--speechcontroller"></a></p>
+<h3 id="ctxspeechcontroller--speechcontroller-1"><code>ctx.speechController</code> — <code>SpeechController</code></h3>
+<details class="source-note"><summary>查看接口原文说明</summary><p>Speech calls never activate or submit to an Agent.</p></details>
+<pre><code>/**
+ * Read provider choices without preparing a recognizer.
+ * @returns available providers, resolved default, and recording limits.
+ */
+@Remote catalog(): SpeechCatalog
+
+/**
+ * Follow provider readiness independently of Session and preparation lifetimes.
+ * @param signal - Client observation lifetime.
+ * @returns initial and subsequent complete readiness snapshots.
+ */
+@Remote({ mode: 'stream' }) async *follow(signal: AbortSignal): AsyncIterable&lt;SpeechCatalog&gt;
+
+/**
+ * Persist the user's recognition preferences.
+ * @param patch - changed preference fields.
+ * @returns after preferences are saved.
+ */
+@Remote configure(patch: SpeechSelectionPatch): Promise&lt;void&gt;
+
+/**
+ * Start or join one Host-owned preparation task.
+ * @param providerId - selected recognizer.
+ * @param options - task-local source selection validated by the provider.
+ */
+@Remote prepare(providerId: SpeechProviderId, options?: SpeechPreparationOptions): void
+
+/**
+ * Explicitly cancel resource preparation.
+ * @param providerId - selected recognizer.
+ * @returns after the preparation task settles.
+ */
+@Remote cancelPreparation(providerId: SpeechProviderId): Promise&lt;void&gt;
+
+/**
+ * Validate and transcribe one recording through the explicit provider selection.
+ * @param request - canonical WAV encoded as base64, provider id and language hint.
+ * @param signal - Client cancellation or Remote contribution disposal.
+ * @returns final transcript without adding a Session event.
+ */
+@Remote async transcribe(request: TranscriptionRequest, signal: AbortSignal): Promise&lt;Transcript&gt;
+</code></pre>
+<p>Source: <a href="../../../packages/experimental/api-speech-to-text/src/index.ts"><code>packages/experimental/api-speech-to-text/src/index.ts</code></a></p>
+<p><a id="ctxspeechtotext--speechtotext"></a></p>
+<h3 id="ctxspeechtotext--speechtotext-1"><code>ctx.speechToText</code> — <code>SpeechToText</code></h3>
+<details class="source-note"><summary>查看接口原文说明</summary><p>Registry shared by all transcription consumers in one Host composition.</p></details>
+<pre><code>/**
+ * Register one recognizer; duplicate ids fail without replacing the original.
+ * @param provider - recognizer owned by the contributing fiber.
+ * @returns idempotent disposer which rejects admission, cancels, and joins accepted work.
+ */
+register(provider: SpeechProvider): () =&gt; Promise&lt;void&gt;
+
+/**
+ * Read the current recognizer roster.
+ * @returns available provider facts in registration order.
+ */
+listProviders(): readonly SpeechProviderInfo[]
+
+/**
+ * Observe complete readiness snapshots; a slow reader coalesces intermediate progress.
+ * @param caller - observer lifetime, independent of any preparation task.
+ * @returns an initial snapshot followed by the latest provider states.
+ */
+async *follow(caller: AbortSignal): AsyncIterable&lt;SpeechSnapshot&gt;
+
+/**
+ * Read provider readiness and current user preferences together.
+ * @returns one detached complete observation.
+ */
+snapshot(): SpeechSnapshot
+
+/**
+ * Persist changed selection fields into this plugin's profile entry; the resulting language must be accepted by the selected provider.
+ * @param patch - explicit provider or language changes.
+ * @returns after the profile write and the live update it applies.
+ */
+async configure(patch: SpeechSelectionPatch): Promise&lt;void&gt;
+
+/**
+ * Start or join provider-owned preparation.
+ * @param id - exact registered provider identity.
+ * @param options - task-local source selection validated by the provider.
+ */
+prepare(id: SpeechProviderId, options?: SpeechPreparationOptions): void
+
+/**
+ * Explicitly cancel provider preparation without tying it to a browser connection.
+ * @param id - exact registered provider identity.
+ * @returns after the preparation task settles.
+ */
+async cancelPreparation(id: SpeechProviderId): Promise&lt;void&gt;
+
+/**
+ * Apply composition defaults and capture the selected provider. Missing providers and unsupported languages fail explicitly.
+ * @param request - complete recording and optional selection.
+ * @returns provider-pinned input for transcribe().
+ */
+resolve(request: SpeechRequest): SpeechSpec
+
+/**
+ * Execute exactly the resolved provider; no fallback sends audio elsewhere.
+ * @param spec - resolved input; a withdrawn or replaced registration is rejected.
+ * @param signal - caller cancellation.
+ * @returns final transcript after provider settlement.
+ */
+async transcribe(spec: SpeechSpec, signal: AbortSignal): Promise&lt;Transcript&gt;
+</code></pre>
+<p>Source: <a href="../../../packages/experimental/speech-to-text/src/index.ts"><code>packages/experimental/speech-to-text/src/index.ts</code></a></p>
+<!-- END GENERATED cordis-surface -->
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#provider-%E9%80%89%E6%8B%A9">Provider 选择</a></li>
+<li class="h2"><a href="#%E6%B5%8F%E8%A7%88%E5%99%A8%E4%B8%8E-host-%E6%89%80%E6%9C%89%E6%9D%83">浏览器与 Host 所有权</a></li>
+<li class="h2"><a href="#%E5%87%86%E5%A4%87%E4%B8%8E%E8%AE%BE%E7%BD%AE">准备与设置</a></li>
+<li class="h2"><a href="#%E8%AE%BE%E8%AE%A1%E4%BE%9D%E6%8D%AE">设计依据</a></li>
+<li class="h2"><a href="#cordis-api">Cordis 接口</a></li>
+<li class="h3"><a href="#ctxspeechcontroller--speechcontroller-1">ctx.speechController — SpeechController</a></li>
+<li class="h3"><a href="#ctxspeechtotext--speechtotext-1">ctx.speechToText — SpeechToText</a></li></ul></nav></aside></main>
+</body>
+</html>

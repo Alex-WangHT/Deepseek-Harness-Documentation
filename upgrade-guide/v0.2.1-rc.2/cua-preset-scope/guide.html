@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CUA 默认使用 PTC 会话作用域 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="cua-默认使用-ptc-会话作用域">CUA 默认使用 PTC 会话作用域</h1>
+<h2 id="变更">变更</h2>
+<p>原生 CUA 提供方的 <code>agentPreset</code> 默认为 <code>ptc</code>。工具注册到已有和新建 PTC Agent，即使保存的应用授权配置没有这个新字段也会生效。不包含 Agent preset 注册表的自定义组合不再默认获得全局 CUA 工具。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>使用标准 Computer Use 开关时保持默认值，已有应用授权仍可使用。</li>
+<li>独立组合若需要全局工具，在 profile patch 或 overlay 的原生 CUA 条目 <code>config</code> 下添加 <code>agentPreset: false</code>，保留 <code>allowedApps</code>、<code>helperPath</code> 等其他字段。</li>
+<li>重启或等待 HMR 应用后，确认目标 Agent 能在原生模式或 PTC SDK 中使用 <code>cua</code>。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

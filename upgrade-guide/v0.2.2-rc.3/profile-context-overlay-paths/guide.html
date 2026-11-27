@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从文件读取命令行 overlay · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="从文件读取命令行-overlay">从文件读取命令行 overlay</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-app-boot</code> 的 <code>ProfileContext</code>（以 <code>ctx.profileContext</code> 提供）不再包含 <code>overlays: readonly PatchOptions[]</code>，改为 <code>overlayPaths: readonly string[]</code>：按命令行顺序排列的 <code>--patch</code> 文件绝对路径。<code>readProfilePatches()</code> 每次调用都会读取这些文件，因此返回当前的 overlay 内容，并在 overlay 文件缺失或无效时抛出异常。启用 <code>dsh-hmr</code> 时，编辑 <code>--patch</code> 文件会重新组合运行中的 profile。读取 <code>profileContext.overlays</code> 的插件，以及构造 <code>ProfileContext</code> 的启动器或测试会受到影响。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>将对 <code>ctx.profileContext.overlays</code> 的读取替换为 <code>ctx.profileContext.overlayPaths.flatMap(path =&gt; loadOverlayPatches(binName, path))</code>，它返回相同的 overlay 层。只有需要 bundle、profile、home 与 overlay 各层的完整组合结果时，才调用 <code>readProfilePatches(binName, ctx.profileContext)</code>。</li>
+<li>在构造 <code>ProfileContext</code> 的代码中，将 <code>overlays: [...]</code> 替换为 <code>overlayPaths: [...]</code>。内存中的 overlay 行需先写入 patch 文件，再传入该文件的绝对路径。</li>
+<li>运行类型检查确认迁移完成：<code>ProfileContext</code> 值上不再存在 <code>overlays</code> 属性。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

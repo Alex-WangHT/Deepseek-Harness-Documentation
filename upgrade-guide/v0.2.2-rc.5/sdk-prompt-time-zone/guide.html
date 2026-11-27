@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDK prompt 默认上报进程时区 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="sdk-prompt-默认上报进程时区">SDK prompt 默认上报进程时区</h1>
+<h2 id="变更">变更</h2>
+<p>在早期版本中，每条 SDK prompt 送达模型时都带有 <code>Browser time zone for this request: unavailable.</code>，因此模型会请用户澄清未限定时区的日期与时间。现在每条普通 prompt 都像 Web prompt 一样上报时区：使用随 prompt 传入的 <code>timeZone</code>，否则使用运行时为这条 prompt 采样的进程时区。模型随后按该时区解释未限定的日期与时间，例如 <code>Browser time zone for this request: UTC. Interpret otherwise-unqualified dates and times in this zone.</code>。</p>
+<p>受影响的是不传时区的 TypeScript 与 Python SDK 应用，以及直接调用 <code>session/prompt</code> 和 <code>session/query</code> 的 JSON-RPC 客户端。容器通常运行在 <code>UTC</code>，它可能不是用户的时区。进程时区既不是 <code>UTC</code> 也不是 IANA Area/Location 名称时（例如 <code>TZ=GMT</code> 下的 <code>+00:00</code>），仍上报 <code>unavailable</code>。不符合这些格式的显式时区现在会让请求失败。原生 slash 命令不变，不记录时区。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>用户时区与运行时进程时区不同时，为每条 prompt 传入用户时区：
+<ul>
+<li>TypeScript：<code>session.run(input, { timeZone: 'Asia/Shanghai' })</code>、<code>harness.run(input, { timeZone })</code> 或 <code>client.prompt(sessionId, blocks, { timeZone })</code>。</li>
+<li>Python：<code>session.run(input, time_zone="Asia/Shanghai")</code>、<code>harness.run(input, time_zone=...)</code> 或 <code>client.session_prompt(session_id, blocks, time_zone=...)</code>。</li>
+<li>JSON-RPC：在 <code>session/prompt</code> 或 <code>session/query</code> 的 params 中加入 <code>"timeZone": "Asia/Shanghai"</code>。</li>
+</ul>
+</li>
+<li>如果一个运行时只服务同一时区的用户，也可以在运行时环境中设置 <code>TZ</code>，例如 <code>TZ=Asia/Shanghai</code>。</li>
+<li>用一条询问当前时间的 prompt 确认：模型请求中包含 <code>Browser time zone for this request: &lt;你的时区&gt;.</code>；带非法时区（例如 <code>CST</code>）的请求以写明该值的 JSON-RPC 错误失败。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

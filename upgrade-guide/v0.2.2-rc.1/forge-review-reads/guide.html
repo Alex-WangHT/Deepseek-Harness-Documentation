@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forge 失败代码报告不支持的读取 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="forge-失败代码报告不支持的读取">Forge 失败代码报告不支持的读取</h1>
+<h2 id="变更">变更</h2>
+<p><code>ForgeFailure['code']</code> 新增 <code>unsupported</code>。新增的 <code>ctx.forge.readReview(ref, headSha, signal)</code> 对应可选的 <code>ForgeProvider.readReview</code>；变更请求的提供方不支持读取评审讨论时，它返回 <code>unsupported</code>。其他读取的代码不变：提供方未实现 <code>fetchChecks</code> 时，<code>ctx.forge.fetchChecks</code> 仍返回 <code>unavailable</code>。</p>
+<p>受影响的是对 <code>ForgeFailure['code']</code> 做穷举的代码，例如 <code>Record&lt;ForgeFailure['code'], …&gt;</code> 查表，或以 <code>assertNever</code> 结尾的 <code>switch</code>。所有类型都来自 <code>@deepseek-ai/dsh-experimental-forge</code>。提供方无需修改：<code>readReview</code> 是可选方法。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在所有对 <code>ForgeFailure['code']</code> 做穷举的地方处理 <code>unsupported</code>，把它当作提供方缺少的能力，而不是需要重试的读取失败。</li>
+<li>运行类型检查；没有未处理的 <code>ForgeFailure</code> 代码时即通过。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

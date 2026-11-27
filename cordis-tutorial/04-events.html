@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4. 事件 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-3">Cordis 教程</a></nav><article>
+<h1 id="4-事件">4. 事件</h1>
+<p>服务支持直接调用；<strong>事件</strong>让插件无需知道有哪些插件正在监听，就能发出通知。harness 使用事件处理工具结果、模型请求和审批决定等交互。</p>
+<h2 id="声明发出与监听">声明、发出与监听</h2>
+<p>创建 <code>stats.ts</code>，将它放在 <code>tmp/cordis-tutorial</code> 中。它是一项负责计数并在每次变化时发出通知的服务：</p>
+<pre><code>import { Service, type Context } from '@deepseek-ai/cordis'
+
+declare module '@deepseek-ai/cordis' {
+  interface Context {
+    stats: StatsService
+  }
+  interface Events {
+    'stats/report'(name: string, count: number): void
+  }
+}
+
+export class StatsService extends Service {
+  private counts = new Map&lt;string, number&gt;()
+
+  constructor(ctx: Context) {
+    super(ctx, 'stats')
+  }
+
+  bump(name: string) {
+    const next = (this.counts.get(name) ?? 0) + 1
+    this.counts.set(name, next)
+    this.ctx.emit('stats/report', name, next)
+  }
+}
+
+export const name = 'stats'
+
+export function apply(ctx: Context) {
+  ctx.plugin(StatsService)
+}
+</code></pre>
+<p><code>interface Events</code> 合并与第 3 章的 <code>interface Context</code> 合并在事件系统中相互对应：它声明事件名称及其监听器签名，因此 <code>ctx.emit</code> 和 <code>ctx.on</code> 都具有完整类型。<code>namespace/action</code> 命名约定让扁平的事件命名空间保持易读。</p>
+<p>创建 <code>reporter.ts</code>：</p>
+<pre><code>import type { Context } from '@deepseek-ai/cordis'
+import type {} from './stats.ts'
+
+export const name = 'reporter'
+export const inject = ['stats']
+
+export function apply(ctx: Context) {
+  ctx.on('stats/report', (name, count) =&gt; {
+    console.log(`[stats] ${name} -&gt; ${count}`)
+  })
+  ctx.stats.bump('tool_call')
+  ctx.stats.bump('tool_call')
+  ctx.stats.bump('prompt')
+}
+</code></pre>
+<p><code>import type {} from './stats.ts'</code> 行不会在运行时导入任何内容；它的作用是让 TypeScript 看到声明合并。组合并运行：</p>
+<pre><code>- name: './stats.ts'
+- name: './reporter.ts'
+</code></pre>
+<pre><code>[stats] tool_call -&gt; 1
+[stats] tool_call -&gt; 2
+[stats] prompt -&gt; 1
+</code></pre>
+<p>因为 <code>ctx.on()</code> 属于 effect，监听器会随插件一同消失，绝不需要手动维护 <code>removeListener</code>。</p>
+<h2 id="分发模式">分发模式</h2>
+<p><code>emit</code> 是 5 种分发模式之一。事件采用哪种模式是其约定的一部分，决定了监听器能否返回值、能否并发运行，以及能否彼此短路：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>模式</th>
+<th>调用</th>
+<th>语义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>emit</td>
+<td><code>ctx.emit(name, ...args)</code></td>
+<td>同步广播；不会等待或收集返回的 promise 与值。</td>
+</tr>
+<tr>
+<td>parallel</td>
+<td><code>await ctx.parallel(name, ...args)</code></td>
+<td>所有监听器并发运行，并一同等待。</td>
+</tr>
+<tr>
+<td>serial</td>
+<td><code>await ctx.serial(name, ...args)</code></td>
+<td>监听器按顺序运行并等待；第一个非 <code>null</code>/<code>false</code>/<code>undefined</code> 返回值胜出，并停止后续监听器。</td>
+</tr>
+<tr>
+<td>bail</td>
+<td><code>ctx.bail(name, ...args)</code></td>
+<td>serial 的同步版本。</td>
+</tr>
+<tr>
+<td>waterfall（瀑布式事件）</td>
+<td><code>ctx.waterfall(name, ...args, next)</code></td>
+<td>环绕中间件，见下文。</td>
+</tr>
+</tbody>
+</table></div>
+<p>每个 harness 事件都会在其所属<a href="../subsystems/core.html">子系统页面</a>自动生成的参考文档中记录其模式。</p>
+<h2 id="waterfall转换或短路">waterfall：转换或短路</h2>
+<p>waterfall 是实现拦截的模式。每个监听器都会收到参数和一个 <code>next()</code> continuation；它可以转换 <code>next()</code> 的返回值，也可以不调用 <code>next()</code> 就直接返回，从而短路链条的其余部分。Cordis 文档把后一种行为称为否决。创建 <code>waterfall-demo.ts</code>：</p>
+<pre><code>import type { Context } from '@deepseek-ai/cordis'
+
+declare module '@deepseek-ai/cordis' {
+  interface Events {
+    'demo/transform'(input: string, next: () =&gt; Promise&lt;string&gt;): Promise&lt;string&gt;
+  }
+}
+
+export const name = 'waterfall-demo'
+
+export function apply(ctx: Context) {
+  // Listener 1: wrap the downstream result.
+  ctx.on('demo/transform', async (input, next) =&gt; {
+    const downstream = await next()
+    return downstream.toUpperCase()
+  })
+
+  // Listener 2: short-circuit when it owns the decision.
+  ctx.on('demo/transform', async (input, next) =&gt; {
+    if (input.includes('blocked')) return '** blocked **'
+    return next()
+  })
+
+  void (async () =&gt; {
+    console.log(await ctx.waterfall('demo/transform', 'hello', async () =&gt; 'hello'))
+    console.log(await ctx.waterfall('demo/transform', 'blocked words', async () =&gt; 'blocked words'))
+  })()
+}
+</code></pre>
+<p>让 <code>cordis.yml</code> 只指向该文件并运行：</p>
+<pre><code>HELLO
+** BLOCKED **
+</code></pre>
+<p>按顺序看第二行如何产生：监听器 1 先运行并调用 <code>next()</code>，从而调用监听器 2；监听器 2 看到 <code>blocked</code> 后直接返回而不调用 <code>next()</code>，因此最内层默认逻辑（传给 <code>ctx.waterfall</code> 的函数）从未运行；返回途中，监听器 1 再把替换消息转换为大写。</p>
+<p>由此得到一项纪律：<strong>只负责观察或标注的 waterfall 监听器必须调用 <code>next()</code></strong>；不调用就直接返回代表有意短路。如果日志监听器忘记调用 <code>next()</code>，会悄无声息地吞掉所有下游的默认行为。这是本仓库的常设规则（<a href="../cordis-primer.html#cordis-waterfall-semantics">waterfall 语义</a>）。</p>
+<p>harness 使用 waterfall 处理协作插件可以包装或回答的决策：<a href="../subsystems/core.html#agentpre-step--waterfall"><code>agent/pre-step</code></a> 允许插件拒绝拟议步骤或替换其输入，<a href="../subsystems/approval.html#approvalrequest--waterfall"><code>approval/request</code></a> 允许策略代替用户作答。</p>
+<p>下一章：<a href="05-config.html">配置</a>：来自 <code>cordis.yml</code> 的插件选项。</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&amp;logo=deepseek&amp;logoColor=white" alt="" loading="lazy"></a></p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%A3%B0%E6%98%8E%E5%8F%91%E5%87%BA%E4%B8%8E%E7%9B%91%E5%90%AC">声明、发出与监听</a></li>
+<li class="h2"><a href="#%E5%88%86%E5%8F%91%E6%A8%A1%E5%BC%8F">分发模式</a></li>
+<li class="h2"><a href="#waterfall%E8%BD%AC%E6%8D%A2%E6%88%96%E7%9F%AD%E8%B7%AF">waterfall：转换或短路</a></li></ul></nav></aside></main>
+</body>
+</html>

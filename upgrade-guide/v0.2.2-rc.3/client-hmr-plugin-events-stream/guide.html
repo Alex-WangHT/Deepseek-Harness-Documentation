@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>插件事件流与浏览器同步配置 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="插件事件流与浏览器同步配置">插件事件流与浏览器同步配置</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-client-hmr</code> 不再注册匿名 Server-Sent Events 路由 <code>GET /plugins/events</code>，也不再导出 <code>EVENTS_ENDPOINT</code>。图帧与重建帧改由经过鉴权的 Typert Remote 流 <code>pluginEvents/follow</code> 传递：每一代流先发一个包含完整图的 <code>baseline</code> 帧，之后发送 <code>graph</code> 与 <code>rebuilt</code> 帧。帧类型来自 <code>@deepseek-ai/dsh-client-hmr/types</code>。浏览器半侧在 <code>remoteAccess</code> 允许 <code>pluginEvents/follow</code> 时，经 Connection 与 API Gateway Client 半侧打开这条流；它不再读取 <code>window.__DSH_TRANSPORT__.fetch</code>，也不再使用 <code>EventSource</code>。Remote access 不允许 <code>pluginEvents/follow</code> 的 Peer 不再收到实时的图更新与重建更新。live share 观看者被授予了该动作，可以跟随插件图；与所有非 owner Peer 一样，它收到的是各插件的 schema 默认值，而不是实际配置的值。</p>
+<p>图的每一行携带该插件的<a href="../../../../../packages/client/modules/README.zh.md#synced-plugin-configuration">同步配置</a>。Client 半侧未导出 <code>Config</code> schema 的浏览器插件在 <code>apply</code> 中接收一个 <code>SyncedConfig</code> 对象，Host 半侧未声明 volatile 字段时该对象为空，此前接收的是 <code>undefined</code>。Client 半侧导出自己 <code>Config</code> schema 的插件，若其图行同时携带同步值，则激活失败。</p>
+<p>受影响者：读取 <code>/plugins/events</code> 或导入 <code>EVENTS_ENDPOINT</code> 的自定义 shell、脚本和测试；通过 <code>__DSH_TRANSPORT__.fetch</code> 提供插件事件传输的 shell；非 owner Peer 未获 <code>pluginEvents/follow</code> 授权却需要跟随插件变更的部署；检查 <code>apply</code> 配置是否为 <code>undefined</code>，或在 Host volatile 字段之外还导出 Client <code>Config</code> 的浏览器插件。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>把对 <code>/plugins/events</code> 的读取和 <code>EVENTS_ENDPOINT</code> 的导入替换为挂载 <code>@deepseek-ai/dsh-client-hmr/remote</code> 并跟随 <code>pluginEvents.follow(signal)</code> 的 Remote 客户端；与 <a href="../../../../../packages/client/hmr/src/client/index.ts"><code>src/client/index.ts</code></a> 一样，把每个 <code>baseline</code> 帧视为对之前全部状态的替换。</li>
+<li>在自定义 shell 中，经 Connection 与 API Gateway Client 半侧提供 Remote carrier，而不是为该端点提供 <code>__DSH_TRANSPORT__.fetch</code> 处理函数。</li>
+<li>在每个需要跟随插件变更的 Peer 的 Remote access 策略中授予 <code>pluginEvents/follow</code>；没有该权限的 Peer 需重新加载页面才能看到变更。</li>
+<li>在浏览器插件中，不再把 <code>undefined</code> 的 <code>apply</code> 配置当作“没有配置”；通过 <code>@deepseek-ai/dsh-client-config/types</code> 中的 <code>SyncedConfig</code> 读取字段。</li>
+<li>对带有 Host volatile 字段的插件，删除 Client 半侧的 <code>Config</code> schema 导出，只在 Host 半侧保留 schema，共享接口放在 <code>src/types.ts</code>。</li>
+<li>确认：打开 Web 页面，启用或禁用一个插件，检查页面无需重新加载即更新，且浏览器不再发出 <code>/plugins/events</code> 请求。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

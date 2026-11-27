@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工作目录 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-5">子系统参考</a></nav><article>
+<h1 id="工作目录">工作目录</h1>
+<p>Session 的当前目录由 <a href="../../../packages/session/working-directory/README.zh.md"><code>dsh-working-directory</code></a> 拥有。不可变 header 标识原始项目；<code>workspace-root/change</code> 记录后续目录相关操作所用目录的每次移动。生成的<a href="../persistence-catalog.html">持久化目录</a> 拥有事件声明。</p>
+<h2 id="目录选择">目录选择</h2>
+<p><code>ctx.workingDirectory.get(session)</code> 读取日志中的值。<code>ensure(agent)</code> 验证它，并在目录消失时恢复原始项目。<code>set(agent, path)</code> 验证并记录由 Host 操作选定的移动，例如创建工作树、forge 面板或 SDK 请求；模型没有可以移动目录的工具。header 没有目录的 Session 使用配置的运行时回退目录；回退目录不可用时返回错误。</p>
+<p><code>get</code> 是读取 Session 目录的唯一接口：相对路径从它解析，跟随 Session 检出的一切也以它为工作区根。服务记录的每次变更都是 <code>workspace-root/change</code>。写于模型还能移动目录时期的日志含有 <code>working-directory/change</code> 事件，现在没有写入方。服务忽略它们：这样的 Session 在原始项目中恢复，或在最近一条 <code>workspace-root/change</code> 的目录中恢复，下一次请求的上下文会报告该目录。</p>
+<p>变更仅影响一个 Session。相对路径文件系统操作、新启动的进程、指令发现、技能和文件补全使用当前目录。沙箱 <code>workspace-write</code> 边界、文件树与目录列举以及变更摘要也跟随它。已有终端和持久 shell 保留自己的目录。项目归属继续绑定原始项目。</p>
+<h2 id="模型上下文">模型上下文</h2>
+<p>初始值与后续当前值通过必需的用户上下文快照到达模型，即使可选运行时上下文被禁用也不例外。每次已提交变更都会尝试通过普通 Agent 收件箱排入通知；取消或销毁可能丢弃尚未进入请求的通知。目录事件仍然保留，下一次获准进入的请求会收到当前值。目录上下文不进入系统提示词。</p>
+<!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
+<p><a id="cordis-surface"></a></p>
+<h2 id="cordis-api">Cordis 接口</h2>
+<p>以下接口从源码生成，签名保留源码注释。<a href="../cordis-primer.html#dispatch-modes">查阅事件派发模式</a>，或查看<a href="../cordis-api/inherited.html">框架继承接口</a>。</p>
+<p><a id="ctxworkingdirectory--workingdirectoryservice"></a></p>
+<h3 id="ctxworkingdirectory--workingdirectoryservice-1"><code>ctx.workingDirectory</code> — <code>WorkingDirectoryService</code></h3>
+<details class="source-note"><summary>查看接口原文说明</summary><p>One owner for each Session's directory and its model-visible changes.</p></details>
+<details class="source-note"><summary>查看接口原文说明</summary><p>A Session works in one directory. Relative paths resolve from it, and it is the workspace root that the write boundary, file views, and discovery follow. Only Host operations move it, through set or the recovery of ensure. The <code>working-directory/change</code> events of a log written while the model could move the directory do not move it.</p></details>
+<pre><code>/**
+ * Read the committed directory without filesystem I/O: where relative paths resolve, and the workspace
+ * root of everything that follows the Session's checkout.
+ * @param session - Session whose directory is requested.
+ * @returns the directory of the last Host move, the original project before any, or the deployment
+ * default when none is recorded.
+ */
+get(session: Session): string
+
+/**
+ * Validate the current directory and restore the original project when it disappeared.
+ * @param agent - live or unpublished Agent owning the Session.
+ * @param signal - cancellation for filesystem inspection.
+ * @returns the existing directory; recovery is committed before fulfillment. A notice failure is
+ * warned without reverting the committed state.
+ * @throws {@link WorkingDirectoryError} `WORKING_DIRECTORY_UNAVAILABLE` when the original project is also
+ *   unavailable or the service is disposed, or the rejection of a `working-directory/access` listener.
+ */
+ensure(agent: Agent, signal?: AbortSignal): Promise&lt;string&gt;
+
+/**
+ * Move one Session's directory to `path`. Existing processes keep their directories. Callers are
+ * Host operations that chose the directory; a model-supplied path would move the workspace-write
+ * boundary with it.
+ * @param agent - live or unpublished Agent owning the Session.
+ * @param path - absolute path or a path relative to its current directory.
+ * @param signal - cancellation before the durable change.
+ * @returns the canonical absolute directory, committed before fulfillment.
+ * A notice failure is warned; the next request still receives the committed directory.
+ * @throws {@link WorkingDirectoryError} `WORKING_DIRECTORY_INVALID` for an empty path and
+ *   `WORKING_DIRECTORY_NOT_FOUND` when the path is not an existing directory, or the rejection of a
+ *   `working-directory/access` listener.
+ */
+set(agent: Agent, path: string, signal?: AbortSignal): Promise&lt;string&gt;
+</code></pre>
+<p>Types: <a href="core.html">Agent</a> · <a href="session.html">Session</a></p>
+<p>Source: <a href="../../../packages/session/working-directory/src/index.ts"><code>packages/session/working-directory/src/index.ts</code></a></p>
+<p><a id="working-directory-events"></a></p>
+<h3 id="working-directory-events-1"><code>working-directory/*</code> events</h3>
+<p><a id="working-directoryaccess--waterfall"></a></p>
+<h4 id="working-directoryaccess--waterfall-1"><code>working-directory/access</code> — waterfall</h4>
+<details class="source-note"><summary>查看接口原文说明</summary><p>Coordinate directory validation and publication with a resource operation on the directory, such as a checkout being removed. A listener that must wait awaits that operation, then calls <code>next()</code>; every other listener calls <code>next()</code> at once. A rejection fails this access and leaves the recorded directory unchanged; it is not a fallback.</p></details>
+<pre><code>/**
+ * Coordinate directory validation and publication with a resource operation
+ * on the directory, such as a checkout being removed. A listener that must
+ * wait awaits that operation, then calls `next()`; every other listener
+ * calls `next()` at once. A rejection fails this access and leaves the
+ * recorded directory unchanged; it is not a fallback.
+ * @param request - owner, requested path (null validates the current directory), and the access's cancellation.
+ * @param next - perform validation and commit.
+ * @mode waterfall
+ */
+'working-directory/access'( request: { agent: Agent; path: string | null; signal: AbortSignal }, next: () =&gt; Promise&lt;string&gt;, ): Promise&lt;string&gt;
+</code></pre>
+<p>Types: <a href="core.html">Agent</a></p>
+<p>Source: <a href="../../../packages/session/working-directory/src/index.ts"><code>packages/session/working-directory/src/index.ts</code></a></p>
+<!-- END GENERATED cordis-surface -->
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E7%9B%AE%E5%BD%95%E9%80%89%E6%8B%A9">目录选择</a></li>
+<li class="h2"><a href="#%E6%A8%A1%E5%9E%8B%E4%B8%8A%E4%B8%8B%E6%96%87">模型上下文</a></li>
+<li class="h2"><a href="#cordis-api">Cordis 接口</a></li>
+<li class="h3"><a href="#ctxworkingdirectory--workingdirectoryservice-1">ctx.workingDirectory — WorkingDirectoryService</a></li>
+<li class="h3"><a href="#working-directory-events-1">working-directory/* events</a></li></ul></nav></aside></main>
+</body>
+</html>

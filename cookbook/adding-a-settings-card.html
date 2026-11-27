@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实践指南：即时配置表单 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-2">开发操作手册</a></nav><article>
+<h1 id="实践指南即时配置表单">实践指南：即时配置表单</h1>
+<p>在插件 Config schema 中声明即时字段，并通过产品所属的设置卡片提供编辑入口。导出的 <code>Config</code> 接口描述插件收到的值，包括每个 <code>Volatile&lt;T&gt;</code> 引用。</p>
+<h2 id="1-声明即时字段">1. 声明即时字段</h2>
+<pre><code>import type { Context, Volatile } from '@deepseek-ai/cordis'
+import z from '@deepseek-ai/schemastery'
+
+export interface Config {
+  endpoint: Volatile&lt;string | undefined&gt;
+  retries: Volatile&lt;number&gt;
+}
+
+export const Config = z.object({
+  endpoint: z.string().volatile(),
+  retries: z.number().step(1).min(0).default(3).volatile(),
+})
+
+export function apply(ctx: Context, config: Config): void {
+  ctx.on('loader/volatile-update', () =&gt; {
+    ctx.logger.info('Retry limit: %d', config.retries.get())
+  })
+}
+</code></pre>
+<p>在操作开始时读取 <code>.get()</code>。需要一致快照的请求一次性捕获所需值。使用 <code>.check()</code> 进行跨字段 Config 验证；这些检查在持久化前由 Host 执行，不进入序列化的表单 schema。</p>
+<h2 id="2-组合插件">2. 组合插件</h2>
+<p>为每个实例分配唯一的 profile 条目 id。基础组合包挂载 settings 和 config-editor。自定义 profile 挂载这些服务前，请阅读相应包的 README。</p>
+<p><code>role('secret')</code> 阻止值进入表单响应。对于凭据域管理的值，使用凭据引用。普通字段不进入设置 schema。</p>
+<h2 id="3-验证编辑">3. 验证编辑</h2>
+<p>在插件页面修改字段并保存。验证 profile patch、消费者下一次操作、插件实例标识不变，以及重启后的恢复。提交无效值，并确认文件和即时值均未改变。</p>
+<p>自定义插件页面从 Plugins 页面所有者接收 <code>form.state</code> 和 <code>form.mutate(operations, expectedRevision)</code>。Host 校验完整 Config，并通过 ConfigEditor 和 volatile HMR 应用修改。<a href="../../../packages/client/ui-plugin-manager/README.zh.md#configuration-pages">插件页面 README</a> 列出此类页面可注册的 slot，以及 <code>settings.section</code> 条目如何同时出现在那里；<a href="../../../packages/client/ui-settings-shell/README.zh.md">ui-settings-shell</a> 是一个现有页面。</p>
+<h2 id="4-向其他插件的页面贡献内容">4. 向其他插件的页面贡献内容</h2>
+<p>对某个不属于自己的组合包、行或官方插件有话要说的插件，注册进 <code>plugins.detail.actions</code>（页头的控件）、<code>plugins.detail.badge</code>（标题旁的标签）或 <code>plugins.detail.section</code>（页面自身内容之下的区块）。每个条目都以页面的 <code>subject</code> 渲染——<code>{ kind: 'bundle', pkg }</code>、<code>{ kind: 'row', pkg, row }</code> 或 <code>{ kind: 'item', id }</code>——对无话可说的 subject 返回 null：</p>
+<pre><code>ctx.slots.inject('plugins.detail.badge', () =&gt; ctx.slots.register({
+  name: 'plugins.detail.badge',
+  id: 'acme-update',
+  locale: 'acmeUpdate',
+}, ({ t, subject }) =&gt; subject.kind === 'bundle' &amp;&amp; hasUpdate(subject.pkg) ? &lt;Tag tone="info"&gt;{t('update')}&lt;/Tag&gt; : null))
+</code></pre>
+<h2 id="5-浏览器半侧挂在哪里">5. 浏览器半侧挂在哪里</h2>
+<p>浏览器半侧由<a href="../../../packages/client/modules">客户端模块系统</a>送到页面：它扫描已启用的 Loader 条目，找出声明了 <code>dsh.client</code> 的包，送出每个包构建好的 <code>./client</code> 导出——但它只把一个包的半侧挂在说明符恰为裸包名的那一行上。从子路径导出挂载的行永远不带半侧，因此把一个包拆成多行的组合包，其半侧留在根行上，它注册的每个页面都随根行关闭而消失。需要在其他行关闭时仍保留页面的子插件，应作为独立的包发布。</p>
+<p>构建出的 <code>./client</code> 文件必须是客户端模块系统的 lazy-CJS factory 格式：一段脚本，向页面的模块加载器登记包名和一个 <code>factory(require)</code>，见<a href="../../../packages/client/modules/README.zh.md">客户端模块系统的 README</a>。生成它的 <code>clientBundle</code> tsdown 预设位于 <code>packages/client/tsdown.client.ts</code>，而不在任何已发布的包里，因此仓库之外的包要自己复刻这一步构建。</p>
+<pre><code>{
+  "exports": {
+    ".": { "types": "./lib/types/index.d.ts", "default": "./lib/index.js" },
+    "./client": { "types": "./lib/types/client/index.d.ts", "default": "./lib/client.js" }
+  },
+  "dsh": { "client": { "platform": "web", "inject": ["@deepseek-ai/dsh-client-ui-settings"] } }
+}
+</code></pre>
+<p>内置命名空间的伴生包就是同样的浏览器半侧放在一个纯客户端包里，宿主 <code>apply</code> 为空，列入 Web 组合的插件花名册（<a href="../../../packages/bundle/web-app/cordis.patch.yml"><code>packages/bundle/web-app/cordis.patch.yml</code></a>），并通过 <code>ctx.configForms.whileServed</code> 注册进 <code>plugins.item</code>，页面因此恰好在 Host 服务该命名空间期间存在。</p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#1-%E5%A3%B0%E6%98%8E%E5%8D%B3%E6%97%B6%E5%AD%97%E6%AE%B5">1. 声明即时字段</a></li>
+<li class="h2"><a href="#2-%E7%BB%84%E5%90%88%E6%8F%92%E4%BB%B6">2. 组合插件</a></li>
+<li class="h2"><a href="#3-%E9%AA%8C%E8%AF%81%E7%BC%96%E8%BE%91">3. 验证编辑</a></li>
+<li class="h2"><a href="#4-%E5%90%91%E5%85%B6%E4%BB%96%E6%8F%92%E4%BB%B6%E7%9A%84%E9%A1%B5%E9%9D%A2%E8%B4%A1%E7%8C%AE%E5%86%85%E5%AE%B9">4. 向其他插件的页面贡献内容</a></li>
+<li class="h2"><a href="#5-%E6%B5%8F%E8%A7%88%E5%99%A8%E5%8D%8A%E4%BE%A7%E6%8C%82%E5%9C%A8%E5%93%AA%E9%87%8C">5. 浏览器半侧挂在哪里</a></li></ul></nav></aside></main>
+</body>
+</html>

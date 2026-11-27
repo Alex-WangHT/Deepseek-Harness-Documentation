@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>持久化版本回溯: dsh-v0.1.5-alpha.1 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../index.html">开发帮助</a><a href="../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../index.html#category-9">持久化格式与变更记录</a></nav><article>
+<h1 id="持久化版本回溯-dsh-v015-alpha1">持久化版本回溯: dsh-v0.1.5-alpha.1</h1>
+<h2 id="概述">概述</h2>
+<p>写入格式从 2 升至 3：新增 system/message，EpochHeader 删除 system。SurfaceOp 替换操作的字段从 start/end 改为 startSeq/endSeq，tool/code-dispatch 事件键改为 tool/ptc-dispatch 事件键。</p>
+<h2 id="目录">目录</h2>
+<ul>
+<li><a href="#evidence">发行来源</a></li>
+<li><a href="#declaration">声明</a></li>
+<li><a href="#changes">结构变化</a></li>
+<li><a href="#verification">校验</a></li>
+<li><a href="#dev-note">开发备注</a></li>
+</ul>
+<hr>
+<p><a id="evidence"></a></p>
+<h2 id="发行来源">发行来源</h2>
+<p>这是供阅读和格式校验的近似回填，不是当时的兼容性确认。提取方法和覆盖限制见<a href="README.html">归档说明</a>。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>记录值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>源码 tag</td>
+<td><code>dsh-v0.1.5-alpha.1</code></td>
+</tr>
+<tr>
+<td>源码日期</td>
+<td>2026-09-08T15:25:45.000Z</td>
+</tr>
+<tr>
+<td>发行记录</td>
+<td>有 release 对象。</td>
+</tr>
+<tr>
+<td>前一版本</td>
+<td><a href="dsh-v0.1.3-alpha.2.html">dsh-v0.1.3-alpha.2</a></td>
+</tr>
+<tr>
+<td>Session 写入版本</td>
+<td>3</td>
+</tr>
+<tr>
+<td>完整重建清单</td>
+<td><!-- persistence-release-inventory:start -->57 个根类型 / 443 种类型<!-- persistence-release-inventory:end --></td>
+</tr>
+<tr>
+<td>本条快照</td>
+<td><a href="../../../persistence-changes/releases/dsh-v0.1.5-alpha.1.schema.json">dsh-v0.1.5-alpha.1.schema.json</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>写入版本常量在该 tag 中的源码证据：</p>
+<ul>
+<li><code>packages/core/session/src/types.ts</code>: <code>export const SESSION_FORMAT_VERSION = 3</code></li>
+</ul>
+<p><a id="declaration"></a></p>
+<h2 id="声明">声明</h2>
+<pre><code>schemaVersion: 1
+tag: dsh-v0.1.5-alpha.1
+previous: dsh-v0.1.3-alpha.2
+sessionFormatVersion: 3
+changes:
+  - root: SessionEventEnvelope
+    before: 04184edc061905410cc7e3db8d5c7cf393d739c89eb523ba8bad3831fb23ba95
+    after: 5776e5553ff2dfe3f5bc202dbb1e7c9f93e35a531aebb7764c23b2b6153b2ccc
+  - root: SessionHeader
+    before: 15918d785bdccedf0dba204622c75591bfb833bbf107ae0894bbc44cfbd73c1d
+    after: 2a8b114637e66faab5fae1c6e2fba65320db6224c80f5f36c5bf32f937154d03
+  - root: event:assistant/message
+    before: 83f26c7a856f772e6ffd9a5a144e5aaccf771ac54cef41948f99eed99e1a25a7
+    after: a58ca1bed502d425a8b65cac02f59717498cd296de9513c6f81b83b791c20e9b
+  - root: event:request/context
+    before: f6b733e38d46dde3f8ab1ade2be3362abb6642eb97982a98ee64a57ff60d0c28
+    after: 37cbc9cf06d494cfe5c67f078af1605eacb8e4c2c853e9e26455b73de0ee7ccf
+  - root: event:request/header
+    before: 1de6c9c8764045ea9a1357bae6ccbbd57c19f6f337f8f25697c919c7cc9abf16
+    after: 8ea13bcd983eab596dbfd41c5c2b62a0b318b71cd2a987a6fd752c6ced7e4489
+  - root: event:system/message
+    before: null
+    after: 0ae7ccdc1cc5d9d43772ebd5c7357ff509011c3a6ba188d9c274d33df2542c42
+  - root: event:tool/code-dispatch
+    before: f8dc5624cd0c942a069063ae0d90a61d821b4fddd1d967dcded91cf17933e708
+    after: null
+  - root: event:tool/code-dispatch-start
+    before: 9eb21c10fc675e1fa4184e5eecc9697aa87054ffd836d49428174897f0e64b62
+    after: null
+  - root: event:tool/ptc-dispatch
+    before: null
+    after: da807583a19f4ebe2bc9115c9686016e1521e405bdfaced296ae652b91e8e5f6
+  - root: event:tool/ptc-dispatch-start
+    before: null
+    after: ec38b5949af8eacaf00df002f4acbe344f934f8a061e9cdc65a52a48e5f6dd93
+  - root: event:tool/result
+    before: eacefd48000720582725ccfc6ff7a0ac02755a1a3c57a8f9754125f99aab6c1b
+    after: cc3e270ab982cbafff602b753647b6f056decb7fe4fd523afd2f157a65c3d622
+  - root: event:user/message
+    before: a57a77f18de7b37b724293830a57064696895d69f2afcd2c0264f41cd13ba980
+    after: 2e49ede7fb3a592cce8919ebe982f6ca1c1f67abe4def359ffc028c85e6d1ad8
+</code></pre>
+<p><a id="changes"></a></p>
+<h2 id="结构变化">结构变化</h2>
+<!-- persistence-release-changes:start -->
+<p>检测到 12 个根类型变化、25 项结构差异。下表的审查要求按当前规则计算，只用于比较；不表示旧版本曾遵守这些规则，也不证明迁移或运行时兼容性。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>路径</th>
+<th>变化</th>
+<th>审查要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SessionEventEnvelope</code></td>
+<td><code>union-variants-changed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>SessionHeader.version</code></td>
+<td><code>type-changed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:assistant/message.sourceEventSeqs</code></td>
+<td><code>property-removed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:assistant/message.surfaceOp</code></td>
+<td><code>property-made-required</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:assistant/message.surfaceOp.end</code></td>
+<td><code>property-removed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:assistant/message.surfaceOp.start</code></td>
+<td><code>property-removed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:assistant/message.surfaceOp.endSeq</code></td>
+<td><code>required-property-added</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:assistant/message.surfaceOp.startSeq</code></td>
+<td><code>required-property-added</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:request/context.data.systemPromptUpdate</code></td>
+<td><code>optional-property-added</code></td>
+<td><code>not-required</code></td>
+</tr>
+<tr>
+<td><code>event:request/header.data.header.system</code></td>
+<td><code>property-removed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:system/message</code></td>
+<td><code>root-added</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:tool/code-dispatch</code></td>
+<td><code>root-removed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:tool/code-dispatch-start</code></td>
+<td><code>root-removed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:tool/ptc-dispatch</code></td>
+<td><code>root-added</code></td>
+<td><code>not-required</code></td>
+</tr>
+<tr>
+<td><code>event:tool/ptc-dispatch-start</code></td>
+<td><code>root-added</code></td>
+<td><code>not-required</code></td>
+</tr>
+<tr>
+<td><code>event:tool/result.surfaceOp</code></td>
+<td><code>property-made-required</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:tool/result.surfaceOp.end</code></td>
+<td><code>property-removed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:tool/result.surfaceOp.start</code></td>
+<td><code>property-removed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:tool/result.surfaceOp.endSeq</code></td>
+<td><code>required-property-added</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:tool/result.surfaceOp.startSeq</code></td>
+<td><code>required-property-added</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:user/message.surfaceOp</code></td>
+<td><code>property-made-required</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:user/message.surfaceOp.end</code></td>
+<td><code>property-removed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:user/message.surfaceOp.start</code></td>
+<td><code>property-removed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:user/message.surfaceOp.endSeq</code></td>
+<td><code>required-property-added</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:user/message.surfaceOp.startSeq</code></td>
+<td><code>required-property-added</code></td>
+<td><code>review-required</code></td>
+</tr>
+</tbody>
+</table></div>
+<!-- persistence-release-changes:end -->
+<p><a id="verification"></a></p>
+<h2 id="校验">校验</h2>
+<p>提取结果已通过规范图、根摘要和全部可达类型摘要校验；仅对历史 surface 事件允许源码原有的可选 <code>surfaceOp</code>。仓库内检查从前驱重建每个 tag，核对 before/after、快照覆盖和双语机器声明。</p>
+<pre><code>pnpm run verify-persistence-releases
+</code></pre>
+<p><a id="dev-note"></a></p>
+<h2 id="开发备注">开发备注</h2>
+<p>无。</p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E6%A6%82%E8%BF%B0">概述</a></li>
+<li class="h2"><a href="#%E7%9B%AE%E5%BD%95">目录</a></li>
+<li class="h2"><a href="#%E5%8F%91%E8%A1%8C%E6%9D%A5%E6%BA%90">发行来源</a></li>
+<li class="h2"><a href="#%E5%A3%B0%E6%98%8E">声明</a></li>
+<li class="h2"><a href="#%E7%BB%93%E6%9E%84%E5%8F%98%E5%8C%96">结构变化</a></li>
+<li class="h2"><a href="#%E6%A0%A1%E9%AA%8C">校验</a></li>
+<li class="h2"><a href="#%E5%BC%80%E5%8F%91%E5%A4%87%E6%B3%A8">开发备注</a></li></ul></nav></aside></main>
+</body>
+</html>

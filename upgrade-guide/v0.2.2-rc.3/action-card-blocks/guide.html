@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>操作卡片改由回答里的代码块提出 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="操作卡片改由回答里的代码块提出">操作卡片改由回答里的代码块提出</h1>
+<h2 id="变更">变更</h2>
+<p>实验性的个性化推荐 Bundle 过去通过 <code>propose_action</code> 工具提出卡片。现在模型在最终回答末尾写一个围栏代码块，语言为 <code>action-card</code>，内容仍是 <code>action</code>、<code>title</code>、<code>brief</code> 与 <code>details</code>，<code>@deepseek-ai/dsh-action-cards</code> 从日志里的回答读出卡片。该工具不再声明，服务也不再有 <code>queuedMessageLimit</code> 配置字段：profile 的 <code>cordis.patch.yml</code> 里 <code>id: action-cards</code> 下留下的值会被忽略。</p>
+<p>对注册卡片种类或调用该服务的插件：</p>
+<ul>
+<li><code>ActionCardKind</code> 不再接受 <code>skill</code> 与 <code>invitation</code>；由种类自己的 Skill 告诉模型怎样写代码块、怎样邀请用户。</li>
+<li><code>ActionCardProposal</code>、<code>ActionCardDecision</code>、<code>ctx.actionCards.act()</code> 与 <code>actionCards</code> Remote 用 <code>cardId</code>（类型 <code>ActionCardId</code>）指代卡片，不再用 <code>callId</code>；新写入的决定带 <code>cardId</code>。</li>
+<li>本包不再导出 <code>ActionCardError</code>，<code>Config</code> 只剩 <code>enabled</code>（见<a href="../../v0.2.2-rc.5/personalized-recommendations-bundle-retired/guide.html">“个性化推荐” bundle 已移除</a>）。</li>
+</ul>
+<p>用 <code>propose_action</code> 录下的会话不再显示这些卡片：这些调用显示为普通工具行，其决定也不再读取。受影响的是有这类会话的用户、改过 <code>queuedMessageLimit</code> 的用户和注册卡片种类的插件；随产品提供的 Bundle 无需改动。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>从 profile 的 <code>cordis.patch.yml</code> 里 <code>id: action-cards</code> 条目中删除 <code>queuedMessageLimit</code>；条目里不再有其他内容时，删除整个条目。</li>
+<li>在注册卡片种类的插件里，从 <code>ctx.actionCards.register()</code> 中去掉 <code>skill</code> 与 <code>invitation</code>，并把它的 Skill 改为要求在最终回答末尾写一个 <code>action-card</code> 代码块、邀请句写在代码块之前，做法同 <a href="../../../../../packages/extensions/plugin-recommendations/skills/official-plugins.md"><code>official-plugins.md</code></a>。</li>
+<li>插件读取提议或决定、记录决定或调用 <code>act()</code> 的地方，把 <code>callId</code> 改为 <code>cardId</code>。</li>
+<li>提一个某个种类的 Skill 会以卡片回应的问题；卡片出现在回答下方、过程区没有 <code>propose_action</code> 调用，即迁移完成。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

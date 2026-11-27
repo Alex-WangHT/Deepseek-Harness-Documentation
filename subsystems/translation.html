@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文本翻译 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-5">子系统参考</a></nav><article>
+<h1 id="文本翻译">文本翻译</h1>
+<p>实验性 <a href="../../../packages/experimental/translator/README.zh.md">translator</a> 通过免登录浏览器端点或显式选择的付费原生 Flash 路由翻译文本。消费者负责展示、调度及 Session 激活；绑定 Session 的请求通过已激活 Session 的写入器保留可复用结果。</p>
+<h2 id="请求与结果">请求与结果</h2>
+<p><code>TranslationProvider</code> 选择 <code>bing</code>、<code>google</code>、<code>deepseek-account</code> 或 <code>deepseek-official</code>。<code>TranslationRequest</code> 提供 <code>text</code>、<code>targetLanguage</code> 及可选的 <code>sourceLanguage</code>、<code>provider</code> 与带品牌类型的 <code>sessionId</code>。<code>resolve()</code> 将显式路由写入 <code>TranslationSpec</code>：配置的默认 Provider 为 Bing，省略源语言时自动检测。常见中文 locale 标签映射为所选 Provider 的语言代码。<code>translate()</code> 返回所选 Provider 翻译后的纯文本。</p>
+<p>服务公开配置的 <code>maxTextChars</code>，单位为 UTF-16 code unit。消费者先拆分超长输入，再请求翻译。每次调用限制响应字节数，并将响应体读取计入超时。调用者取消和服务卸载都会中止已接收的请求；卸载等待这些请求完成。</p>
+<h2 id="失败与数据处理">失败与数据处理</h2>
+<p><code>TranslationError</code> 的 <code>TranslationErrorCode</code> 区分文本超限、HTTP 失败、无效响应、响应超限、服务自身超时与请求失败。<code>TRANSLATION_SESSION_REQUIRED</code> 拒绝缺失的持久化后端或 Session，<code>TRANSLATION_SESSION_INACTIVE</code> 在调用 Provider 前拒绝未激活且缓存未命中的 Session，<code>TRANSLATION_STORAGE_ERROR</code> 拒绝无效保存记录或持久化失败。Provider 错误信息省略提交的文本与响应体。失败时不选择其他 Provider。响应作为外部 JSON 校验，重定向被拒绝。</p>
+<p><code>TRANSLATION_UNAVAILABLE</code> 拒绝缺失的活跃内置所有者或已注册路由、未配置的凭据、目录中不存在精确的 <code>deepseek-flash</code>、派发前所有者、模型配置（官方路由的 <code>models</code> 或账号路由的 <code>modelOverrides</code>）或官方凭据引用变化、提供方卸载，以及准备后的调用推理强度不是 <code>off</code> 的情况。原生 <code>finish</code> 的原因为 <code>error</code> 时映射为 <code>TRANSLATION_REQUEST_FAILED</code>；缺失 finish 或其他非 <code>stop</code> 原因映射为 <code>TRANSLATION_INVALID_RESPONSE</code>。</p>
+<p>Google 在 form POST 请求体中接收原文，Bing 在 JSON POST 请求体中接收原文。两者都是远端服务。免登录端点不保证开发者 API 的可用性或免费额度。区域连通性须在用户网络上验证。</p>
+<h2 id="持久化翻译">持久化翻译</h2>
+<p>绑定 Session 的调用对所有 Provider 使用 <code>plugin:translator/request</code> 与 <code>plugin:translator/result</code>。请求保留精确原文、语言标签、所选 Provider 和翻译规则标识，成功结果引用请求序号。可选请求 metadata 保存 Provider 专有细节，不改变记录类型。translator 在外部派发前完成请求检查点，在返回前完成结果检查点。只读缓存查找先于 Provider 调用，且不要求 Session 已激活；失败或未完成尝试不提供可复用译文。新记录使用已激活 Session 的现有写入器。translator 不打开写句柄，也不激活 Session。翻译记录保留原始事件与模型输入。不指定 Session 的匿名调用保持无状态；付费路由要求 Session。未来格式迁移对实验性记录的保留为尽力而为。</p>
+<p>付费缓存未命中时要求内置账号或官方 API 所有者处于活动状态、凭据已配置，且目录包含 ID 恰好为 <code>deepseek-flash</code> 的模型；名称和版本标签不参与匹配，pi-ai 路由被排除。每次未命中准备一次关闭思考的独立纯文本查询。精确配置、系统指令和唯一原文片段保存在同一请求记录的可选 <code>metadata.modelRequest</code> 中。读取保存结果先于此项准入，因此凭据缺失不会使既有译文失效。原生请求扩展不接收主 Session 身份，不能上传其完整日志。</p>
+<h2 id="思考内容展示">思考内容展示</h2>
+<p><a href="../../../packages/experimental/cot-translation-bundle/README.zh.md">可选 Bundle</a> 将 translator 与 <a href="../../../packages/experimental/client-ui-cot-translation/README.zh.md">GUI 消费者</a> 组合。其 <code>cotTranslation</code> Remote 为经过身份验证的浏览器调用提供服务。Session 未激活且没有已保存结果时，Host 等待 Session controller 的正常激活，再重试一次。激活保留正常的 preset 钩子、恢复标记和中断轮次修复；取消会结束调用者的等待并阻止随后调用翻译，不取消共享激活。Bundle 设置选择翻译服务及目标语言；<code>auto</code> 跟随当前界面语言。</p>
+<p><code>CotTranslationPreferences</code> 包含已接受的翻译服务和目标语言。<code>CotTranslationSnapshot</code> 将这些偏好与 translator 当前的 <code>maxTextChars</code> 及可用服务 ID 一起返回。浏览器在注册翻译控件前读取此 Host 快照，本地设置存储不可用时也如此。接受的设置更新及重新连接会刷新这两项值；请求长度限制变化时，展开内容的请求被取消并重新分片。</p>
+<p>GUI 向 Session 作用域的 <code>conversation.chat.reasoning.body</code> single Slot 注册，替换 Chat 的默认条目。两个条目均复用官方 <code>conversation.chat.reasoning.content</code> Factory；翻译包装选择显示文本，自行维护工具栏和视图状态，传入自己的本地化 labels，不重复实现 Markdown 渲染。启用后，GUI 只在展开后翻译完整段落和流式长段落中达到请求长度的前缀，并从当前 Session 恢复已完成结果；本地缓存只优化当前展开区域。未完成的末尾片段保留原文。原文始终可访问。关闭展开内容、切换 Provider 或语言、卸载插件都会取消未完成调用并忽略迟到的结果。Provider 失败时保留原文，必须显式重试；译文从不替换原始 Session 事件或模型输入。</p>
+<!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
+<p><a id="cordis-surface"></a></p>
+<h2 id="cordis-api">Cordis 接口</h2>
+<p>以下接口从源码生成，签名保留源码注释。<a href="../cordis-primer.html#dispatch-modes">查阅事件派发模式</a>，或查看<a href="../cordis-api/inherited.html">框架继承接口</a>。</p>
+<p><a id="ctxcottranslation--cottranslationcontroller"></a></p>
+<h3 id="ctxcottranslation--cottranslationcontroller-1"><code>ctx.cotTranslation</code> — <code>CotTranslationController</code></h3>
+<details class="source-note"><summary>查看接口原文说明</summary><p>Optional reasoning translation delegates Session-bound storage to the translator.</p></details>
+<pre><code>/**
+ * Read accepted translation preferences and the current request limit without sending text.
+ * @param signal - browser query cancellation or Remote contribution withdrawal.
+ * @returns authoritative preferences, eligible routes, and maximum UTF-16 text length per request.
+ */
+@Remote async limits(signal: AbortSignal): Promise&lt;CotTranslationSnapshot&gt;
+
+/**
+ * Translate one displayed fragment through the reader's selected provider.
+ * @param request - original text and Session identity supplied by the Client; provider and explicit
+ * target language match accepted preferences, while auto uses the browser locale.
+ * @param signal - browser cancellation or Remote contribution withdrawal.
+ * @returns translated text; an uncached inactive Session joins ordinary GUI activation before retry.
+ * Failures omit the source and provider response. Cancellation stops this caller's wait, not shared activation.
+ */
+@Remote async translate(request: TranslationRequest, signal: AbortSignal): Promise&lt;string&gt;
+</code></pre>
+<p>Source: <a href="../../../packages/experimental/client-ui-cot-translation/src/index.ts"><code>packages/experimental/client-ui-cot-translation/src/index.ts</code></a></p>
+<p><a id="ctxtranslator--translator"></a></p>
+<h3 id="ctxtranslator--translator-1"><code>ctx.translator</code> — <code>Translator</code></h3>
+<details class="source-note"><summary>查看接口原文说明</summary><p>One Host service with explicit routing, cancellation and quiescent unload.</p></details>
+<pre><code>/**
+ * Inspect eligible native routes without inference; saved results remain readable for unavailable routes.
+ * @param signal - optional caller cancellation, combined with service disposal.
+ * @returns anonymous choices followed by eligible explicitly selected paid routes.
+ */
+async availableProviders(signal?: AbortSignal): Promise&lt;readonly TranslationProvider[]&gt;
+
+/**
+ * Resolve provider and source-language defaults without sending text.
+ * @param request - consumer text, destination and optional routing choices.
+ * @returns a complete specification; exceeding `maxTextChars` throws `TRANSLATION_TEXT_LIMIT`.
+ */
+resolve(request: TranslationRequest): TranslationSpec
+
+/**
+ * Translate one resolved specification; the selected provider receives its text.
+ * @param spec - complete routing and language choices from `resolve()`.
+ * @param signal - optional caller cancellation, combined with service disposal.
+ * @returns translated plain text, durably retained before return when a Session is supplied.
+ * An uncached supplied Session must be active; otherwise rejects with `TRANSLATION_SESSION_INACTIVE` before dispatch.
+ * Rejects provider/storage/limit failures and preserves cancellation reasons.
+ */
+async translate(spec: TranslationSpec, signal?: AbortSignal): Promise&lt;string&gt;
+</code></pre>
+<p>Source: <a href="../../../packages/experimental/translator/src/index.ts"><code>packages/experimental/translator/src/index.ts</code></a></p>
+<!-- END GENERATED cordis-surface -->
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E8%AF%B7%E6%B1%82%E4%B8%8E%E7%BB%93%E6%9E%9C">请求与结果</a></li>
+<li class="h2"><a href="#%E5%A4%B1%E8%B4%A5%E4%B8%8E%E6%95%B0%E6%8D%AE%E5%A4%84%E7%90%86">失败与数据处理</a></li>
+<li class="h2"><a href="#%E6%8C%81%E4%B9%85%E5%8C%96%E7%BF%BB%E8%AF%91">持久化翻译</a></li>
+<li class="h2"><a href="#%E6%80%9D%E8%80%83%E5%86%85%E5%AE%B9%E5%B1%95%E7%A4%BA">思考内容展示</a></li>
+<li class="h2"><a href="#cordis-api">Cordis 接口</a></li>
+<li class="h3"><a href="#ctxcottranslation--cottranslationcontroller-1">ctx.cotTranslation — CotTranslationController</a></li>
+<li class="h3"><a href="#ctxtranslator--translator-1">ctx.translator — Translator</a></li></ul></nav></aside></main>
+</body>
+</html>

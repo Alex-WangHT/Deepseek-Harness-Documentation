@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Office 操作技能由 Office 工具取代 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="office-操作技能由-office-工具取代">Office 操作技能由 Office 工具取代</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-skill-office</code> 不再注册 <code>office-render</code>、<code>office-recalculate</code> 和 <code>office-export-pdf</code> 技能，只注册 <code>office</code> 路由技能，以及 <code>office-docx</code>、<code>office-pptx</code> 和 <code>office-xlsx</code> 编写技能。加载 Office 技能后，模型从下一步起调用 <a href="../../../../../packages/document/tool-office/README.zh.md"><code>office_render</code>、<code>office_convert</code> 和 <code>office_recalculate</code></a>。</p>
+<p>配置变化：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>已删除</th>
+<th>替代</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>skill-office</code> 配置键 <code>node</code> 和 <code>cli</code></td>
+<td>无；Office 工具在 Host 中转换</td>
+</tr>
+<tr>
+<td><code>DSH_BUNDLED_OFFICE_CLI</code> 和 <code>DSH_BUNDLED_OFFICE_NODE</code></td>
+<td>无；不再有组件读取它们</td>
+</tr>
+<tr>
+<td><code>DSH_BUNDLED_PRIMARY_RUNTIME</code></td>
+<td><code>DSH_PRIMARY_RUNTIME</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>skill-office</code> 新增 <code>pythonEnvironment</code>。默认值 <code>'workspace-dependencies'</code> 让 Python 技能调用 <code>load_workspace_dependencies</code>；没有挂载 <code>@deepseek-ai/dsh-tool-workspace-dependencies</code> 的组合必须设为 <code>'user'</code>。<code>DSH_BUNDLED_OFFICE_SKILLS</code> 的删除见 <a href="../office-skill-resources/guide.html">Office 技能资源</a>。</p>
+<p>Office 工具在 Host 进程内用原生 LibreOffice Kit 引擎解析不可信的文档，不受 shell 沙箱和 PTC 权限约束，并具有 Host 用户的权限；输入仍由文件系统后端授权。<code>office-kit</code> 条目新增 <code>outputDirectory</code>（默认 <code>$DSH_HOME/office-kit/outputs</code>）、<code>outputRetentionMs</code> 和 <code>maxOutputStoreBytes</code>。</p>
+<p>Web profile，以及没有 primary runtime 的 SDK profile，会在首次请求上下文和 <code>/</code> 菜单中列出 Office 技能。</p>
+<p>受影响的有：使用已删除技能的用户和提示词，设置了已删除配置键或环境变量的组合和启动器，<code>assetRoot</code> 技能副本，已保存的 <code>standard</code> 或 <code>ptc</code> 预设，依赖 shell 沙箱解析文档的部署，以及固定了首次请求上下文或 <code>/</code> 菜单的测试。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>
+<p>把每个已删除的技能替换为加载 <code>office</code> 并调用对应工具：</p>
+<ul>
+<li><code>office-render</code>：<code>office_render</code>；</li>
+<li><code>office-recalculate</code>：<code>office_recalculate</code>，<code>format</code> 为 <code>"xlsx"</code> 或 <code>"ods"</code>；</li>
+<li><code>office-export-pdf</code>：<code>office_convert</code>，<code>format</code> 为 <code>"pdf"</code>。</li>
+</ul>
+</li>
+<li>
+<p>从 <code>cordis.yml</code>、patch 和 overlay 的所有 <code>skill-office</code> 行中删除 <code>node</code> 和 <code>cli</code>。除非组合挂载了 <code>@deepseek-ai/dsh-tool-workspace-dependencies</code>，否则设置 <code>pythonEnvironment: user</code>。</p>
+</li>
+<li>
+<p>不使用随发行版 bundle、自行挂载 <code>@deepseek-ai/dsh-skill-office</code> 的组合，同时挂载 <code>@deepseek-ai/dsh-office-kit</code> 和 <code>@deepseek-ai/dsh-tool-office</code>。</p>
+</li>
+<li>
+<p>在启动器中不再设置 <code>DSH_BUNDLED_OFFICE_CLI</code> 和 <code>DSH_BUNDLED_OFFICE_NODE</code>，并把 <code>DSH_BUNDLED_PRIMARY_RUNTIME</code> 改名为 <code>DSH_PRIMARY_RUNTIME</code>。Python SDK 优先使用环境中设置或继承的 <code>DSH_PRIMARY_RUNTIME</code>（空值也一样），其次才是下载缓存；要使用缓存，请取消设置该变量。</p>
+</li>
+<li>
+<p>在 <code>assetRoot</code> 引用的副本中，用已安装包 <code>assets/</code> 下的对应目录替换其余四个目录，并删除三个已删除技能的目录。</p>
+</li>
+<li>
+<p>在 Agent 预设编辑器中保存过的 <code>standard</code> 或 <code>ptc</code> 预设会替换随发行版提供的插件列表，因此其 Session 没有 Office 工具。把下面这一行加入已保存的列表，或加入 <code>$DSH_HOME/profiles/&lt;profile&gt;/cordis.patch.yml</code> 中 <code>preset-standard</code> 或 <code>preset-ptc</code> 行的 <code>config.plugins</code>（<code>&lt;profile&gt;</code>：<code>web</code> 或 <code>desktop</code>）：</p>
+<pre><code>- id: tool-office
+  name: '@deepseek-ai/dsh-tool-office'
+</code></pre>
+</li>
+<li>
+<p>需要在沙箱中解析文档的部署不挂载 <code>@deepseek-ai/dsh-tool-office</code>。</p>
+</li>
+<li>
+<p>更新首次请求上下文和 <code>/</code> 菜单的预期结果，使其包含 Office 技能。</p>
+</li>
+<li>
+<p>确认：在 <code>standard</code> 或 <code>ptc</code> 的新 Session 中发送 <code>/office</code>，再另发一条导出 PDF 的请求；该请求会产生一次 <code>office_convert</code> 调用，返回临时 PDF 路径或 <code>unavailable</code> 消息。</p>
+</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

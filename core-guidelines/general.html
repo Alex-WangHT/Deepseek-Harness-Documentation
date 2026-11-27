@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G：通用 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-6">核心开发规范</a></nav><article>
+<h1 id="g通用">G：通用</h1>
+<p>适用于本仓库全部代码以及本准则本身的规则。</p>
+<p><a id="g1"></a></p>
+<h2 id="g1每条规则都按标准格式编写">G.1：每条规则都按标准格式编写</h2>
+<h3 id="原因">原因</h3>
+<p>固定格式让每条规则的要求、理由和适用范围都出现在同一位置。稳定编号让审查无需引述原文即可引用规则。</p>
+<h3 id="反例">反例</h3>
+<pre><code>## Callbacks
+
+Callbacks caused bugs before, so prefer other designs where possible.
+</code></pre>
+<p>没有编号，标题不是祈使句。要求埋在理由里，也没有说明如何发现违规。</p>
+<h3 id="示例">示例</h3>
+<pre><code>&lt;a id="g9"&gt;&lt;/a&gt;
+## G.9: &lt;One imperative sentence&gt;
+
+### Reason
+### Example, bad
+### Example
+### Enforcement
+</code></pre>
+<h3 id="注解">注解</h3>
+<p>一个规则分组是本目录中除 <code>README.md</code> 外、以分组命名的一对双语文件，例如 <code>general.md</code> 和 <code>general.zh.md</code>。其一级标题为 <code>&lt;字母&gt;：&lt;名称&gt;</code>，后接一段说明该分组范围的文字。<code>&lt;字母&gt;</code> 由一个或多个大写字母组成，在各分组之间唯一。<a href="README.html">README.zh.md</a> 列出全部分组和规则；新增规则时在同一变更中把它加入其中。</p>
+<p>一条规则是所属分组文件中的一个二级标题 <code>&lt;字母&gt;.&lt;n&gt;：&lt;标题&gt;</code>。标题前放一个 <code>&lt;a id&gt;</code> 锚点，取值为去掉点号的小写编号。<code>&lt;n&gt;</code> 按添加顺序从 1 开始计数。删除的规则编号不再复用。</p>
+<p>标题是一句陈述要求的祈使句。</p>
+<p>正文是按以下顺序排列的三级标题。<code>原因</code> 和 <code>检查方式</code> 必需。<code>反例</code> 与 <code>示例</code> 至少给出一个。其他标题没有内容时省略。括号中是英文版的标题。</p>
+<ul>
+<li><code>原因</code>（<code>Reason</code>）：规则防止的缺陷或代价。</li>
+<li><code>反例</code>（<code>Example, bad</code>）：一处违规。</li>
+<li><code>示例</code>（<code>Example</code>）：同一场景下合规的代码。</li>
+<li><code>替代方案</code>（<code>Alternative</code>）：被禁止的写法应替换成什么。</li>
+<li><code>例外</code>（<code>Exception</code>）：规则不覆盖的情形。</li>
+<li><code>注解</code>（<code>Note</code>）：定义与细节。</li>
+<li><code>检查方式</code>（<code>Enforcement</code>）：拒绝违规的检查，或审查者需要标记的情形。</li>
+</ul>
+<p>句子简短直接。</p>
+<h3 id="检查方式">检查方式</h3>
+<p>审查：标记偏离此格式的规则。<code>verify-translation-pairing</code> 拒绝两种语言版本结构不一致的分组文件。</p>
+<p><a id="g2"></a></p>
+<h2 id="g2避免在公共接口参数中使用回调">G.2：避免在公共接口参数中使用回调</h2>
+<h3 id="原因-1">原因</h3>
+<ul>
+<li>难以阅读和推理。回调参数的类型没有说明被调用方何时调用它、调用几次，以及它抛异常时会怎样。</li>
+<li>无法序列化。函数无法跨越进程边界，因此这样的接口不能作为 <code>@Remote</code> 方法或 SDK 方法。</li>
+</ul>
+<h3 id="反例-1">反例</h3>
+<pre><code>export interface UploadProgress { readonly loaded: number; readonly total?: number }
+
+/** Upload `data`; `onProgress` runs for each chunk. */
+export declare function upload(
+  data: Uint8Array,
+  onProgress?: (progress: UploadProgress) =&gt; void,
+): Promise&lt;string&gt;
+</code></pre>
+<p><code>onProgress</code> 会不会在 promise 落定后运行？它抛异常时会怎样？签名没有说明。</p>
+<h3 id="示例-1">示例</h3>
+<pre><code>export type UploadEvent =
+  | { readonly type: 'progress'; readonly loaded: number; readonly total?: number }
+  | { readonly type: 'done'; readonly fileId: string }
+
+/**
+ * Upload `data`. Yields one `progress` per chunk, then one `done`.
+ * A failure rejects the next read; leaving the loop cancels the upload.
+ */
+export declare function upload(data: Uint8Array): AsyncIterable&lt;UploadEvent&gt;
+</code></pre>
+<p>顺序、失败和取消都遵循迭代协议。调用方的异常留在调用方自己的循环里。</p>
+<h3 id="替代方案">替代方案</h3>
+<ul>
+<li>单个结果：返回 <code>Promise</code>。</li>
+<li>中间结果，例如后续步骤之前创建的子项 id：把操作拆成由调用方按顺序发起的多次调用。</li>
+<li>一系列值：返回 <code>AsyncIterable</code>。</li>
+<li>面向任意数量监听器的通知：发出类型化 Cordis 事件，由消费方通过 <code>ctx.on()</code> 订阅。</li>
+<li>可替换的策略或工厂：声明一个由提供方实现的 Cordis 服务。</li>
+</ul>
+<h3 id="例外">例外</h3>
+<ul>
+<li>事件处理函数：调用方为接收事件而注册的函数或对象，例如 <code>ctx.on()</code> 的监听器（注册返回其 disposer），以及客户端组件的事件 prop，例如 <code>onClick</code>。传给处理函数的 waterfall <code>next()</code> 属于处理函数签名的一部分。</li>
+<li>被调用方在调用返回或其 promise 落定之前就已调用完毕、异常会传回调用方、且不会保留的函数，例如比较函数或在锁内运行的任务。</li>
+</ul>
+<h3 id="注解-1">注解</h3>
+<p>公共接口指包入口导出、Cordis 服务方法、<code>@Remote</code> 方法或 SDK 方法。</p>
+<h3 id="检查方式-1">检查方式</h3>
+<p>审查：在新增或修改的公共接口中，标记任何不属于例外的函数类型参数，或选项参数中的函数类型字段。</p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#g1%E6%AF%8F%E6%9D%A1%E8%A7%84%E5%88%99%E9%83%BD%E6%8C%89%E6%A0%87%E5%87%86%E6%A0%BC%E5%BC%8F%E7%BC%96%E5%86%99">G.1：每条规则都按标准格式编写</a></li>
+<li class="h3"><a href="#%E5%8E%9F%E5%9B%A0">原因</a></li>
+<li class="h3"><a href="#%E5%8F%8D%E4%BE%8B">反例</a></li>
+<li class="h3"><a href="#%E7%A4%BA%E4%BE%8B">示例</a></li>
+<li class="h3"><a href="#%E6%B3%A8%E8%A7%A3">注解</a></li>
+<li class="h3"><a href="#%E6%A3%80%E6%9F%A5%E6%96%B9%E5%BC%8F">检查方式</a></li>
+<li class="h2"><a href="#g2%E9%81%BF%E5%85%8D%E5%9C%A8%E5%85%AC%E5%85%B1%E6%8E%A5%E5%8F%A3%E5%8F%82%E6%95%B0%E4%B8%AD%E4%BD%BF%E7%94%A8%E5%9B%9E%E8%B0%83">G.2：避免在公共接口参数中使用回调</a></li>
+<li class="h3"><a href="#%E5%8E%9F%E5%9B%A0-1">原因</a></li>
+<li class="h3"><a href="#%E5%8F%8D%E4%BE%8B-1">反例</a></li>
+<li class="h3"><a href="#%E7%A4%BA%E4%BE%8B-1">示例</a></li>
+<li class="h3"><a href="#%E6%9B%BF%E4%BB%A3%E6%96%B9%E6%A1%88">替代方案</a></li>
+<li class="h3"><a href="#%E4%BE%8B%E5%A4%96">例外</a></li>
+<li class="h3"><a href="#%E6%B3%A8%E8%A7%A3-1">注解</a></li>
+<li class="h3"><a href="#%E6%A3%80%E6%9F%A5%E6%96%B9%E5%BC%8F-1">检查方式</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从会话菜单选择 Team 模式 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="从会话菜单选择-team-模式">从会话菜单选择 Team 模式</h1>
+<h2 id="变更">变更</h2>
+<p><code>/team on</code> 和 <code>/team off</code> 不再注册。根会话的<strong>使用智能体团队</strong>开关直接调用 <code>remote.agentTeams.setEnabled</code>。保存的选择、任务保留以及仅允许根会话修改的授权规则不变。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在根会话的模型与推理等级菜单中打开或关闭<strong>使用智能体团队</strong>。</li>
+<li>执行该命令的插件改为调用 <code>ctx.agentTeams.setEnabled(rootAgent, enabled)</code>；浏览器客户端调用 <code>remote.agentTeams.setEnabled(rootSessionId, enabled)</code>。</li>
+<li>重新加载 Session，确认开关反映已保存的选择。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

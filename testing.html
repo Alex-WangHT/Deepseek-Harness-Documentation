@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>测试策略 · DeepSeek Harness</title>
+<link rel="stylesheet" href="help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="index.html">开发帮助</a><a href="index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="index.html">开发帮助</a><span aria-hidden="true">/</span><a href="index.html#category-1">开发与架构</a></nav><article>
+<h1 id="测试策略">测试策略</h1>
+<p>本文说明本仓库的分层测试方式，以及保持绿色测试套件有意义的规则。命令见根目录 <a href="../../AGENTS.md">AGENTS.md</a>；相关 Agent Note 承载设计动机。</p>
+<h2 id="层级">层级</h2>
+<ul>
+<li><strong>单元测试</strong>（<code>pnpm run test</code>）：vitest 运行包和示例各自的 <code>tests/**</code> 目录下的测试，以及匹配 <code>scripts/**/*.spec.ts</code> 的仓库脚本测试；测试文件与其所覆盖的代码区域放在一起。每个注册表都有一个 HMR（热模块替换）安全测试（对向该注册表贡献内容的 fiber 执行 dispose（资源释放），并断言清理完成）。优先覆盖边界情况、错误路径、事件顺序、并发竞态，以及针对约定回归的永久测试（见 <code>packages/core/agent-loop/tests/contract-regressions.spec.ts</code>）。</li>
+<li><strong>覆盖率门禁</strong>（<code>pnpm run test:coverage</code>）：门禁级运行，对 <code>packages/*/*/src</code> 按文件 100% 覆盖。未覆盖的行往往是门禁正确标记出的死代码（应删除），而非需要补写的测试。行覆盖率是必要条件，但永远不是充分条件：它证明行被执行过，不证明功能按交付预期工作。<code>packages/shell/pwsh-local/src</code> 的按文件 100% 覆盖需要真实的 <code>pwsh</code>：缺少它时其执行器套件会自动跳过，<code>vitest.config.ts</code> 会豁免该文件以使无 pwsh 的主机保持绿色，而 CI runner 自带 pwsh，仍按完整标准执行门禁。</li>
+<li><strong>真实 API e2e</strong>（<code>pnpm run test:e2e</code>）：带密钥测试调用真实提供方 API，包括 DeepSeek 模型以及各提供方特有的冒烟测试；这些测试各自由自己的密钥控制，缺少密钥时套件会自动跳过，使 keyless CI 保持绿色（<a href="../../.agents/notes/implemented/testing/2026-06-19-real-api-e2e-ci.zh.md">真实 API e2e Agent Note</a>）。</li>
+<li><strong>所属位置的预期输出</strong>（<code>pnpm run test:expected</code>）：无录制会话往返的无密钥组装 CLI/进程预期。驱动使用 <code>*.expected.e2e.ts</code>，并与 <code>tests/expected/</code> 同属一处；CI 针对构建产物运行。包/脚本预期使用 <code>test</code>，浏览器预期使用 <code>test:web</code>。</li>
+<li><strong>性能基准</strong>（<code>pnpm run test:bench</code>；必需的 Linux PR gate <code>node 24 / benchmarks 1/2</code> 与 <code>2/2</code>）：<code>benchmarks/</code> 按用户路径组织门禁。它先构建 library 和 worker；被计时代码在纯 Node 下运行，不使用 TSX。合成输入执行耗时、堆和缩放预算；包内 <code>.perf.ts</code> 保留为诊断（<a href="../../.agents/notes/implemented/testing/2026-09-04-session-open-performance-gate.zh.md">规则</a>）。</li>
+<li><strong>快照</strong>（<code>pnpm run test:snapshot</code>）：顶层场景数值最高的已录制 parent generation 同时提供用户输入和模型回放，并作为持久化结果的预期值。parent 文件名是 <code>session[.vN].jsonl</code>；child 角色使用 <code>session.&lt;ordinal&gt;[.vN].jsonl</code>；v0 省略 <code>.v0</code>，正版本必须使用小写 <code>.vN</code>，且每个文件名必须与其 header 一致。进程级场景都通过 <code>dsh</code> 启动：headless 负责一次性行为，SDK 负责持久控制，ACP 负责自动化协议行为，Web 在同一 Session 旁保留浏览器与 ARIA 证据。<code>snapshot.yml</code> 声明 profile、组合与请求头类别、录制策略、例外回放或输入元数据以及 workspace 事实。带类型的 token 保留父子身份关系；只有请求头 pin 拥有 prompt/schema sidecar。变更 workspace 的场景会独立比较完整的 <code>workspace.expected/</code> 目录，record 与 refresh 绝不改写该目录。当模型 transcript（文本记录）变化时使用 <code>test:snapshot:record</code>，回放输入仍有效时使用 <code>test:snapshot:refresh</code>；请审查所有结果差异。</li>
+<li><strong>Web 浏览器快照</strong>（<code>pnpm run test:web</code>；必需的 Linux PR（Pull Request）门禁）：命令先构建插件 CSS，再用 Chromium 比较 <code>snapshots/web/</code> 下全部会话驱动输出和 <code>apps/web/tests/expected/</code> 下全部纯 UI 输出；模型与推理强度选择场景还在 WebKit 中运行。CI 强制只读的 <code>DSH_SNAPSHOT=replay</code>；record/refresh 留在本地，每处 diff 都须评审（<a href="../../.agents/notes/implemented/testing/2026-07-24-web-gui-browser-e2e-lane.zh.md">web 车道</a>、<a href="../../scripts/run-web-snapshots.ts">CI 说明</a>）。</li>
+</ul>
+<p>Session fixture 保留 header 与 payload，但省略正文 seq/time envelope；replay 会合成这些 envelope。Replay、record 与 refresh 会选择每个 parent/child 角色的最高 generation。当前 fixture 在文件名与 header 中使用<a href="session-format-status.html">写入格式</a>，每个事件一行，并嵌入紧凑 Assistant stream。历史 fixture 保留其已发布表示；显式 <code>sessionFormat</code> 所有者保留迁移覆盖。按照<a href="cookbook/adding-a-session-format-version.html#snapshot-successors">格式版本实操手册</a>添加后继代际，不改动前代。</p>
+<h2 id="spec-如何被执行">spec 如何被执行</h2>
+<p>fork 出的 worker 会同时运行多个 spec 文件，coverage gate 会拆成<a href="../../scripts/coverage-partitions.ts">并发的 partition</a>，与同一个 job 中的其它 gate 并排运行，而自托管 runner 共用同一台宿主机和同一个卷。被隔离的只有进程：端口、可预测路径、外部命名空间和继承而来的子进程都不隔离。为每个占用的资源负责到 teardown。只在单独运行时通过的 spec 存在测试缺陷，而非 runner 不稳定。<a href="../../.agents/skills/dsh-ci-test-reliability/SKILL.md">dsh-ci-test-reliability</a> 负责资源分配、状态恢复、同步、超时预算、平台差异与 teardown 规则；它的 <a href="../../.agents/skills/dsh-ci-test-reliability/references/ci-flake-diagnosis.md">flake 诊断流程</a>用于归类已经存在的概率性失败。 <a href="../../scripts/coverage-fork-diagnostics.ts">fork 意外退出</a>时会报告 PID、文件、退出码和信号。</p>
+<h2 id="带密钥策略推理inference在这里很便宜">带密钥策略：推理（inference）在这里很便宜</h2>
+<p>我们是 DeepSeek，不要吝惜真实 API 测试。无密钥测试只能证明底层通路；只有带密钥运行才能证明 agent（智能体）能对接真实模型正常工作。覆盖文件写入提示词、包含多个轮次的对话、工具使用和流中取消。价值最高的是<strong>冒烟测试</strong>：启动已交付的 <code>dsh</code> profile、发送一条提示词，并检查外部世界；它们能捕获「单元测试全绿、产品却坏了」这一类 mock 无法发现的问题（<a href="postmortem/0001-acp-default-export-drops-inject.html">事故复盘 0001</a>）。自动跳过让无密钥 CI 和无密钥贡献者不受阻塞；它不是成本信号。Profile 级集成测试位于 <code>apps/cli/tests/profiles/</code>；包专属组合留在对应包的测试目录中。</p>
+<h2 id="优先使用真实实现而非-mock">优先使用真实实现而非 mock</h2>
+<p>只 mock 开销高或不确定的边界（LLM（大语言模型）适配器、网络、时钟）；下游一切保持真实。手写替身只能证明桥接层在搬运字节，不能证明交付的工具行为符合断言。桥接工具调用测试把真实的工具注册表与执行管线保留在脚本化 mock 模型下游：<code>makeBridgeHarness()</code>（packages/acp/acp/tests/harness.ts）挂载 agent loop、会话存储、工具注册表与 JSONL 持久化，唯一 mock 是脚本化 <code>MockAdapter</code>。</p>
+<p>恢复测试按步骤区分分片前与分片后的失败，并证明失败分片不会派生出消息或工具副作用。覆盖耗尽、取消、策略组合、持久化、状态、协议计数、会关闭传输的空闲超时，以及交付的 Loader 组合。</p>
+<h2 id="验证外部世界而非自我报告">验证外部世界，而非自我报告</h2>
+<p>e2e 断言应重新运行命令或从外部重新读取文件；对 agent 自身输出做关键词探测会让作弊的 agent 通过。断言未修改的文件逐字节一致。e2e 测试自行管理资源：在测试中创建 harness，在 <code>afterEach</code> 中 dispose（即使失败/重试/超时也要释放）；共享 fixture 放在普通的 <code>tests/harness.ts</code> 中，绝不放在另一个 <code>*.e2e.ts</code> 中（导入一个 spec 会重新注册其 <code>describe</code>，导致真实 API 调用重复执行）。</p>
+<h2 id="测试真实入口路径">测试真实入口路径</h2>
+<ul>
+<li>产品可见的插件必须有一个非单元的真实组合测试。手动构建的 <code>ctx.plugin(...)</code> 套件不够：通过 Loader 和 app/process 启动仅用于测试的 <code>cordis.yml</code>，只 mock 外部服务或非确定性输入，断言模型可见的请求/日志、持久状态或用户可见输出。不要把 opt-in 选项混入交付默认值。</li>
+<li>一个守卫只有在回归能让它失败时才有效。对于没有 <code>inject</code> 的插件（bundle/组合插件），Loader 冒烟测试在默认导出替换必需的具名导出时仍然绿着——需要添加显式的 <code>expect('default' in mod).toBe(false)</code> 加 <code>unwrapExports</code> 往返断言，并证明它有效：引入回归、观察变红、回退。</li>
+<li>「真实入口路径」指已发布的产物：包的 <code>bin</code> 所运行的是构建后的 <code>lib/bin.js</code>，并由普通 <code>node</code> 执行，从而暴露 tsx 会掩盖的失败（结算竞态、模块解析、被吞掉的加载失败）。同样的规则适用于非 index 运行时入口（Node 程序 bootstrap <code>lib/process.js</code>），也适用于多个 bundle 共享的单例模块（<code>packages/sdk/server/tests/built-scope-carrier.e2e.ts</code>）。保持构建产物冒烟测试绿色（<code>packages/examples/*/tests/built-bin.e2e.ts</code>、<code>packages/ptc-runtime/ptc-runtime-node/tests/built-lib.e2e.ts</code>），并断言真正缺失的配置以非零状态退出。</li>
+</ul>
+<h2 id="测试解析仅限源码">测试解析：仅限源码</h2>
+<ul>
+<li>每个 vitest 配置都将 vite-tsconfig-paths 指向 <code>tsconfig.base.json</code>；工作区包的裸导入解析到 <code>src</code>（<a href="development.html#typescript-project-layout">布局</a>），绝不会经由包的 <code>exports</code> 解析到构建后的 <code>lib/</code>，因为其中的陈旧产物会加载第二份模块单例。构建产物只在显式指定时使用：以 <code>lib</code> 模式运行的子进程，以及下文的构建产物冒烟测试。</li>
+</ul>
+<h2 id="测试子进程启动模式">测试子进程启动模式</h2>
+<ul>
+<li>CI 与已有构建产物的测试通道通过共享双模式启动器，从构建后的 <code>lib/</code> 运行每个 profile 或 Cordis 配置子进程。不要为这些子进程手写 <code>--import tsx</code>。</li>
+<li>不加载 Cordis 的协议与操作系统 fixture 直接通过 Node 运行使用可擦除语法的 <code>.ts</code> 文件，不经过 tsx 或根路径映射。</li>
+<li>只有测试对象本身是源码路径解析时，才可以选择 <code>src</code>；在测试中写明这一约定。</li>
+</ul>
+<h2 id="何时需要快照测试">何时需要快照测试</h2>
+<p>每项非平凡的模型可见、协议可见或人类可见变更，都在同一 PR 中添加或更新无密钥录制会话场景；包级、e2e、仅 mock 和 PR 理由证据不能取代组装后的 transcript。Headless、SDK、ACP 和 Web 录制分别位于 <code>snapshots/session/</code>、<code>snapshots/sdk/</code>、<code>snapshots/acp/</code> 和 <code>snapshots/web/</code>；Web 渲染可以显式借用另一个场景的规范会话。不由录制会话驱动的预期输出保留在所属应用、包或脚本的 <code>tests/expected/</code> 下，并且不使用 <code>*.snapshot.ts</code> 后缀。<a href="../../packages/test-support/session-snapshot/README.zh.md"><code>dsh-session-snapshot</code></a> 拥有共享存储规则和 profile 适配器。Agent loop、会话生命周期和 <code>SessionEventMap</code> 变更应更新两个 SDK 投影：<code>snapshots/sdk/</code> 拥有 TypeScript，<a href="../../.github/workflows/ci-master.yml">Python 运行时 CI</a> 拥有 <code>scripts/snapshots/python-sdk-single-exe/</code>。新增 capability seam、生命周期或 transcript 变体应在计划阶段列出每个必需层级。</p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%B1%82%E7%BA%A7">层级</a></li>
+<li class="h2"><a href="#spec-%E5%A6%82%E4%BD%95%E8%A2%AB%E6%89%A7%E8%A1%8C">spec 如何被执行</a></li>
+<li class="h2"><a href="#%E5%B8%A6%E5%AF%86%E9%92%A5%E7%AD%96%E7%95%A5%E6%8E%A8%E7%90%86inference%E5%9C%A8%E8%BF%99%E9%87%8C%E5%BE%88%E4%BE%BF%E5%AE%9C">带密钥策略：推理（inference）在这里很便宜</a></li>
+<li class="h2"><a href="#%E4%BC%98%E5%85%88%E4%BD%BF%E7%94%A8%E7%9C%9F%E5%AE%9E%E5%AE%9E%E7%8E%B0%E8%80%8C%E9%9D%9E-mock">优先使用真实实现而非 mock</a></li>
+<li class="h2"><a href="#%E9%AA%8C%E8%AF%81%E5%A4%96%E9%83%A8%E4%B8%96%E7%95%8C%E8%80%8C%E9%9D%9E%E8%87%AA%E6%88%91%E6%8A%A5%E5%91%8A">验证外部世界，而非自我报告</a></li>
+<li class="h2"><a href="#%E6%B5%8B%E8%AF%95%E7%9C%9F%E5%AE%9E%E5%85%A5%E5%8F%A3%E8%B7%AF%E5%BE%84">测试真实入口路径</a></li>
+<li class="h2"><a href="#%E6%B5%8B%E8%AF%95%E8%A7%A3%E6%9E%90%E4%BB%85%E9%99%90%E6%BA%90%E7%A0%81">测试解析：仅限源码</a></li>
+<li class="h2"><a href="#%E6%B5%8B%E8%AF%95%E5%AD%90%E8%BF%9B%E7%A8%8B%E5%90%AF%E5%8A%A8%E6%A8%A1%E5%BC%8F">测试子进程启动模式</a></li>
+<li class="h2"><a href="#%E4%BD%95%E6%97%B6%E9%9C%80%E8%A6%81%E5%BF%AB%E7%85%A7%E6%B5%8B%E8%AF%95">何时需要快照测试</a></li></ul></nav></aside></main>
+</body>
+</html>

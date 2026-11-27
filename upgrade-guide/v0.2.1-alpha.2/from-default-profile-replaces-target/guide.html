@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>--from-default-profile 会替换已存在的 profile · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="--from-default-profile-会替换已存在的-profile"><code>--from-default-profile</code> 会替换已存在的 profile</h1>
+<h2 id="变更">变更</h2>
+<p>此前目标 profile 已存在时，<code>dsh --profile &lt;name&gt; --from-default-profile &lt;template&gt;</code> 会以 <code>profile "&lt;name&gt;" already exists</code> 失败，残留的目标目录也会被拒绝。现在每次执行都会用模板的全新副本替换目标目录，然后启动它；带配置 dump flag 时则打印组合结果。原有目录会被删除，包括 <code>package.json</code> 中的依赖、已安装的 <code>node_modules</code> 和 <code>cordis.patch.yml</code>。任何大小写形式的随附 profile 名称仍不能作为目标。</p>
+<p>受影响的是在脚本或快捷方式中重复执行该命令（例如 <code>dsh rescue --from-default-profile web</code>），并期望后续执行保留该 profile 插件或 patch 的用户。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>要在不重置的情况下启动已存在的 profile，去掉该选项：运行 <code>dsh rescue</code>，而不是 <code>dsh rescue --from-default-profile web</code>。</li>
+<li>要在重置后保留本地修改，先复制 <code>$DSH_HOME/profiles/&lt;name&gt;/cordis.patch.yml</code>，执行命令后用 <code>dsh plugin --profile &lt;name&gt; add &lt;package&gt;</code> 重新安装该 profile 的插件，再恢复该 patch。</li>
+<li>确认迁移结果：执行 <code>dsh rescue --from-default-profile web --help</code> 后，<code>$DSH_HOME/profiles/rescue/package.json</code> 中没有任何依赖。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

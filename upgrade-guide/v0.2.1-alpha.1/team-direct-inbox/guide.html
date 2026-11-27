@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Teams 消息使用目标收件箱 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="agent-teams-消息使用目标收件箱">Agent Teams 消息使用目标收件箱</h1>
+<h2 id="变更">变更</h2>
+<p>实验性 Agent Teams 插件将新消息直接发送到目标 Agent 收件箱，不再保留独立的 Team 邮箱。<code>send_message</code> 仅返回 <code>{ "sent": true }</code>，不暴露消息 ID，也不返回 <code>accepted</code> 或 <code>queued</code> 状态。接收成功不表示模型已处理消息，也不保证同步刷新到存储。失败的发送不会保留以供重试，显式重发也不会去重。</p>
+<p>配置键 <code>maxPendingMessagesPerMember</code> 已移除。历史 <code>team/message/queued</code> 和 <code>team/message/delivered</code> 记录仍可读取，但升级前尚未投递的排队消息永远不会被派发。成员名单与任务状态仍然持久保存。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>升级前，让待投递的 Team 消息完成投递，并确认目标已收到。升级后，显式重发仍需处理的未投递消息；先检查目标历史，避免重复。不要编辑历史 Session 记录。</li>
+<li>从 <code>cordis.yml</code> 或覆盖配置中 <code>@deepseek-ai/dsh-experimental-agent-team</code> 插件的配置移除 <code>maxPendingMessagesPerMember</code>。没有替代的 Team 队列限制；<code>maxMessageBytes</code> 仍限制包含发送者标识的完整消息大小。</li>
+<li>更新所有读取 <code>send_message</code> 结果的调用方，改为读取 <code>sent</code> 而非消息 ID 或投递状态，并显式处理发送错误。不要把发送成功视为目标工作已完成。<code>ctx.agentTeams.sendMessage()</code> 服务仍返回 <code>messageId</code>。</li>
+<li>启动启用 Team 的 profile，向其他成员发送消息，确认工具返回 <code>{ "sent": true }</code> 且目标收到消息。投递语义参见<a href="../../../../../packages/team/agent-team/README.zh.md#use-this-package">包参考</a>。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

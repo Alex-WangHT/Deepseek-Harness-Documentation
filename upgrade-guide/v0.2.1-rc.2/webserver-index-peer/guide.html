@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebServer 渲染 index 需要传入 Peer · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="webserver-渲染-index-需要传入-peer">WebServer 渲染 index 需要传入 Peer</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-host-webserver</code> 中 <code>ctx.webServer</code> 的 <code>renderIndex(html)</code> 与 <code>collectIndexInjections()</code> 不接收 Peer，每个 index 携带的都是 owner 的访问快照。现在它们改为 <code>renderIndex(html, peer)</code> 与 <code>collectIndexInjections(peer)</code>，<code>webserver/index-inject</code> 事件以第二个参数传入同一个 Peer，index 中的 remote-access 快照因此属于该 Peer。调用这两个方法的代码会在编译时报错；只读取表格的监听方不受影响。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>每处 <code>ctx.webServer.renderIndex(html)</code> 与 <code>ctx.webServer.collectIndexInjections()</code> 调用都传入页面所代表的 Peer。提供给 owner 浏览器的页面传入 <code>ctx.connection.browserPeer</code>。</li>
+<li>自行 emit <code>webserver/index-inject</code> 的测试在表格之后传入一个 Peer：<code>ctx.emit('webserver/index-inject', table, peer)</code>。</li>
+<li>运行 TypeScript 构建，确认这两个方法的调用都不再报缺少参数。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

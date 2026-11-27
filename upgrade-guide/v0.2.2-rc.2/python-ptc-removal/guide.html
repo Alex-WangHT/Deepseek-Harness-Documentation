@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>移除 Python PTC · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="移除-python-ptc">移除 Python PTC</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-experimental-ptc-runtime-python</code> 不再发布，也不再包含于本仓库。选择该包的自定义组合必须迁移到 <a href="../../../../../packages/ptc-runtime/ptc-runtime-node/README.zh.md"><code>@deepseek-ai/dsh-ptc-runtime-node</code></a>。已发布 profile 已经选择 Node 提供方。<code>dsh-tool-executor-ptc</code> 也移除了对报告 <code>language: 'python'</code> 的外部 <code>PtcRuntime</code> 提供方的支持：通过已选中的执行器组装提示词、执行程序，或使用非 TypeScript 提供方创建 <code>/run-code</code> 工具，会以 <code>ToolContextUnavailableError</code> / <code>TOOL_CONTEXT_UNAVAILABLE</code> 失败。该包不再导出 <code>jsonSchemaToPy</code> 或 <code>renderToolsSdkPy</code>。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在选择 Python 提供方的 <code>cordis.yml</code> 或 profile patch 中，将对应行的 <code>name</code> 替换为 <code>@deepseek-ai/dsh-ptc-runtime-node</code>。移除该行的 Python 运行时 <code>config</code>；如有需要，单独配置 Node 限制。除了 <code>sandbox</code> 和 <code>sandboxPolicy</code>，Node 还需要 <code>fs</code> 与 <code>subprocess</code>。复用已有提供方；本地组合若缺少它们，在同一执行环境中挂载 <code>@deepseek-ai/dsh-fs-local</code> 与 <code>@deepseek-ai/dsh-subprocess-local</code>。</li>
+<li>替换任何外部 Python PTC 提供方，移除 <code>jsonSchemaToPy</code> 与 <code>renderToolsSdkPy</code> 导入。需要渲染 SDK 时使用 TypeScript 的 <code>renderToolsSdk</code> API。<code>dsh-ptc-runtime</code> 将 <code>PORTABLE_RESERVED_WORDS</code> 替换为 <code>RESERVED_BINDING_WORDS</code>，并移除 <code>DUNDER_MEMBER</code>；删除 Python 专属的绑定命名检查。</li>
+<li>将 Python <code>run_code</code> 程序改写为 TypeScript。如需每次调用都使用全新执行环境，设置 <code>config.executionMode: per-call</code>；参见 <a href="../../../../../packages/ptc-runtime/ptc-runtime-node/README.zh.md">Node 运行时配置</a>。</li>
+<li>如果仍需使用相关工作流，重新启用仅因 Python 提供方而禁用的 <code>workflow-ptc</code>、<code>tool-workflow</code>，以及此前启用过的 <code>tool-ralph</code> 行。</li>
+<li>为受影响的 profile 添加 <code>--dump-config</code> 并运行，确认其 PTC 运行时行选择 <code>@deepseek-ai/dsh-ptc-runtime-node</code>，且不再保留 Python 提供方行。运行一个 PTC 任务并确认其 TypeScript 程序完成。</li>
+</ol>
+<p><code>python/sdk</code> 中的 Harness Python 客户端、其打包运行时 wheel，以及其他工具使用的 Python 环境均不受影响。已有 Session 日志保留其记录的输出。</p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

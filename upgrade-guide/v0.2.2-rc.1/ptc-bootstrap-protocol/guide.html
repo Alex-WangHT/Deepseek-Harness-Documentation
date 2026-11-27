@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Node PTC bootstrap 协议版本 3 与 scoped-repl 格式 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="node-ptc-bootstrap-协议版本-3-与-scoped-repl-格式">Node PTC bootstrap 协议版本 3 与 scoped-repl 格式</h1>
+<h2 id="变更">变更</h2>
+<p>Node PTC Host 要求 bootstrap 协议版本从 2 升至 3。它会在派发程序前拒绝旧 bootstrap，并报告 <code>bootstrap protocol mismatch; upgrade launch.bootstrapPath with the host</code>。这影响所有执行模式下自定义 <code>launch.bootstrapPath</code> 的部署，包括使用 <code>node-script</code> 启动、设置了 <code>launch.bootstrapPath</code> 和 <code>launch.bootstrapHash</code> 的 <code>@deepseek-ai/dsh-ssh</code> 宿主。DSH 内置 bootstrap 随 Host 更新，无需修改配置。</p>
+<p>版本 3 为每个新环境携带可选的 <code>ProgramBootData.initialization</code> 源码。bootstrap 安装本次绑定后独立执行初始化，随后等待 Host 对 <code>initialized()</code> RPC 的确认，再次检查取消状态后才执行模型程序。初始化失败会丢弃环境并阻止模型代码执行。Node 提供方仅在 <code>persistent-in-memory</code> 模式下支持注册初始化程序。</p>
+<p>版本 3 还携带 <code>ProgramBootData.discardCompletion</code>，用于在 JSON 校验和序列化前丢弃完成值。bootstrap 提供 <code>inspect</code>，并通过 <code>HostMethods.image(id)</code> 按输出顺序发送选中的图片。自定义 bootstrap 必须同时支持这些字段、方法和环境初始化。</p>
+<p>版本 3 还新增了 <code>scoped-repl</code> 程序格式。<code>@deepseek-ai/dsh-ptc-runtime</code> 的 <code>PtcProgramFormat</code> 新增 <code>'scoped-repl'</code>；<code>@deepseek-ai/dsh-ptc-runtime-node</code> 在 <code>executionMode: persistent-in-memory</code> 下设置 <code>replScoped: true</code> 时，<code>PtcRuntime.programFormat</code> 报告这个值。对这个联合类型做穷尽匹配的代码，处理新值之前无法通过编译。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>如果 Node PTC 配置设置了 <code>launch.bootstrapPath</code>，请在其执行环境中部署匹配版本的 <code>@deepseek-ai/dsh-ptc-runtime-node</code>。使用包内构建产物 <code>lib/process.js</code>，或默认采用 REPL 的 <code>lib/persistent-process.js</code>，并保留其依赖。Host 与 bootstrap 版本必须匹配；只修改声明的版本号并不够。</li>
+<li>将 <code>launch.bootstrapPath</code> 指向匹配的入口并重启提供方。使用 <code>node-script</code> 启动的 <code>@deepseek-ai/dsh-ssh</code>：把新的 bootstrap 复制到远端的 <code>launch.bootstrapPath</code>，并把 <code>launch.bootstrapHash</code> 设为它的小写 SHA-256，例如用 <code>sha256sum</code> 计算。本地部署若不需要自定义 bootstrap，可以移除此覆盖项以使用安装默认值。<a href="../../../../../packages/ptc-runtime/ptc-runtime-node/README.zh.md#persistent-repl">Node 运行时文档</a>说明状态保留和远程启动方式。</li>
+<li>在按 <code>PtcProgramFormat</code> 分支或以它为键的地方处理 <code>'scoped-repl'</code>。<code>scoped-repl</code> 程序是 REPL 语句，最后一条表达式就是结果；不支持顶层 <code>return</code>，末尾的 Promise 不会被等待。</li>
+<li>在每种已配置的执行模式中运行一个程序，确认正常完成且没有协议错误。使用 <code>registerEnvironmentInitializer(program)</code> 的消费方还须验证：初始化在每个新环境中只执行一次，且初始化出错时模型程序不会产生效果。再对使用 <code>PtcProgramFormat</code> 的代码做类型检查。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

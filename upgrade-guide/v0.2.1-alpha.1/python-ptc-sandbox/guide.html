@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python PTC 应用共享文件沙箱 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="python-ptc-应用共享文件沙箱">Python PTC 应用共享文件沙箱</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-experimental-ptc-runtime-python</code> 需要 <code>sandbox</code> 和 <code>sandboxPolicy</code>。此前，直接 Python 文件操作不受约束，提供方拒绝显式 <code>sandboxPolicy</code> 输入。现在，它为每个程序应用共享策略，并通过 <code>PtcRunResult.sandbox</code> 报告约束情况。无法建立约束时，受限运行以 <code>sandbox-unavailable</code> 失败。</p>
+<p>这影响选择 Python 运行时的自定义组合。已发布 profile 继续使用 Node 运行时。Python 仍限于本地 macOS 或 Linux；其配置的资源预算保持不变，仍不支持单次 timeout 覆盖。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在选择 Python 运行时的 <code>cordis.yml</code> 或 profile patch 中，保留已有共享沙箱服务。若尚未提供，挂载 <code>@deepseek-ai/dsh-sandbox-local</code> 和 <code>@deepseek-ai/dsh-sandbox-policy</code>，以及后者所需的 <code>@deepseek-ai/dsh-session-projection</code> 服务。参见 Python 运行时要求（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.1-alpha.2/packages/experimental/ptc-runtime-python/README.md#use-this-package">English</a>, <a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.1-alpha.2/packages/experimental/ptc-runtime-python/README.zh.md#use-this-package">中文</a>）。</li>
+<li>为无 Agent 调用设置共享 <code>sandbox-policy</code> 行的 <code>mode</code> 和 <code>workspaceRoot</code>。默认模式是 <code>read-only</code>；<code>workspace-write</code> 允许工作区写入。PTC 工具调用使用 Session 的已解析策略和目录。不要新增 Python 专用沙箱设置。</li>
+<li>直接服务调用方使用 <code>runtime.run(runtime.resolve(request))</code>；仅在需要显式覆盖时传入可信 <code>sandboxPolicy</code>。面向模型的 <code>run_code</code> 通过现有审批流程为一次调用扩大权限，不改变嵌套工具的权限，也不自动重放程序。</li>
+<li>验证程序在 <code>workspace-write</code> 下可以写入预期工作区、写入工作区外时失败，并返回 <code>result.sandbox.mode</code> 和 <code>result.sandbox.enforcement</code>。在 <code>read-only</code> 下，直接文件写入失败。将 <code>sandbox-unavailable</code> 与文件操作被拒绝区分处理，修复本地沙箱安装后再重试。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

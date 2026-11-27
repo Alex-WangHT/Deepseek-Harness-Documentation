@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>能力的三种角色设计 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-8">使用指南与插件开发</a></nav><article>
+<h1 id="能力的三种角色设计">能力的三种角色设计</h1>
+<p>本文分为两部分：先参考三种角色能力模式的概念，再通过高级教程构建一项能力。请先完成<a href="../basic/index.html">基础插件路径</a>和<a href="../framework/service.html">服务教程</a>。</p>
+<h2 id="概念参考">概念参考</h2>
+<p>当一项能力足够通用，需要支持可替换的提供方时（例如 Bash 执行），harness 会区分三种角色：<strong>Service Definition</strong>、<strong>Service Provider</strong> 和 <strong>Consumer</strong>。角色需要独立演进或替换时，将它们放入不同包；否则一个包可以承担多个角色。完整能力构成其 seam。任何单一角色都不是 seam。</p>
+<h2 id="以-bash-为例">以 Bash 为例</h2>
+<p>以 Bash 执行能力为例：</p>
+<ul>
+<li><strong>Service Definition</strong> (<code>dsh-shell</code>)：定义 Cordis 服务以及 Bash 请求和结果类型</li>
+<li><strong>Service Provider</strong> (<code>dsh-bash-local</code>)：在本地计算机上执行命令</li>
+<li><strong>Consumer</strong> (<code>dsh-tool-bash</code>)：将该能力公开为模型可调用的工具</li>
+</ul>
+<pre><code>┌─────────────┐     ┌──────────────────┐     ┌──────────────┐
+│  dsh-shell   │────▶│  dsh-bash-local  │     │ dsh-tool-bash│
+│(definition) │     │    (provider)     │     │(consumer/tool)│
+└─────────────┘     └──────────────────┘     └──────────────┘
+       ▲                                            │
+       └────────────────────────────────────────────┘
+                    inject: ['shell']
+</code></pre>
+<h2 id="拆分的好处">拆分的好处</h2>
+<h3 id="提供方可替换">提供方可替换</h3>
+<p>同一个 Service Definition 可以有多个提供方，可通过 <code>cordis.yml</code> 选择：</p>
+<pre><code># Local execution
+- name: '@deepseek-ai/dsh-bash-local'
+
+# Replace this row with another package that provides the same service.
+</code></pre>
+<p>更换提供方时，Service Definition 和工具均保持不变。</p>
+<h3 id="独立演进">独立演进</h3>
+<ul>
+<li>调用方开始依赖 Service Definition 的约定后，Service Definition 很少改动。</li>
+<li>Service Provider 可以独立优化性能和安全性。</li>
+<li>Consumer 可以调整能力向模型呈现的方式。</li>
+</ul>
+<h3 id="依赖解耦">依赖解耦</h3>
+<ul>
+<li>Service Provider 依赖 Service Definition。</li>
+<li>Consumer 依赖 Service Definition。</li>
+<li>Service Provider 和 Consumer <strong>互不依赖</strong>。</li>
+</ul>
+<p>当前内置系列及其包链接由<a href="../../../capability-seams.html">能力 seam 参考</a>负责。</p>
+<h2 id="教程开发三种角色的能力">教程：开发三种角色的能力</h2>
+<h3 id="第一步编写-service-definition">第一步：编写 Service Definition</h3>
+<pre><code>// packages/my-cap/my-cap/src/index.ts
+import { Service, type Context } from '@deepseek-ai/cordis'
+
+declare module '@deepseek-ai/cordis' {
+  interface Context {
+    myCap: MyCapService
+  }
+}
+
+export abstract class MyCapService extends Service {
+  constructor(ctx: Context) {
+    super(ctx, 'myCap')
+  }
+
+  /** Execute the capability. */
+  abstract execute(request: MyCapRequest): Promise&lt;MyCapResult&gt;
+}
+
+export interface MyCapRequest {
+  input: string
+}
+
+export interface MyCapResult {
+  output: string
+}
+</code></pre>
+<h3 id="第二步编写-service-provider">第二步：编写 Service Provider</h3>
+<pre><code>// packages/my-cap/my-cap-local/src/index.ts
+import type { Context } from '@deepseek-ai/cordis'
+import { MyCapService, type MyCapRequest, type MyCapResult } from '@deepseek-ai/dsh-my-cap'
+
+class MyCapLocal extends MyCapService {
+  async execute(request: MyCapRequest): Promise&lt;MyCapResult&gt; {
+    // Local provider behavior.
+    return { output: request.input.toUpperCase() }
+  }
+}
+
+export const name = 'my-cap-local'
+
+export function apply(ctx: Context) {
+  ctx.plugin(MyCapLocal)
+}
+</code></pre>
+<h3 id="第三步编写消费方">第三步：编写消费方</h3>
+<pre><code>// packages/my-cap/tool-my-cap/src/index.ts
+import type { Context } from '@deepseek-ai/cordis'
+import { defineTool } from '@deepseek-ai/dsh-tools'
+
+export const name = 'tool-my-cap'
+export const inject = ['tools', 'myCap']
+
+export function apply(ctx: Context) {
+  ctx.tools.register(defineTool({
+    name: 'my_cap',
+    description: 'Execute my capability.',
+    parameters: {
+      input: { type: 'string', required: true },
+    },
+    output: {
+      schema: { type: 'string' },
+      render: (_args, value) =&gt; [{ type: 'text', text: value }],
+    },
+    async execute(args) {
+      const result = await ctx.myCap.execute({ input: args.input })
+      return result.output
+    },
+  }))
+}
+</code></pre>
+<h3 id="在-cordisyml-中组合">在 cordis.yml 中组合</h3>
+<pre><code>- name: '@deepseek-ai/dsh-my-cap-local'
+- name: '@deepseek-ai/dsh-tool-my-cap'
+</code></pre>
+<h2 id="设计要点">设计要点</h2>
+<ul>
+<li><strong>不要预防性拆分</strong>：只有角色需要独立演进时，才使用不同包。简单的工具插件无需拆分。</li>
+<li><strong>Service Definition 拥有 Request/Result 类型</strong>：Service Provider 和 Consumer 只依赖 Service Definition 包。</li>
+<li><strong>显式优于隐式</strong>：实现应通过显式的 <code>resolve(request): Spec</code> 步骤处理默认值，而不是在 <code>run()</code> 中隐藏 <code>?? default</code>。</li>
+</ul>
+<h2 id="下一步">下一步</h2>
+<ul>
+<li><a href="llm-adapter.html">LLM（大语言模型）适配器</a>：实现一个 LLM 提供方</li>
+</ul>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E6%A6%82%E5%BF%B5%E5%8F%82%E8%80%83">概念参考</a></li>
+<li class="h2"><a href="#%E4%BB%A5-bash-%E4%B8%BA%E4%BE%8B">以 Bash 为例</a></li>
+<li class="h2"><a href="#%E6%8B%86%E5%88%86%E7%9A%84%E5%A5%BD%E5%A4%84">拆分的好处</a></li>
+<li class="h3"><a href="#%E6%8F%90%E4%BE%9B%E6%96%B9%E5%8F%AF%E6%9B%BF%E6%8D%A2">提供方可替换</a></li>
+<li class="h3"><a href="#%E7%8B%AC%E7%AB%8B%E6%BC%94%E8%BF%9B">独立演进</a></li>
+<li class="h3"><a href="#%E4%BE%9D%E8%B5%96%E8%A7%A3%E8%80%A6">依赖解耦</a></li>
+<li class="h2"><a href="#%E6%95%99%E7%A8%8B%E5%BC%80%E5%8F%91%E4%B8%89%E7%A7%8D%E8%A7%92%E8%89%B2%E7%9A%84%E8%83%BD%E5%8A%9B">教程：开发三种角色的能力</a></li>
+<li class="h3"><a href="#%E7%AC%AC%E4%B8%80%E6%AD%A5%E7%BC%96%E5%86%99-service-definition">第一步：编写 Service Definition</a></li>
+<li class="h3"><a href="#%E7%AC%AC%E4%BA%8C%E6%AD%A5%E7%BC%96%E5%86%99-service-provider">第二步：编写 Service Provider</a></li>
+<li class="h3"><a href="#%E7%AC%AC%E4%B8%89%E6%AD%A5%E7%BC%96%E5%86%99%E6%B6%88%E8%B4%B9%E6%96%B9">第三步：编写消费方</a></li>
+<li class="h3"><a href="#%E5%9C%A8-cordisyml-%E4%B8%AD%E7%BB%84%E5%90%88">在 cordis.yml 中组合</a></li>
+<li class="h2"><a href="#%E8%AE%BE%E8%AE%A1%E8%A6%81%E7%82%B9">设计要点</a></li>
+<li class="h2"><a href="#%E4%B8%8B%E4%B8%80%E6%AD%A5">下一步</a></li></ul></nav></aside></main>
+</body>
+</html>

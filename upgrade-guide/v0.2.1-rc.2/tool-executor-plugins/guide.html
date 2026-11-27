@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>挂载工具执行器 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="挂载工具执行器">挂载工具执行器</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-tools</code> 保留工具注册和执行器选择，但加载时会拒绝已移除的 <code>mode</code> 和 <code>maxParallelSubCalls</code> 配置字段。原生和 PTC 执行分别要求 <code>@deepseek-ai/dsh-tool-executor-native</code> 或 <code>@deepseek-ai/dsh-tool-executor-ptc</code>。内置 profile 已挂载执行器，自定义组合必须添加一个。现有 <code>dsh-agent-tool-presentation</code> 选择器仍受支持，但已弃用。启用的 <code>tool-executor-native</code> 和 <code>tool-executor-ptc</code> 条目属于启动必需项；无效的执行器配置会终止启动。Web、headless 与 SDK 不再读取 <code>DSH_TOOLS_MODE</code>，均继承 base 的原生执行。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>
+<p>保留 <code>dsh-tools</code> 条目并移除其执行配置。在目标部署或预设作用域挂载一个原生或 PTC 执行器。内置 profile 的补丁应修改执行器条目，而非 <code>tools</code> 条目。</p>
+</li>
+<li>
+<p>把 <code>maxParallelSubCalls</code> 移到 PTC 执行器配置，并挂载兼容的 <code>ctx.ptcRuntime</code> 提供方。执行器将该服务声明为必需注入；缺少运行时会阻止启动，卸载运行时会撤回执行器。<code>agent-loop.maxParallelToolCalls</code> 和已保存的覆盖值保留原位，默认值为 <code>10</code>。循环向每个批次传入当前上限；实时修改从下一个批次生效，不再从下一个工具组生效。</p>
+</li>
+<li>
+<p>自定义执行器实现 <code>describe</code> 和 <code>execute</code>。程序调用方传入原始 <code>calls</code> 和 <code>signal</code>，以及可选的 <code>agent</code> 和 <code>log: { turn, step }</code>；从 <code>results</code> 读取单次结果。不属于已提交模型步骤的调用应省略 <code>log</code>。</p>
+</li>
+<li>
+<p>从 <code>@deepseek-ai/dsh-tool-executor-ptc</code> 导入 PTC SDK 渲染器和 <code>CodeRunFailedError</code>。用所选交互模式运行任务，确认工具结果出现在 Session 中。</p>
+</li>
+<li>
+<p>从 <code>@deepseek-ai/dsh-tools/pipeline</code> 导入 <code>ToolExecutionPipeline</code> 和 <code>executeToolBatch</code>。完整执行（包括单次调用）使用批次；自定义调度器直接调用 <code>prepare</code>、<code>dispatch</code> 和 <code>complete</code>。把 <code>@deepseek-ai/dsh-tool-testkit</code> 添加为开发依赖，并从该包导入工具 fixture。工具注册表主入口不再导出这些成员。</p>
+</li>
+<li>
+<p>从 <code>@deepseek-ai/dsh-tool-executor-ptc/types</code> 导入共享分派事件与 <code>ptc-mode</code> 消息来源声明；Client 代码使用其 <code>/client</code> 重导出。Host 策略扩展通过 <code>@deepseek-ai/dsh-tool-executor-ptc</code> 的 <code>import type</code> 获取 <code>PtcDispatchLog</code> 与 <code>tools/ptc-dispatch-log</code>。</p>
+</li>
+<li>
+<p>从启动环境中移除 <code>DSH_TOOLS_MODE</code>。需要 PTC 时，将以下内容保存为 <code>ptc.yml</code> 并通过 <code>--patch</code> 加载；原生执行无需 overlay。同一补丁也适用于 <code>--profile web</code> 和 <code>--profile sdk</code>；TypeScript 和 Python SDK 客户端通过 <code>patches</code> 传入其路径。确认 PTC 模式下模型只收到 <code>run_code</code>。</p>
+</li>
+</ol>
+<pre><code>- id: tool-executor-native
+  disabled: true
+
+- id: tool-executor-ptc
+  disabled: false
+</code></pre>
+<pre><code>dsh --profile headless --patch ./ptc.yml "task"
+</code></pre>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

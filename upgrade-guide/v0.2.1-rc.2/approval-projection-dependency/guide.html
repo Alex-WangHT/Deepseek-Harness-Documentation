@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>审批服务要求 Projection 注册表 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="审批服务要求-projection-注册表">审批服务要求 Projection 注册表</h1>
+<h2 id="变更">变更</h2>
+<p><code>ApprovalService</code> 要求 <code>sessionProjections</code>。它在激活时等待 Projection 注册，不再在注册表缺失或尚未就绪时读取事件日志。原先只挂载审批服务的自定义组合必须补上注册表。发布的配置已提供该服务。</p>
+<p>审批结果、审计事件、策略默认值和同步业务方法保持原有行为。会话日志和检查点格式不变。私有注册句柄仅在进程内有效；检查点只保存策略覆盖值和轮次状态。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>
+<p>在自定义 <code>cordis.yml</code> 中，先挂载 <code>@deepseek-ai/dsh-session-projection</code>，再挂载 <code>@deepseek-ai/dsh-user-approval</code>。不要向发布的配置重复添加注册表。</p>
+</li>
+<li>
+<p>在直接挂载服务的宿主中，使用 <code>ctx.plugin(ApprovalService)</code> 并等待激活完成，再使用 <code>ctx.approval</code>。不要用 <code>new ApprovalService(...)</code> 直接构造服务；这不会执行 <code>Service.init</code>。</p>
+<pre><code>import { Context } from '@deepseek-ai/cordis'
+import SessionStore from '@deepseek-ai/dsh-session'
+import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import ApprovalService from '@deepseek-ai/dsh-user-approval'
+
+const ctx = new Context()
+await ctx.plugin(SessionStore)
+await ctx.plugin(SessionProjectionRegistry)
+await ctx.plugin(ApprovalService)
+</code></pre>
+</li>
+<li>
+<p>由宿主和注册表完成会话恢复，再向同步读取方交付历史状态。遵循<a href="../../../../../packages/session/session-projection/README.zh.md">注册表生命周期</a>；不要在审批 getter 中加载历史，也不要在回放时触发运行时钩子。</p>
+</li>
+<li>
+<p>确认激活完成，原有审批测试仍产生相同的结果和审计记录。注册错误必须使激活失败，不能切换到全日志回退路径。</p>
+</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

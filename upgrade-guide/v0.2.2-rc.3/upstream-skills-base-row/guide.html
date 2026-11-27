@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>上游技能基础行 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="上游技能基础行">上游技能基础行</h1>
+<h2 id="变更">变更</h2>
+<p>基础 profile bundle 新增 <code>upstream-skills</code> 行（<code>@deepseek-ai/dsh-upstream-skills</code>），它是注入 <code>skills</code> 的 Host 服务。保留 <code>skill</code> 行的组合不受影响。禁用了 <code>skill</code> 行、又没有禁用 <code>upstream-skills</code> 的 <code>cordis.yml</code>、patch 或 overlay 会让新行一直处于等待状态，每次启动在 stderr 多输出两行：</p>
+<pre><code>dsh: warning: 1 entry did not activate
+upstream-skills (@deepseek-ai/dsh-upstream-skills): pending (waiting for service: skills)
+</code></pre>
+<p>原本已经报告未激活条目的组合，条目数加一，并把这一行与其他条目一起列出。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>
+<p>在每个禁用了 <code>skill</code> 行的 <code>cordis.yml</code>、patch 或 overlay 中，紧挨着它禁用新行：</p>
+<pre><code>- id: upstream-skills
+  name: '@deepseek-ai/dsh-upstream-skills'
+  disabled: true
+</code></pre>
+</li>
+<li>
+<p>启动该 profile，确认 stderr 不再出现 <code>upstream-skills</code>。</p>
+</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

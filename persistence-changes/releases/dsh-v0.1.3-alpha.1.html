@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>持久化版本回溯: dsh-v0.1.3-alpha.1 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../index.html">开发帮助</a><a href="../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../index.html#category-9">持久化格式与变更记录</a></nav><article>
+<h1 id="持久化版本回溯-dsh-v013-alpha1">持久化版本回溯: dsh-v0.1.3-alpha.1</h1>
+<h2 id="概述">概述</h2>
+<p>在这些标签之间，写入格式从 0 升至 2：JSONL 头以必需字段 isSeeded 替代 seedLength，session/end-seed 新增可选字段 inherited。删除 assistant/chunk，新增 assistant/attempt，assistant/message 新增必需的 stream 数组。Team 事件载荷版本从 1 升至 2，共享内容类型及可选的 capturedFormatVersion/sessionFormatVersion 元数据也发生变化。</p>
+<h2 id="目录">目录</h2>
+<ul>
+<li><a href="#evidence">发行来源</a></li>
+<li><a href="#declaration">声明</a></li>
+<li><a href="#changes">结构变化</a></li>
+<li><a href="#verification">校验</a></li>
+<li><a href="#dev-note">开发备注</a></li>
+</ul>
+<hr>
+<p><a id="evidence"></a></p>
+<h2 id="发行来源">发行来源</h2>
+<p>这是供阅读和格式校验的近似回填，不是当时的兼容性确认。提取方法和覆盖限制见<a href="README.html">归档说明</a>。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>记录值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>源码 tag</td>
+<td><code>dsh-v0.1.3-alpha.1</code></td>
+</tr>
+<tr>
+<td>源码日期</td>
+<td>2026-09-04T09:16:23.000Z</td>
+</tr>
+<tr>
+<td>发行记录</td>
+<td>有 release 对象。</td>
+</tr>
+<tr>
+<td>前一版本</td>
+<td><a href="dsh-v0.1.2-rc.1.html">dsh-v0.1.2-rc.1</a></td>
+</tr>
+<tr>
+<td>Session 写入版本</td>
+<td>2</td>
+</tr>
+<tr>
+<td>完整重建清单</td>
+<td><!-- persistence-release-inventory:start -->54 个根类型 / 425 种类型<!-- persistence-release-inventory:end --></td>
+</tr>
+<tr>
+<td>本条快照</td>
+<td><a href="../../../persistence-changes/releases/dsh-v0.1.3-alpha.1.schema.json">dsh-v0.1.3-alpha.1.schema.json</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>写入版本常量在该 tag 中的源码证据：</p>
+<ul>
+<li><code>packages/core/session/src/types.ts</code>: <code>export const SESSION_FORMAT_VERSION = 2</code></li>
+</ul>
+<p><a id="declaration"></a></p>
+<h2 id="声明">声明</h2>
+<pre><code>schemaVersion: 1
+tag: dsh-v0.1.3-alpha.1
+previous: dsh-v0.1.2-rc.1
+sessionFormatVersion: 2
+changes:
+  - root: JsonlHeaderLine
+    before: 63496702a393356d64638beb7939468c1ba039ba3b5492327b2fe074d6cdac93
+    after: 18ee62b8900a4c3d046700f05d7a4d49d6cab2a660a020c87481d1603dd8bd4f
+  - root: SessionHeader
+    before: 001ed6f66d67fac9cb9594b55f13557db94174fe5d5954789bb5a2d6d5927226
+    after: 15918d785bdccedf0dba204622c75591bfb833bbf107ae0894bbc44cfbd73c1d
+  - root: event:agent/inbox/spliced
+    before: 15cdff6391d58ea00d7e2fe113b663d5479cbb3fd1af26717ad933c770bca081
+    after: f757322e25914d63799c6235af4ed4b4f36d7d083fef40d6873a45e94fe6ad65
+  - root: event:assistant/attempt
+    before: null
+    after: 3516f54b427775f483febe8e938e4e10f9afd3583610861547bbe2999ed4d8d9
+  - root: event:assistant/chunk
+    before: be6b0aa5cd6a279facb1c29589f92e24a0eb30d60a5869ae17acbcf6c3d12821
+    after: null
+  - root: event:assistant/message
+    before: 6ac50e8b7feeb6a718cf502a4d32aa5430d68c01c23e6f4903db07f884b6cfe6
+    after: 83f26c7a856f772e6ffd9a5a144e5aaccf771ac54cef41948f99eed99e1a25a7
+  - root: event:compaction/summary
+    before: 85c28ce3efec5863a9bf4b22ae57a50a03ec5337b965ee95ff77c9b9d137fa22
+    after: eb1d32dcd3d76833392f351e039dcbd40686a1ab24b252a7a5003426f9cf4c89
+  - root: event:session-log-deepseek/delivery-accepted
+    before: 9c413656ca5600ea33812d43c4e7923a541cfb6ab8b5bc98e415f295f44e40da
+    after: d63b8b8ffad9c02fd80c43a17df4f240c1fe8118ecca9de34f9d5871838ab5b9
+  - root: event:session/end-seed
+    before: 669846d6f47138d4b8897717b0f08476805437a4b3195c82551b527035d90bc6
+    after: 5e6db6e24948d4a853c71cb9fabd252ad051ce93d4672c1266cf837c1c17b84e
+  - root: event:session/title-llm-request
+    before: 2cfb71f7819bc88a6bccbffa8b7ae5664233af6f6e1dfb068db25e2e17ddd8c7
+    after: 6091f64d426ada2adc646094a6fe662a1b81d9ee5770929fe76800524e2c89a8
+  - root: event:team/member
+    before: 31d13edbb5fe2f8b7a38056320a8a06275ee4426e0abf12d4741818beda5a9c9
+    after: 4fb59762612c3e3ac3a3bd4f84c9c148d3c3893bd422ba2b201cc039fabd49bc
+  - root: event:team/message/delivered
+    before: c53bff743470c8bf11be698ced047072744ef088cce663a774b456d7a8982516
+    after: 48f9c19417a1abbedfa59f4667bba36b93ac2db407adf5e84cb3ba0de30942cb
+  - root: event:team/message/queued
+    before: a6a26c92459c96e4f342e58d7e41c71956e7e62c9280e30e260df58409a3012c
+    after: 2ffcad547cb840f462eb1849fa5f6cb0e17eb93f5d07cc88b61d749b1b78d632
+  - root: event:team/task
+    before: 1688a2451eef9da19eaf45f12c8a27df07b1a6e56fa57ba603118f5201bb435b
+    after: d595ec73b32b016a6055333c67a5d646032b22e672da1d4a09c5b1ae398a093a
+  - root: event:tool/code-dispatch
+    before: c14c2fdd439461cfc85105c6f620b0f62f799e3a69fb48196e938ec045aa0390
+    after: f8dc5624cd0c942a069063ae0d90a61d821b4fddd1d967dcded91cf17933e708
+  - root: event:tool/result
+    before: a79feb023a08a8b73d254e29e78f13045b6773ce377b0c4156fcdf1368c146ab
+    after: eacefd48000720582725ccfc6ff7a0ac02755a1a3c57a8f9754125f99aab6c1b
+  - root: event:user/message
+    before: e950c87ba49bd8175b8a670b319a599d5ed14cde996540d5ba91a141fad68781
+    after: a57a77f18de7b37b724293830a57064696895d69f2afcd2c0264f41cd13ba980
+</code></pre>
+<p><a id="changes"></a></p>
+<h2 id="结构变化">结构变化</h2>
+<!-- persistence-release-changes:start -->
+<p>检测到 17 个根类型变化、25 项结构差异。下表的审查要求按当前规则计算，只用于比较；不表示旧版本曾遵守这些规则，也不证明迁移或运行时兼容性。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>路径</th>
+<th>变化</th>
+<th>审查要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>JsonlHeaderLine.seedLength</code></td>
+<td><code>property-removed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>JsonlHeaderLine.isSeeded</code></td>
+<td><code>required-property-added</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>SessionHeader.version</code></td>
+<td><code>type-changed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:agent/inbox/spliced.data.inserted[].content[]</code></td>
+<td><code>union-variants-changed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:agent/inbox/spliced.data.inserted[].source.references[].capturedFormatVersion</code></td>
+<td><code>optional-property-added</code></td>
+<td><code>not-required</code></td>
+</tr>
+<tr>
+<td><code>event:assistant/attempt</code></td>
+<td><code>root-added</code></td>
+<td><code>not-required</code></td>
+</tr>
+<tr>
+<td><code>event:assistant/chunk</code></td>
+<td><code>root-removed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:assistant/message.data.message.content[]</code></td>
+<td><code>union-variants-changed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:assistant/message.data.stream</code></td>
+<td><code>required-property-added</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:compaction/summary.data</code></td>
+<td><code>union-variants-changed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:session-log-deepseek/delivery-accepted.data.sessionFormatVersion</code></td>
+<td><code>optional-property-added</code></td>
+<td><code>not-required</code></td>
+</tr>
+<tr>
+<td><code>event:session/end-seed.data.inherited</code></td>
+<td><code>optional-property-added</code></td>
+<td><code>not-required</code></td>
+</tr>
+<tr>
+<td><code>event:session/end-seed.data</code></td>
+<td><code>index-signature-changed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:session/title-llm-request.data.messages[].content[]</code></td>
+<td><code>union-variants-changed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:session/title-llm-request.data.messages[].source.references[].capturedFormatVersion</code></td>
+<td><code>optional-property-added</code></td>
+<td><code>not-required</code></td>
+</tr>
+<tr>
+<td><code>event:team/member.data.version</code></td>
+<td><code>type-changed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:team/message/delivered.data.version</code></td>
+<td><code>type-changed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:team/message/queued.data.message.content[]</code></td>
+<td><code>union-variants-changed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:team/message/queued.data.message.delivery</code></td>
+<td><code>property-removed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:team/message/queued.data.version</code></td>
+<td><code>type-changed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:team/task.data.version</code></td>
+<td><code>type-changed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:tool/code-dispatch.data.content[]</code></td>
+<td><code>union-variants-changed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:tool/result.data.message.content[0].content[]</code></td>
+<td><code>union-variants-changed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:user/message.data.content[]</code></td>
+<td><code>union-variants-changed</code></td>
+<td><code>review-required</code></td>
+</tr>
+<tr>
+<td><code>event:user/message.data.source.references[].capturedFormatVersion</code></td>
+<td><code>optional-property-added</code></td>
+<td><code>not-required</code></td>
+</tr>
+</tbody>
+</table></div>
+<!-- persistence-release-changes:end -->
+<p><a id="verification"></a></p>
+<h2 id="校验">校验</h2>
+<p>提取结果已通过规范图、根摘要和全部可达类型摘要校验；仅对历史 surface 事件允许源码原有的可选 <code>surfaceOp</code>。仓库内检查从前驱重建每个 tag，核对 before/after、快照覆盖和双语机器声明。</p>
+<pre><code>pnpm run verify-persistence-releases
+</code></pre>
+<p><a id="dev-note"></a></p>
+<h2 id="开发备注">开发备注</h2>
+<p>无。</p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E6%A6%82%E8%BF%B0">概述</a></li>
+<li class="h2"><a href="#%E7%9B%AE%E5%BD%95">目录</a></li>
+<li class="h2"><a href="#%E5%8F%91%E8%A1%8C%E6%9D%A5%E6%BA%90">发行来源</a></li>
+<li class="h2"><a href="#%E5%A3%B0%E6%98%8E">声明</a></li>
+<li class="h2"><a href="#%E7%BB%93%E6%9E%84%E5%8F%98%E5%8C%96">结构变化</a></li>
+<li class="h2"><a href="#%E6%A0%A1%E9%AA%8C">校验</a></li>
+<li class="h2"><a href="#%E5%BC%80%E5%8F%91%E5%A4%87%E6%B3%A8">开发备注</a></li></ul></nav></aside></main>
+</body>
+</html>

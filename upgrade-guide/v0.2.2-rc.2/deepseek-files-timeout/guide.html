@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepSeek 图片上传时限 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="deepseek-图片上传时限">DeepSeek 图片上传时限</h1>
+<h2 id="变更">变更</h2>
+<p><code>filesApiTimeoutMs</code> 的默认值从 60,000 毫秒缩短到 20,000 毫秒。上传超时后，下一次需要上传图片的请求直接使用内联图片。连续超时会使跳过的请求次数翻倍，上传成功后清零。</p>
+<h2 id="迁移">迁移</h2>
+<p>如果网关需要原先的时限，在当前配置的 <code>cordis.patch.yml</code> 中为 DeepSeek 提供方设置 <code>filesApiTimeoutMs: 60000</code>。已显式设置的值继续生效。运行 <code>dsh --profile &lt;profile&gt; --dump-config</code>，检查提供方条目中的值。</p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

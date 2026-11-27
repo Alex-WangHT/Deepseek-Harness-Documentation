@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>事件生产方与消费方矩阵 · DeepSeek Harness</title>
+<link rel="stylesheet" href="help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="index.html">开发帮助</a><a href="index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="index.html">开发帮助</a><span aria-hidden="true">/</span><a href="index.html#category-1">开发与架构</a></nav><article>
+<!-- 英文源文件由 scripts/gen-doc-graphs.ts 生成；本中文文件是通过双语配对维护的经评审对侧。
+     更新时先运行 `pnpm run gen-doc-graphs` 更新英文，再更新本文件并运行 `pnpm run verify-translation-pairing --write docs/event-producer-consumer.md` 重新记录配对。 -->
+<h1 id="事件生产方与消费方矩阵">事件生产方与消费方矩阵</h1>
+<p>本矩阵展示哪些包会派发各个 harness 自有事件，以及哪些包会监听这些事件。事件之间存在多对多关系，因此密集的关系数据以表格而非一张大型关系图呈现。接收方和事件名称类型还涵盖有意绕过 <code>ctx.emit</code> 的内含派发位置，例如 subagent 生命周期封装。</p>
+<p>应用级监听者不在本包矩阵范围内。Desktop Host 通过 <a href="../../apps/desktop-host/src/operation-diagnostics.ts"><code>installOperationDiagnostics</code></a> 订阅 <code>plugin-manager/operation</code>，并向壳转发有界记录。</p>
+<!-- BEGIN GENERATED event-producer-consumer:events -->
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>事件</th>
+<th>派发模式</th>
+<th>声明位置</th>
+<th>派发方</th>
+<th>监听方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>agent-loop/config-start-failed</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/core/agent-loop/src/index.ts"><code>packages/core/agent-loop/src/index.ts:198</code></a></td>
+<td><a href="../../packages/core/agent-loop"><code>agent-loop</code></a> (<code>events.dispatch</code>)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>agent-preset/selected</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/preset/agent-preset-registry/src/types.ts"><code>packages/preset/agent-preset-registry/src/types.ts:90</code></a></td>
+<td><a href="../../packages/preset/agent-preset-registry"><code>agent-preset-registry</code></a> (<code>emit</code>)</td>
+<td><a href="../../packages/experimental/cua"><code>cua</code></a>, <code>remotes</code></td>
+</tr>
+<tr>
+<td><code>agent/assistant-stream</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/core/agent/src/runtime-types.ts"><code>packages/core/agent/src/runtime-types.ts:400</code></a></td>
+<td><a href="../../packages/core/agent-loop"><code>agent-loop</code></a> (<code>emit</code>)</td>
+<td><a href="../../packages/bundle/headless"><code>headless</code></a>, <code>session-controller</code></td>
+</tr>
+<tr>
+<td><code>agent/created</code></td>
+<td><code>serial</code></td>
+<td><a href="../../packages/core/agent/src/runtime-types.ts"><code>packages/core/agent/src/runtime-types.ts:291</code></a></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a> (<code>serial</code>)</td>
+<td><a href="../../packages/team/agent-team"><code>agent-team</code></a>, <code>browser-use-runtime</code>, <code>claude-code-mods</code>, <a href="../../packages/extensions/creation-recommendations"><code>creation-recommendations</code></a>, <a href="../../packages/experimental/cua"><code>cua</code></a>, <a href="../../packages/context/file-reference-local"><code>file-reference-local</code></a>, <a href="../../packages/goal/goal"><code>goal</code></a>, <a href="../../packages/goal/goal-round-driver"><code>goal-round-driver</code></a>, <a href="../../packages/experimental/hooks-claude-code"><code>hooks-claude-code</code></a>, <a href="../../packages/experimental/hooks-codex"><code>hooks-codex</code></a>, <code>liveshare</code>, <a href="../../packages/test-support/loader-smoke"><code>loader-smoke</code></a>, <a href="../../packages/interaction/permission-presets"><code>permission-presets</code></a>, <code>session-controller</code>, <a href="../../packages/experimental/timeline"><code>timeline</code></a></td>
+</tr>
+<tr>
+<td><code>agent/disposed</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/core/agent/src/runtime-types.ts"><code>packages/core/agent/src/runtime-types.ts:300</code></a></td>
+<td><a href="../../packages/core/agent"><code>agent</code></a> (<code>events.dispatch</code>)</td>
+<td><a href="../../packages/core/agent-loop"><code>agent-loop</code></a>, <code>claude-code-mods</code>, <a href="../../packages/extensions/creation-recommendations"><code>creation-recommendations</code></a>, <a href="../../packages/context/file-reference-local"><code>file-reference-local</code></a>, <a href="../../packages/goal/goal-round-driver"><code>goal-round-driver</code></a>, <a href="../../packages/mcp/mcp-client"><code>mcp-client</code></a>, <code>server</code>, <code>session-controller</code>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/experimental/timeline"><code>timeline</code></a>, <a href="../../packages/document/tool-office"><code>tool-office</code></a>, <a href="../../packages/subagent/tool-subagent-control"><code>tool-subagent-control</code></a></td>
+</tr>
+<tr>
+<td><code>agent/error</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/core/agent/src/runtime-types.ts"><code>packages/core/agent/src/runtime-types.ts:430</code></a></td>
+<td><a href="../../packages/core/agent-loop"><code>agent-loop</code></a> (<code>emit</code>), <a href="../../packages/experimental/cua"><code>cua</code></a> (<code>emitAgentEvent</code>)</td>
+<td><a href="../../packages/acp/acp"><code>acp</code></a>, <a href="../../packages/goal/goal-round-driver"><code>goal-round-driver</code></a>, <a href="../../packages/bundle/headless"><code>headless</code></a>, <a href="../../packages/llm/llm-deepseek-account"><code>llm-deepseek-account</code></a>, <code>server</code>, <code>session-controller</code>, <a href="../../packages/session/session-telemetry"><code>session-telemetry</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a></td>
+</tr>
+<tr>
+<td><code>agent/inbox/claimed</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/core/agent/src/runtime-types.ts"><code>packages/core/agent/src/runtime-types.ts:329</code></a></td>
+<td><a href="../../packages/core/agent-loop"><code>agent-loop</code></a> (<code>emit</code>)</td>
+<td><a href="../../packages/acp/acp"><code>acp</code></a>, <a href="../../packages/goal/goal-round-driver"><code>goal-round-driver</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/jobs/tool-jobs"><code>tool-jobs</code></a>, <a href="../../packages/interaction/user-questions"><code>user-questions</code></a></td>
+</tr>
+<tr>
+<td><code>agent/inbox/discarded</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/core/agent/src/runtime-types.ts"><code>packages/core/agent/src/runtime-types.ts:337</code></a></td>
+<td><a href="../../packages/core/agent-loop"><code>agent-loop</code></a> (<code>emit</code>)</td>
+<td><a href="../../packages/goal/goal-round-driver"><code>goal-round-driver</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/interaction/user-questions"><code>user-questions</code></a></td>
+</tr>
+<tr>
+<td><code>agent/inbox/inserted</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/core/agent/src/runtime-types.ts"><code>packages/core/agent/src/runtime-types.ts:318</code></a></td>
+<td><a href="../../packages/core/agent-loop"><code>agent-loop</code></a> (<code>emit</code>)</td>
+<td><code>client-ui-forge</code>, <a href="../../packages/experimental/cua"><code>cua</code></a>, <a href="../../packages/goal/goal-round-driver"><code>goal-round-driver</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/jobs/tool-jobs"><code>tool-jobs</code></a>, <a href="../../packages/subagent/tool-subagent-control"><code>tool-subagent-control</code></a></td>
+</tr>
+<tr>
+<td><code>agent/pre-step</code></td>
+<td><code>waterfall</code></td>
+<td><a href="../../packages/core/agent/src/runtime-types.ts"><code>packages/core/agent/src/runtime-types.ts:351</code></a></td>
+<td><a href="../../packages/core/agent-loop"><code>agent-loop</code></a> (<code>waterfall</code>)</td>
+<td><a href="../../packages/interaction/action-cards"><code>action-cards</code></a>, <a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/context/agent-instructions"><code>agent-instructions</code></a>, <code>claude-code-mods</code>, <code>client-ui-forge</code>, <a href="../../packages/compaction/compaction-basic"><code>compaction-basic</code></a>, <a href="../../packages/experimental/cua"><code>cua</code></a>, <a href="../../packages/experimental/cua-macos"><code>cua-macos</code></a>, <a href="../../packages/goal/goal-round-driver"><code>goal-round-driver</code></a>, <a href="../../packages/experimental/hooks-claude-code"><code>hooks-claude-code</code></a>, <a href="../../packages/experimental/hooks-codex"><code>hooks-codex</code></a>, <code>liveshare</code>, <a href="../../packages/plan/plan-mode"><code>plan-mode</code></a>, <a href="../../packages/guard/repeat-tool-reminder"><code>repeat-tool-reminder</code></a>, <a href="../../packages/session/session-checkpoint-policy"><code>session-checkpoint-policy</code></a>, <code>session-controller</code>, <a href="../../packages/context/session-reference"><code>session-reference</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/context/time-context"><code>time-context</code></a>, <a href="../../packages/context/tmux-context"><code>tmux-context</code></a>, <a href="../../packages/skill/tool-skill"><code>tool-skill</code></a></td>
+</tr>
+<tr>
+<td><code>agent/request-error</code></td>
+<td><code>waterfall</code></td>
+<td><a href="../../packages/core/agent/src/runtime-types.ts"><code>packages/core/agent/src/runtime-types.ts:390</code></a></td>
+<td><a href="../../packages/core/agent-loop"><code>agent-loop</code></a> (<code>waterfall</code>)</td>
+<td><a href="../../packages/compaction/compaction-basic"><code>compaction-basic</code></a>, <a href="../../packages/compaction/compaction-image-offload"><code>compaction-image-offload</code></a>, <a href="../../packages/llm/llm-retry"><code>llm-retry</code></a></td>
+</tr>
+<tr>
+<td><code>agent/status</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/core/agent/src/runtime-types.ts"><code>packages/core/agent/src/runtime-types.ts:310</code></a></td>
+<td><a href="../../packages/core/agent-loop"><code>agent-loop</code></a> (<code>emit</code>)</td>
+<td><a href="../../packages/acp/acp"><code>acp</code></a>, <a href="../../packages/compaction/compaction-basic"><code>compaction-basic</code></a>, <a href="../../packages/goal/goal-round-driver"><code>goal-round-driver</code></a>, <code>server</code>, <code>session-controller</code>, <a href="../../packages/experimental/timeline"><code>timeline</code></a></td>
+</tr>
+<tr>
+<td><code>agent/turn-stopping</code></td>
+<td><code>serial</code></td>
+<td><a href="../../packages/core/agent/src/runtime-types.ts"><code>packages/core/agent/src/runtime-types.ts:418</code></a></td>
+<td><a href="../../packages/core/agent-loop"><code>agent-loop</code></a> (<code>serial</code>)</td>
+<td><a href="../../packages/experimental/hooks-claude-code"><code>hooks-claude-code</code></a>, <a href="../../packages/experimental/hooks-codex"><code>hooks-codex</code></a>, <a href="../../packages/deliverables/workspace-changes"><code>workspace-changes</code></a></td>
+</tr>
+<tr>
+<td><code>api-session/activity</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/api/session-controller/src/types.ts"><code>packages/api/session-controller/src/types.ts:697</code></a></td>
+<td><code>session-controller</code> (<code>emit</code>)</td>
+<td><code>remotes</code></td>
+</tr>
+<tr>
+<td><code>api-session/added</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/api/session-controller/src/types.ts"><code>packages/api/session-controller/src/types.ts:677</code></a></td>
+<td><code>session-controller</code> (<code>emit</code>)</td>
+<td><code>remotes</code></td>
+</tr>
+<tr>
+<td><code>api-session/error</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/api/session-controller/src/types.ts"><code>packages/api/session-controller/src/types.ts:704</code></a></td>
+<td><code>session-controller</code> (<code>emit</code>)</td>
+<td><code>remotes</code></td>
+</tr>
+<tr>
+<td><code>api-session/removed</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/api/session-controller/src/types.ts"><code>packages/api/session-controller/src/types.ts:683</code></a></td>
+<td><code>session-controller</code> (<code>emit</code>)</td>
+<td><code>remotes</code></td>
+</tr>
+<tr>
+<td><code>api-session/status</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/api/session-controller/src/types.ts"><code>packages/api/session-controller/src/types.ts:690</code></a></td>
+<td><code>session-controller</code> (<code>emit</code>)</td>
+<td><code>remotes</code></td>
+</tr>
+<tr>
+<td><code>app-boot/config-reload</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/boot/app-boot/src/index.ts"><code>packages/boot/app-boot/src/index.ts:58</code></a></td>
+<td><a href="../../packages/boot/app-boot"><code>app-boot</code></a> (<code>emit</code>)</td>
+<td><a href="../../packages/settings/settings"><code>settings</code></a></td>
+</tr>
+<tr>
+<td><code>approval/request</code></td>
+<td><code>waterfall</code></td>
+<td><a href="../../packages/interaction/user-approval/src/types.ts"><code>packages/interaction/user-approval/src/types.ts:87</code></a></td>
+<td><a href="../../packages/interaction/user-approval"><code>user-approval</code></a> (<code>waterfall</code>)</td>
+<td><a href="../../packages/acp/acp"><code>acp</code></a>, <code>remotes</code>, <code>server</code></td>
+</tr>
+<tr>
+<td><code>authorization/settled</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/credentials/authorization/src/index.ts"><code>packages/credentials/authorization/src/index.ts:57</code></a></td>
+<td><a href="../../packages/credentials/authorization"><code>authorization</code></a> (<code>events.dispatch</code>)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>commands/change</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/interaction/commands/src/types.ts"><code>packages/interaction/commands/src/types.ts:89</code></a></td>
+<td><a href="../../packages/interaction/commands"><code>commands</code></a> (<code>events.dispatch</code>)</td>
+<td><code>remotes</code></td>
+</tr>
+<tr>
+<td><code>compaction/summary-error</code></td>
+<td><code>waterfall</code></td>
+<td><a href="../../packages/compaction/compaction/src/index.ts"><code>packages/compaction/compaction/src/index.ts:106</code></a></td>
+<td><a href="../../packages/compaction/compaction-basic"><code>compaction-basic</code></a> (<code>waterfall</code>)</td>
+<td><a href="../../packages/compaction/compaction-image-offload"><code>compaction-image-offload</code></a></td>
+</tr>
+<tr>
+<td><code>connection/request</code></td>
+<td><code>waterfall</code></td>
+<td><a href="../../packages/client/connection/src/index.ts"><code>packages/client/connection/src/index.ts:68</code></a></td>
+<td><code>connection</code> (<code>waterfall</code>)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>cordis/dynamic-package</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/extensions/cordis-host-runner/src/types.ts"><code>packages/extensions/cordis-host-runner/src/types.ts:383</code></a></td>
+<td><a href="../../packages/extensions/cordis-host-runner"><code>cordis-host-runner</code></a> (<code>emit</code>)</td>
+<td><code>remotes</code></td>
+</tr>
+<tr>
+<td><code>cordis/dynamic-retract</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/extensions/cordis-host-runner/src/types.ts"><code>packages/extensions/cordis-host-runner/src/types.ts:389</code></a></td>
+<td><a href="../../packages/extensions/cordis-host-runner"><code>cordis-host-runner</code></a> (<code>emit</code>)</td>
+<td><code>remotes</code></td>
+</tr>
+<tr>
+<td><code>cordis/inspect-query</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/extensions/cordis-host-runner/src/types.ts"><code>packages/extensions/cordis-host-runner/src/types.ts:395</code></a></td>
+<td><a href="../../packages/extensions/cordis-host-runner"><code>cordis-host-runner</code></a> (<code>emit</code>)</td>
+<td><code>remotes</code></td>
+</tr>
+<tr>
+<td><code>cordis/inspect-query-resolved</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/extensions/cordis-host-runner/src/types.ts"><code>packages/extensions/cordis-host-runner/src/types.ts:401</code></a></td>
+<td><a href="../../packages/extensions/cordis-host-runner"><code>cordis-host-runner</code></a> (<code>emit</code>)</td>
+<td><code>remotes</code></td>
+</tr>
+<tr>
+<td><code>cordis/request-run</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/extensions/cordis-host-runner/src/types.ts"><code>packages/extensions/cordis-host-runner/src/types.ts:371</code></a></td>
+<td><a href="../../packages/extensions/cordis-host-runner"><code>cordis-host-runner</code></a> (<code>emit</code>)</td>
+<td><code>remotes</code></td>
+</tr>
+<tr>
+<td><code>cordis/request-run-resolved</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/extensions/cordis-host-runner/src/types.ts"><code>packages/extensions/cordis-host-runner/src/types.ts:377</code></a></td>
+<td><a href="../../packages/extensions/cordis-host-runner"><code>cordis-host-runner</code></a> (<code>emit</code>)</td>
+<td><code>remotes</code></td>
+</tr>
+<tr>
+<td><code>credentials/record-updated</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/credentials/credentials/src/types.ts"><code>packages/credentials/credentials/src/types.ts:100</code></a></td>
+<td><a href="../../packages/credentials/credentials"><code>credentials</code></a> (<code>events.dispatch</code>)</td>
+<td><a href="../../packages/credentials/authorization"><code>authorization</code></a>, <a href="../../packages/account/deepseek-account"><code>deepseek-account</code></a>, <a href="../../packages/mcp/mcp-client"><code>mcp-client</code></a>, <code>remotes</code></td>
+</tr>
+<tr>
+<td><code>credentials/reference-updated</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/credentials/credentials/src/types.ts"><code>packages/credentials/credentials/src/types.ts:88</code></a></td>
+<td><a href="../../packages/credentials/credentials"><code>credentials</code></a> (<code>events.dispatch</code>)</td>
+<td><a href="../../packages/mcp/mcp-client"><code>mcp-client</code></a>, <code>remotes</code></td>
+</tr>
+<tr>
+<td><code>deepseek-account/model-sign-in-required</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/account/deepseek-account/src/types.ts"><code>packages/account/deepseek-account/src/types.ts:110</code></a></td>
+<td><a href="../../packages/llm/llm-deepseek-account"><code>llm-deepseek-account</code></a> (<code>emit</code>)</td>
+<td><code>remotes</code></td>
+</tr>
+<tr>
+<td><code>deepseek-account/session-expired</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/account/deepseek-account/src/types.ts"><code>packages/account/deepseek-account/src/types.ts:106</code></a></td>
+<td><a href="../../packages/account/deepseek-account"><code>deepseek-account</code></a> (<code>emit</code>)</td>
+<td><a href="../../packages/account/deepseek-account"><code>deepseek-account</code></a>, <code>remotes</code></td>
+</tr>
+<tr>
+<td><code>deepseek-account/signed-out</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/account/deepseek-account/src/index.ts"><code>packages/account/deepseek-account/src/index.ts:28</code></a></td>
+<td><a href="../../packages/account/deepseek-account"><code>deepseek-account</code></a> (<code>emit</code>)</td>
+<td><a href="../../packages/llm/llm-deepseek-account"><code>llm-deepseek-account</code></a></td>
+</tr>
+<tr>
+<td><code>domain/changed</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/storage/storage-domain/src/events.ts"><code>packages/storage/storage-domain/src/events.ts:46</code></a></td>
+<td><a href="../../packages/storage/storage-domain"><code>storage-domain</code></a> (<code>emit</code>)</td>
+<td><code>workspace-controller</code></td>
+</tr>
+<tr>
+<td><code>feedback/committed</code></td>
+<td><code>parallel</code></td>
+<td><a href="../../packages/feedback/message-feedback/src/index.ts"><code>packages/feedback/message-feedback/src/index.ts:58</code></a></td>
+<td><a href="../../packages/feedback/message-feedback"><code>message-feedback</code></a> (<code>parallel</code>)</td>
+<td><a href="../../packages/session/session-telemetry-otel"><code>session-telemetry-otel</code></a></td>
+</tr>
+<tr>
+<td><code>forge/providers-changed</code></td>
+<td><code>parallel</code></td>
+<td><a href="../../packages/experimental/forge/src/index.ts"><code>packages/experimental/forge/src/index.ts:33</code></a></td>
+<td><code>forge</code> (<code>parallel</code>)</td>
+<td><code>client-ui-forge</code>, <code>forge-session</code></td>
+</tr>
+<tr>
+<td><code>forge/review-changed</code></td>
+<td><code>parallel</code></td>
+<td><a href="../../packages/experimental/forge/src/index.ts"><code>packages/experimental/forge/src/index.ts:42</code></a></td>
+<td><code>forge</code> (<code>parallel</code>)</td>
+<td><code>client-ui-forge</code></td>
+</tr>
+<tr>
+<td><code>fs/delete-intent</code></td>
+<td><code>waterfall</code></td>
+<td><a href="../../packages/fs/fs/src/index.ts"><code>packages/fs/fs/src/index.ts:83</code></a></td>
+<td><a href="../../packages/fs/tool-fs"><code>tool-fs</code></a> (<code>waterfall</code>)</td>
+<td><a href="../../packages/fs/fs-observation-policy"><code>fs-observation-policy</code></a>, <a href="../../packages/deliverables/workspace-changes"><code>workspace-changes</code></a></td>
+</tr>
+<tr>
+<td><code>fs/edit-intent</code></td>
+<td><code>waterfall</code></td>
+<td><a href="../../packages/fs/fs/src/index.ts"><code>packages/fs/fs/src/index.ts:75</code></a></td>
+<td><code>liveshare</code> (<code>waterfall</code>), <a href="../../packages/fs/tool-fs"><code>tool-fs</code></a> (<code>waterfall</code>), <a href="../../packages/fs/tool-str-replace-editor"><code>tool-str-replace-editor</code></a> (<code>waterfall</code>)</td>
+<td><a href="../../packages/fs/fs-observation-policy"><code>fs-observation-policy</code></a>, <a href="../../packages/deliverables/workspace-changes"><code>workspace-changes</code></a></td>
+</tr>
+<tr>
+<td><code>fs/observed</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/fs/fs/src/index.ts"><code>packages/fs/fs/src/index.ts:93</code></a></td>
+<td><code>liveshare</code> (<code>emit</code>), <a href="../../packages/fs/tool-fs"><code>tool-fs</code></a> (<code>emit</code>), <a href="../../packages/fs/tool-str-replace-editor"><code>tool-str-replace-editor</code></a> (<code>emit</code>)</td>
+<td><a href="../../packages/fs/fs-observation-policy"><code>fs-observation-policy</code></a>, <a href="../../packages/skill/skill-filesystem"><code>skill-filesystem</code></a>, <code>workspace-files</code></td>
+</tr>
+<tr>
+<td><code>fs/write-intent</code></td>
+<td><code>waterfall</code></td>
+<td><a href="../../packages/fs/fs/src/index.ts"><code>packages/fs/fs/src/index.ts:67</code></a></td>
+<td><code>liveshare</code> (<code>waterfall</code>), <a href="../../packages/fs/tool-fs"><code>tool-fs</code></a> (<code>waterfall</code>), <a href="../../packages/fs/tool-str-replace-editor"><code>tool-str-replace-editor</code></a> (<code>waterfall</code>)</td>
+<td><a href="../../packages/fs/fs-observation-policy"><code>fs-observation-policy</code></a>, <a href="../../packages/deliverables/workspace-changes"><code>workspace-changes</code></a></td>
+</tr>
+<tr>
+<td><code>goal/activation-changed</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/goal/goal/src/types.ts"><code>packages/goal/goal/src/types.ts:147</code></a></td>
+<td><a href="../../packages/goal/goal"><code>goal</code></a> (<code>emit</code>)</td>
+<td><code>remotes</code>, <code>server</code></td>
+</tr>
+<tr>
+<td><code>goal/changed</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/goal/goal/src/domain.ts"><code>packages/goal/goal/src/domain.ts:115</code></a></td>
+<td><a href="../../packages/goal/goal"><code>goal</code></a> (<code>emit</code>)</td>
+<td><a href="../../packages/goal/goal-round-driver"><code>goal-round-driver</code></a></td>
+</tr>
+<tr>
+<td><code>hmr/change</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/boot/hmr/src/index.ts"><code>packages/boot/hmr/src/index.ts:35</code></a></td>
+<td><a href="../../packages/boot/hmr"><code>hmr</code></a> (<code>emit</code>)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>hmr/reload</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/boot/hmr/src/index.ts"><code>packages/boot/hmr/src/index.ts:40</code></a></td>
+<td><a href="../../packages/boot/hmr"><code>hmr</code></a> (<code>emit</code>)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>llm-pi-ai/request-headers</code></td>
+<td><code>waterfall</code></td>
+<td><a href="../../packages/llm/llm-pi-ai/src/index.ts"><code>packages/llm/llm-pi-ai/src/index.ts:115</code></a></td>
+<td><a href="../../packages/llm/llm-pi-ai"><code>llm-pi-ai</code></a> (<code>waterfall</code>)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>llm/adapters-updated</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/llm/llm/src/types.ts"><code>packages/llm/llm/src/types.ts:24</code></a></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a> (<code>events.dispatch</code>)</td>
+<td><a href="../../packages/acp/acp"><code>acp</code></a>, <code>remotes</code></td>
+</tr>
+<tr>
+<td><code>llm/models-updated</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/llm/llm/src/types.ts"><code>packages/llm/llm/src/types.ts:30</code></a></td>
+<td><a href="../../packages/llm/llm-deepseek"><code>llm-deepseek</code></a> (<code>emit</code>)</td>
+<td><code>remotes</code></td>
+</tr>
+<tr>
+<td><code>llm/stream</code></td>
+<td><code>waterfall</code></td>
+<td><a href="../../packages/llm/llm/src/index.ts"><code>packages/llm/llm/src/index.ts:78</code></a></td>
+<td><a href="../../packages/llm/llm"><code>llm</code></a> (<code>waterfall</code>)</td>
+<td><a href="../../packages/test-support/llm-replay"><code>llm-replay</code></a>, <a href="../../packages/session/session-checkpoint-policy"><code>session-checkpoint-policy</code></a>, <a href="../../packages/session/session-title"><code>session-title</code></a>, <a href="../../packages/experimental/timeline"><code>timeline</code></a></td>
+</tr>
+<tr>
+<td><code>mcp-manager/status</code></td>
+<td><code>parallel</code></td>
+<td><a href="../../packages/mcp/mcp-manager/src/types.ts"><code>packages/mcp/mcp-manager/src/types.ts:49</code></a></td>
+<td><a href="../../packages/mcp/mcp-manager"><code>mcp-manager</code></a> (<code>parallel</code>)</td>
+<td><a href="../../packages/mcp/mcp-account"><code>mcp-account</code></a></td>
+</tr>
+<tr>
+<td><code>permission-presets/catalog-changed</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/interaction/permission-presets/src/types.ts"><code>packages/interaction/permission-presets/src/types.ts:62</code></a></td>
+<td><a href="../../packages/interaction/permission-presets"><code>permission-presets</code></a> (<code>events.dispatch</code>)</td>
+<td><code>remotes</code></td>
+</tr>
+<tr>
+<td><code>plugin-manager/changed</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/boot/plugin-manager/src/types.ts"><code>packages/boot/plugin-manager/src/types.ts:455</code></a></td>
+<td><a href="../../packages/boot/plugin-manager"><code>plugin-manager</code></a> (<code>emit</code>)</td>
+<td><code>remotes</code></td>
+</tr>
+<tr>
+<td><code>plugin-manager/install-log</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/boot/plugin-manager/src/types.ts"><code>packages/boot/plugin-manager/src/types.ts:461</code></a></td>
+<td><a href="../../packages/boot/plugin-manager"><code>plugin-manager</code></a> (<code>emit</code>)</td>
+<td><code>remotes</code></td>
+</tr>
+<tr>
+<td><code>plugin-manager/install-state</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/boot/plugin-manager/src/types.ts"><code>packages/boot/plugin-manager/src/types.ts:468</code></a></td>
+<td><a href="../../packages/boot/plugin-manager"><code>plugin-manager</code></a> (<code>emit</code>)</td>
+<td><code>remotes</code></td>
+</tr>
+<tr>
+<td><code>plugin-manager/operation</code></td>
+<td><code>parallel</code></td>
+<td><a href="../../packages/boot/plugin-manager/src/types.ts"><code>packages/boot/plugin-manager/src/types.ts:447</code></a></td>
+<td><a href="../../packages/boot/plugin-manager"><code>plugin-manager</code></a> (<code>parallel</code>)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>plugin-manager/update-state</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/boot/plugin-manager/src/types.ts"><code>packages/boot/plugin-manager/src/types.ts:475</code></a></td>
+<td><a href="../../packages/boot/plugin-manager"><code>plugin-manager</code></a> (<code>emit</code>)</td>
+<td><code>remotes</code></td>
+</tr>
+<tr>
+<td><code>plugin-market/changed</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/boot/plugin-market/src/types.ts"><code>packages/boot/plugin-market/src/types.ts:174</code></a></td>
+<td><a href="../../packages/boot/plugin-market"><code>plugin-market</code></a> (<code>emit</code>)</td>
+<td><code>remotes</code></td>
+</tr>
+<tr>
+<td><code>schedule/changed</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/schedule/schedule/src/types.ts"><code>packages/schedule/schedule/src/types.ts:634</code></a></td>
+<td><a href="../../packages/schedule/schedule"><code>schedule</code></a> (<code>emit</code>)</td>
+<td><code>remotes</code></td>
+</tr>
+<tr>
+<td><code>schedule/resolve-agent</code></td>
+<td><code>waterfall</code></td>
+<td><a href="../../packages/schedule/schedule/src/index.ts"><code>packages/schedule/schedule/src/index.ts:72</code></a></td>
+<td><a href="../../packages/schedule/schedule"><code>schedule</code></a> (<code>waterfall</code>)</td>
+<td><code>server</code></td>
+</tr>
+<tr>
+<td><code>session-telemetry/record</code></td>
+<td><code>waterfall</code></td>
+<td><a href="../../packages/session/session-telemetry/src/index.ts"><code>packages/session/session-telemetry/src/index.ts:44</code></a></td>
+<td><a href="../../packages/session/session-telemetry"><code>session-telemetry</code></a> (<code>waterfall</code>)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>session/created</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/core/session/src/index.ts"><code>packages/core/session/src/index.ts:62</code></a></td>
+<td><a href="../../packages/core/session"><code>session</code></a> (<code>events.dispatch</code>)</td>
+<td><code>server</code>, <code>session-controller</code>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/session/session-projection-cache"><code>session-projection-cache</code></a>, <a href="../../packages/session/session-telemetry"><code>session-telemetry</code></a></td>
+</tr>
+<tr>
+<td><code>session/disposed</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/core/session/src/index.ts"><code>packages/core/session/src/index.ts:71</code></a></td>
+<td><a href="../../packages/core/session"><code>session</code></a> (<code>events.dispatch</code>)</td>
+<td><a href="../../packages/core/agent-loop"><code>agent-loop</code></a>, <code>client-ui-forge</code>, <code>file-upload</code>, <code>forge-session</code>, <a href="../../packages/document/office-kit"><code>office-kit</code></a>, <code>session-controller</code>, <a href="../../packages/session/session-persistence-jsonl"><code>session-persistence-jsonl</code></a>, <a href="../../packages/session/session-persistence-sqlite"><code>session-persistence-sqlite</code></a>, <a href="../../packages/session/session-projection-cache"><code>session-projection-cache</code></a>, <a href="../../packages/session/session-telemetry"><code>session-telemetry</code></a>, <a href="../../packages/session/session-title"><code>session-title</code></a>, <code>ui-trajectory</code>, <a href="../../packages/deliverables/workspace-changes"><code>workspace-changes</code></a></td>
+</tr>
+<tr>
+<td><code>session/event</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/core/session/src/index.ts"><code>packages/core/session/src/index.ts:85</code></a></td>
+<td><a href="../../packages/core/session"><code>session</code></a> (<code>events.dispatch</code>)</td>
+<td><a href="../../packages/acp/acp"><code>acp</code></a>, <a href="../../packages/context/agent-instructions"><code>agent-instructions</code></a>, <a href="../../packages/core/agent-loop"><code>agent-loop</code></a>, <a href="../../packages/preset/agent-preset-registry"><code>agent-preset-registry</code></a>, <code>claude-code-mods</code>, <code>client-ui-forge</code>, <a href="../../packages/compaction/compaction-basic"><code>compaction-basic</code></a>, <a href="../../packages/experimental/cua"><code>cua</code></a>, <a href="../../packages/experimental/cua-macos"><code>cua-macos</code></a>, <a href="../../packages/context/file-reference-local"><code>file-reference-local</code></a>, <code>file-upload</code>, <code>forge-session</code>, <a href="../../packages/goal/goal"><code>goal</code></a>, <a href="../../packages/goal/goal-round-driver"><code>goal-round-driver</code></a>, <a href="../../packages/bundle/headless"><code>headless</code></a>, <a href="../../packages/test-support/loader-smoke"><code>loader-smoke</code></a>, <code>product-analytics</code>, <a href="../../packages/ptc-runtime/ptc-runtime-node"><code>ptc-runtime-node</code></a>, <code>server</code>, <code>session-controller</code>, <a href="../../packages/session/session-persistence-jsonl"><code>session-persistence-jsonl</code></a>, <a href="../../packages/session/session-persistence-sqlite"><code>session-persistence-sqlite</code></a>, <a href="../../packages/session/session-projection"><code>session-projection</code></a>, <a href="../../packages/session/session-projection-cache"><code>session-projection-cache</code></a>, <a href="../../packages/session/session-telemetry"><code>session-telemetry</code></a>, <a href="../../packages/session/session-telemetry-otel"><code>session-telemetry-otel</code></a>, <a href="../../packages/session/session-title"><code>session-title</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/experimental/timeline"><code>timeline</code></a>, <a href="../../packages/llm/token-meter"><code>token-meter</code></a>, <a href="../../packages/core/tool-executor-ptc"><code>tool-executor-ptc</code></a>, <a href="../../packages/jobs/tool-jobs"><code>tool-jobs</code></a>, <a href="../../packages/document/tool-office"><code>tool-office</code></a>, <code>ui-session-status</code>, <code>ui-trajectory</code>, <a href="../../packages/interaction/user-questions"><code>user-questions</code></a>, <a href="../../packages/deliverables/workspace-changes"><code>workspace-changes</code></a></td>
+</tr>
+<tr>
+<td><code>session/flush</code></td>
+<td><code>parallel</code></td>
+<td><a href="../../packages/core/session/src/index.ts"><code>packages/core/session/src/index.ts:93</code></a></td>
+<td><a href="../../packages/core/session"><code>session</code></a> (<code>events.dispatch</code>)</td>
+<td><a href="../../packages/session/session-persistence-jsonl"><code>session-persistence-jsonl</code></a>, <a href="../../packages/session/session-persistence-sqlite"><code>session-persistence-sqlite</code></a>, <a href="../../packages/session/session-telemetry"><code>session-telemetry</code></a></td>
+</tr>
+<tr>
+<td><code>settings/document-updated</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/settings/settings/src/types.ts"><code>packages/settings/settings/src/types.ts:75</code></a></td>
+<td><a href="../../packages/settings/settings"><code>settings</code></a> (<code>emit</code>)</td>
+<td><code>remotes</code></td>
+</tr>
+<tr>
+<td><code>skills/change</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/skill/skill/src/index.ts"><code>packages/skill/skill/src/index.ts:299</code></a></td>
+<td><a href="../../packages/skill/skill"><code>skill</code></a> (<code>events.dispatch</code>)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>subagent/end</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/subagent/subagent/src/index.ts"><code>packages/subagent/subagent/src/index.ts:168</code></a></td>
+<td><a href="../../packages/subagent/subagent"><code>subagent</code></a> (<code>events.dispatch</code>)</td>
+<td><a href="../../packages/experimental/hooks-claude-code"><code>hooks-claude-code</code></a>, <code>server</code></td>
+</tr>
+<tr>
+<td><code>subagent/provider-added</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/subagent/subagent/src/index.ts"><code>packages/subagent/subagent/src/index.ts:144</code></a></td>
+<td><a href="../../packages/subagent/subagent"><code>subagent</code></a> (<code>emit</code>)</td>
+<td><a href="../../packages/subagent/tool-subagent"><code>tool-subagent</code></a></td>
+</tr>
+<tr>
+<td><code>subagent/provider-removed</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/subagent/subagent/src/index.ts"><code>packages/subagent/subagent/src/index.ts:150</code></a></td>
+<td><a href="../../packages/subagent/subagent"><code>subagent</code></a> (<code>events.dispatch</code>)</td>
+<td><a href="../../packages/subagent/tool-subagent"><code>tool-subagent</code></a></td>
+</tr>
+<tr>
+<td><code>subagent/start</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/subagent/subagent/src/index.ts"><code>packages/subagent/subagent/src/index.ts:160</code></a></td>
+<td><a href="../../packages/subagent/subagent"><code>subagent</code></a> (<code>events.dispatch</code>)</td>
+<td><a href="../../packages/experimental/hooks-claude-code"><code>hooks-claude-code</code></a></td>
+</tr>
+<tr>
+<td><code>system-prompt/assemble</code></td>
+<td><code>waterfall</code></td>
+<td><a href="../../packages/core/system-prompt/src/index.ts"><code>packages/core/system-prompt/src/index.ts:41</code></a></td>
+<td><a href="../../packages/core/system-prompt"><code>system-prompt</code></a> (<code>waterfall</code>)</td>
+<td><code>browser-use-runtime</code>, <a href="../../packages/session/working-directory"><code>working-directory</code></a></td>
+</tr>
+<tr>
+<td><code>system-prompt/change</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/core/system-prompt/src/index.ts"><code>packages/core/system-prompt/src/index.ts:47</code></a></td>
+<td><a href="../../packages/core/system-prompt"><code>system-prompt</code></a> (<code>emit</code>)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>timeline/priority</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/experimental/timeline/src/storage.ts"><code>packages/experimental/timeline/src/storage.ts:56</code></a></td>
+<td><a href="../../packages/experimental/timeline"><code>timeline</code></a> (<code>emit</code>)</td>
+<td><a href="../../packages/experimental/timeline"><code>timeline</code></a></td>
+</tr>
+<tr>
+<td><code>tools/change</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/core/tools/src/events.ts"><code>packages/core/tools/src/events.ts:56</code></a></td>
+<td><a href="../../packages/preset/agent-preset-registry"><code>agent-preset-registry</code></a> (<code>emit</code>), <a href="../../packages/core/tools"><code>tools</code></a> (<code>emit</code>)</td>
+<td><code>browser-use-runtime</code>, <a href="../../packages/experimental/timeline"><code>timeline</code></a></td>
+</tr>
+<tr>
+<td><code>tools/execute</code></td>
+<td><code>waterfall</code></td>
+<td><a href="../../packages/core/tools/src/events.ts"><code>packages/core/tools/src/events.ts:29</code></a></td>
+<td><a href="../../packages/core/tools"><code>tools</code></a> (<code>waterfall</code>)</td>
+<td><code>browser-use-runtime</code>, <code>browser-use-stagehand-native</code>, <code>claude-code-mods</code>, <code>computer-use-cua-driver-native</code>, <a href="../../packages/experimental/cua"><code>cua</code></a>, <a href="../../packages/session/session-checkpoint-policy"><code>session-checkpoint-policy</code></a>, <code>timeout-policy</code></td>
+</tr>
+<tr>
+<td><code>tools/post-execute</code></td>
+<td><code>waterfall</code></td>
+<td><a href="../../packages/core/tools/src/events.ts"><code>packages/core/tools/src/events.ts:41</code></a></td>
+<td><a href="../../packages/core/tools"><code>tools</code></a> (<code>waterfall</code>)</td>
+<td><code>claude-code-mods</code>, <a href="../../packages/experimental/hooks-claude-code"><code>hooks-claude-code</code></a>, <a href="../../packages/experimental/hooks-codex"><code>hooks-codex</code></a>, <a href="../../packages/guard/repeat-tool-reminder"><code>repeat-tool-reminder</code></a>, <a href="../../packages/spill/spill-policy"><code>spill-policy</code></a>, <a href="../../packages/fs/tool-fs-search"><code>tool-fs-search</code></a></td>
+</tr>
+<tr>
+<td><code>tools/pre-execute</code></td>
+<td><code>waterfall</code></td>
+<td><a href="../../packages/core/tools/src/events.ts"><code>packages/core/tools/src/events.ts:18</code></a></td>
+<td><a href="../../packages/core/tools"><code>tools</code></a> (<code>waterfall</code>)</td>
+<td><code>auto-review</code>, <a href="../../packages/experimental/hooks-claude-code"><code>hooks-claude-code</code></a>, <a href="../../packages/experimental/hooks-codex"><code>hooks-codex</code></a>, <code>liveshare</code>, <a href="../../packages/jobs/tool-jobs"><code>tool-jobs</code></a>, <a href="../../packages/deliverables/workspace-changes"><code>workspace-changes</code></a></td>
+</tr>
+<tr>
+<td><code>tools/ptc-dispatch-log</code></td>
+<td><code>waterfall</code></td>
+<td><a href="../../packages/core/tool-executor-ptc/src/runtime-types.ts"><code>packages/core/tool-executor-ptc/src/runtime-types.ts:46</code></a></td>
+<td><a href="../../packages/core/tool-executor-ptc"><code>tool-executor-ptc</code></a> (<code>waterfall</code>)</td>
+<td><a href="../../packages/spill/spill-policy"><code>spill-policy</code></a></td>
+</tr>
+<tr>
+<td><code>tools/result</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/core/tools/src/events.ts"><code>packages/core/tools/src/events.ts:49</code></a></td>
+<td><a href="../../packages/core/tools"><code>tools</code></a> (<code>events.dispatch</code>)</td>
+<td><a href="../../packages/context/agent-instructions"><code>agent-instructions</code></a>, <code>claude-code-mods</code>, <a href="../../packages/experimental/cua"><code>cua</code></a>, <code>forge-session</code>, <code>liveshare</code>, <a href="../../packages/subagent/subagent"><code>subagent</code></a>, <a href="../../packages/experimental/timeline"><code>timeline</code></a>, <a href="../../packages/document/tool-office"><code>tool-office</code></a>, <a href="../../packages/deliverables/tool-present"><code>tool-present</code></a>, <code>ui-trajectory</code></td>
+</tr>
+<tr>
+<td><code>user-questions/request</code></td>
+<td><code>waterfall</code></td>
+<td><a href="../../packages/interaction/user-questions/src/types.ts"><code>packages/interaction/user-questions/src/types.ts:174</code></a></td>
+<td><a href="../../packages/interaction/user-questions"><code>user-questions</code></a> (<code>waterfall</code>)</td>
+<td><a href="../../packages/experimental/cua-mcp"><code>cua-mcp</code></a>, <code>remotes</code>, <code>server</code></td>
+</tr>
+<tr>
+<td><code>web/providers-changed</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/web/web/src/types.ts"><code>packages/web/web/src/types.ts:21</code></a></td>
+<td><a href="../../packages/web/web"><code>web</code></a> (<code>events.dispatch</code>)</td>
+<td><code>remotes</code></td>
+</tr>
+<tr>
+<td><code>webserver/authorize</code></td>
+<td><code>bail</code></td>
+<td><a href="../../packages/host/webserver/src/index.ts"><code>packages/host/webserver/src/index.ts:60</code></a></td>
+<td><code>remote-connection</code> (<code>bail</code>), <code>webserver</code> (<code>bail</code>)</td>
+<td><code>connection</code></td>
+</tr>
+<tr>
+<td><code>webserver/entry-url</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/host/webserver/src/index.ts"><code>packages/host/webserver/src/index.ts:53</code></a></td>
+<td><code>remote-connection</code> (<code>emit</code>), <a href="../../packages/bundle/web-app"><code>web-app</code></a> (<code>emit</code>)</td>
+<td><code>authentication-token</code></td>
+</tr>
+<tr>
+<td><code>webserver/index-inject</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/host/webserver/src/index.ts"><code>packages/host/webserver/src/index.ts:90</code></a></td>
+<td><code>webserver</code> (<code>emit</code>)</td>
+<td><code>inspector</code>, <code>modules</code>, <code>remote-access</code>, <code>ui-theme</code></td>
+</tr>
+<tr>
+<td><code>webserver/request</code></td>
+<td><code>waterfall</code></td>
+<td><a href="../../packages/host/webserver/src/index.ts"><code>packages/host/webserver/src/index.ts:68</code></a></td>
+<td><code>webserver</code> (<code>waterfall</code>)</td>
+<td><code>authentication-token</code>, <a href="../../packages/account/deepseek-account"><code>deepseek-account</code></a>, <a href="../../packages/mcp/mcp-client"><code>mcp-client</code></a>, <code>remote-connection</code></td>
+</tr>
+<tr>
+<td><code>webserver/upgrade</code></td>
+<td><code>waterfall</code></td>
+<td><a href="../../packages/host/webserver/src/index.ts"><code>packages/host/webserver/src/index.ts:78</code></a></td>
+<td><code>webserver</code> (<code>waterfall</code>)</td>
+<td><code>authentication-token</code></td>
+</tr>
+<tr>
+<td><code>workflow/agent-end</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/workflow/workflow/src/index.ts"><code>packages/workflow/workflow/src/index.ts:79</code></a></td>
+<td><a href="../../packages/workflow/workflow"><code>workflow</code></a> (<code>events.dispatch</code>)</td>
+<td><a href="../../packages/workflow/tool-workflow"><code>tool-workflow</code></a></td>
+</tr>
+<tr>
+<td><code>workflow/agent-start</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/workflow/workflow/src/index.ts"><code>packages/workflow/workflow/src/index.ts:68</code></a></td>
+<td><a href="../../packages/workflow/workflow"><code>workflow</code></a> (<code>events.dispatch</code>)</td>
+<td><a href="../../packages/workflow/tool-workflow"><code>tool-workflow</code></a></td>
+</tr>
+<tr>
+<td><code>workflow/end</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/workflow/workflow/src/index.ts"><code>packages/workflow/workflow/src/index.ts:89</code></a></td>
+<td><a href="../../packages/workflow/workflow"><code>workflow</code></a> (<code>events.dispatch</code>)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>workflow/log</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/workflow/workflow/src/index.ts"><code>packages/workflow/workflow/src/index.ts:58</code></a></td>
+<td><a href="../../packages/workflow/workflow"><code>workflow</code></a> (<code>events.dispatch</code>)</td>
+<td><a href="../../packages/workflow/tool-workflow"><code>tool-workflow</code></a></td>
+</tr>
+<tr>
+<td><code>workflow/phase</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/workflow/workflow/src/index.ts"><code>packages/workflow/workflow/src/index.ts:51</code></a></td>
+<td><a href="../../packages/workflow/workflow"><code>workflow</code></a> (<code>events.dispatch</code>)</td>
+<td><a href="../../packages/workflow/tool-workflow"><code>tool-workflow</code></a></td>
+</tr>
+<tr>
+<td><code>workflow/start</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/workflow/workflow/src/index.ts"><code>packages/workflow/workflow/src/index.ts:43</code></a></td>
+<td><a href="../../packages/workflow/workflow"><code>workflow</code></a> (<code>events.dispatch</code>)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>working-directory/access</code></td>
+<td><code>waterfall</code></td>
+<td><a href="../../packages/session/working-directory/src/index.ts"><code>packages/session/working-directory/src/index.ts:33</code></a></td>
+<td><a href="../../packages/session/working-directory"><code>working-directory</code></a> (<code>waterfall</code>)</td>
+<td><code>worktree</code></td>
+</tr>
+<tr>
+<td><code>workspace/session-activity</code></td>
+<td><code>waterfall</code></td>
+<td><a href="../../packages/workspace/workspace/src/index.ts"><code>packages/workspace/workspace/src/index.ts:130</code></a></td>
+<td><a href="../../packages/workspace/workspace"><code>workspace</code></a> (<code>waterfall</code>)</td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/jobs/jobs"><code>jobs</code></a>, <a href="../../packages/schedule/schedule"><code>schedule</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a></td>
+</tr>
+<tr>
+<td><code>workspace/session-archived</code></td>
+<td><code>parallel</code></td>
+<td><a href="../../packages/workspace/workspace/src/index.ts"><code>packages/workspace/workspace/src/index.ts:157</code></a></td>
+<td><a href="../../packages/workspace/workspace"><code>workspace</code></a> (<code>parallel</code>)</td>
+<td><code>worktree</code></td>
+</tr>
+<tr>
+<td><code>workspace/session-stop</code></td>
+<td><code>parallel</code></td>
+<td><a href="../../packages/workspace/workspace/src/index.ts"><code>packages/workspace/workspace/src/index.ts:148</code></a></td>
+<td><a href="../../packages/workspace/workspace"><code>workspace</code></a> (<code>parallel</code>)</td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <a href="../../packages/jobs/jobs"><code>jobs</code></a>, <a href="../../packages/schedule/schedule"><code>schedule</code></a>, <a href="../../packages/subagent/subagent"><code>subagent</code></a></td>
+</tr>
+<tr>
+<td><code>workspace/session-unarchiving</code></td>
+<td><code>parallel</code></td>
+<td><a href="../../packages/workspace/workspace/src/index.ts"><code>packages/workspace/workspace/src/index.ts:164</code></a></td>
+<td><a href="../../packages/workspace/workspace"><code>workspace</code></a> (<code>parallel</code>)</td>
+<td><code>worktree</code></td>
+</tr>
+<tr>
+<td><code>worktree/cleanup</code></td>
+<td><code>emit</code></td>
+<td><a href="../../packages/experimental/worktree/src/archive.ts"><code>packages/experimental/worktree/src/archive.ts:25</code></a></td>
+<td><code>worktree</code> (<code>emit</code>)</td>
+<td>-</td>
+</tr>
+</tbody>
+</table></div>
+<!-- END GENERATED event-producer-consumer:events -->
+<h2 id="non-harness-or-undeclared-event-strings-seen-in-package-source">Non-harness or undeclared event strings seen in package source</h2>
+<!-- BEGIN GENERATED event-producer-consumer:undeclared -->
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>事件字符串</th>
+<th>派发方</th>
+<th>监听方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>agent/request</code></td>
+<td><a href="../../packages/core/agent-loop"><code>agent-loop</code></a> (<code>waterfall</code>)</td>
+<td><a href="../../packages/compaction/compaction-basic"><code>compaction-basic</code></a>, <a href="../../packages/experimental/timeline"><code>timeline</code></a></td>
+</tr>
+<tr>
+<td><code>connection/reset</code></td>
+<td><code>gateway</code> (<code>emit</code>)</td>
+<td><code>terminal-controller</code>, <code>ui-settings</code></td>
+</tr>
+<tr>
+<td><code>internal/config</code></td>
+<td>-</td>
+<td><a href="../../packages/llm/llm-pi-ai"><code>llm-pi-ai</code></a>, <a href="../../packages/mcp/mcp-manager"><code>mcp-manager</code></a>, <code>modules</code></td>
+</tr>
+<tr>
+<td><code>internal/dispatch</code></td>
+<td>-</td>
+<td><a href="../../packages/terminal/terminal-bash"><code>terminal-bash</code></a></td>
+</tr>
+<tr>
+<td><code>internal/plugin</code></td>
+<td>-</td>
+<td><code>computer-use-cua-driver-native</code>, <code>inspector</code>, <code>loader</code>, <a href="../../packages/lsp/lsp-stdio"><code>lsp-stdio</code></a>, <a href="../../packages/mcp/mcp-client"><code>mcp-client</code></a>, <a href="../../packages/mcp/mcp-manager"><code>mcp-manager</code></a>, <code>modules</code></td>
+</tr>
+<tr>
+<td><code>internal/service</code></td>
+<td>-</td>
+<td><code>client-ui-forge</code>, <code>gateway</code></td>
+</tr>
+<tr>
+<td><code>internal/status</code></td>
+<td>-</td>
+<td><a href="../../packages/core/agent"><code>agent</code></a>, <code>claude-code-mods</code>, <code>inspector</code>, <code>modules</code>, <code>server</code>, <code>translator</code>, <a href="../../packages/web/web"><code>web</code></a></td>
+</tr>
+<tr>
+<td><code>loader/volatile-update</code></td>
+<td>-</td>
+<td><a href="../../packages/interaction/action-cards"><code>action-cards</code></a>, <a href="../../packages/llm/llm-deepseek"><code>llm-deepseek</code></a>, <a href="../../packages/llm/llm-deepseek-api-key"><code>llm-deepseek-api-key</code></a>, <a href="../../packages/llm/llm-pi-ai"><code>llm-pi-ai</code></a>, <a href="../../packages/mcp/mcp-manager"><code>mcp-manager</code></a>, <code>modules</code>, <a href="../../packages/boot/plugin-market"><code>plugin-market</code></a>, <code>product-analytics</code>, <code>speech-to-text</code>, <a href="../../packages/experimental/timeline"><code>timeline</code></a></td>
+</tr>
+<tr>
+<td><code>locale/change</code></td>
+<td><code>locale</code> (<code>emit</code>)</td>
+<td><code>locale</code></td>
+</tr>
+<tr>
+<td><code>slots/changed</code></td>
+<td><code>ui-renderer</code> (<code>emit</code>)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>theme/change</code></td>
+<td><code>ui-theme</code> (<code>emit</code>)</td>
+<td><code>ui-layout</code>, <code>ui-theme</code></td>
+</tr>
+</tbody>
+</table></div>
+<!-- END GENERATED event-producer-consumer:undeclared -->
+<p>Maintenance mode: generated: Cordis event declarations and producer/listener edges are resolved from the repository TypeScript Program.</p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#non-harness-or-undeclared-event-strings-seen-in-package-source">Non-harness or undeclared event strings seen in package source</a></li></ul></nav></aside></main>
+</body>
+</html>

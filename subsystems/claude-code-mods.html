@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code 模组：兼容性 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-5">子系统参考</a></nav><article>
+<h1 id="claude-code-模组兼容性">Claude Code 模组：兼容性</h1>
+<p>模组经本桥接运行时与在 Claude Code 下行为不同的每一处，基准为 Claude Code 2.1.287（<a href="https://code.claude.com/docs/en/plugins/mods/reference">模组参考</a>及其 <code>claude-code.d.ts</code>）与 2026-10-01 的 <a href="https://claude.dev/blog/getting-started-with-claude-code-mods/">Getting started with Claude Code mods</a> 一文。每行给出 Claude Code 的行为、本桥接的做法，以及原因或后续工作。未列出的一切均按参考文档描述的方式运行；对本宿主永不触发的事件注册钩子会在模组加载时以警告点名，服务表之外的 <code>$</code> 调用以 <code>no implementation for &lt;namespace&gt;.&lt;method&gt;</code> 拒绝。</p>
+<h2 id="打包与加载">打包与加载</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Claude Code</th>
+<th>本桥接</th>
+<th>原因或后续</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一个插件目录，含 <code>.claude-plugin/plugin.json</code> 与指定一个钩子模块的 <code>hooks/hooks.json</code>；<code>claude --plugin-dir</code>、市场、<code>/plugin install</code></td>
+<td>模组就是插件：<code>defineMod({ name, version, root, userConfig, register })</code> 包装钩子模块，并在桥接之后经 cordis.yml 挂载；不读取 <code>plugin.json</code> 与 <code>hooks.json</code></td>
+<td>模组加入每个 DSH 插件都使用的同一组合机制；示例目录保留其清单，因此也能在 <code>claude --plugin-dir</code> 下运行</td>
+</tr>
+<tr>
+<td><code>plugin.json</code> 中带类型默认值的 <code>userConfig</code> schema；选项在加载时校验</td>
+<td><code>userConfig</code> 是 <code>defineMod</code> 规格的默认值对象；插件的 cordis.yml <code>config</code> 覆盖其上，并按字符串、数字、布尔与字符串列表的记录校验</td>
+<td>不读取清单</td>
+</tr>
+<tr>
+<td>层级（<code>user</code>、<code>project</code>、<code>managed</code>）与 <code>next.to(e, tier)</code></td>
+<td>每个模组都以 <code>user</code> 加载；测试中的 <code>tier()</code> 被接受并忽略；<code>next.to</code> 拒绝</td>
+<td>托管设置不是 DSH 的概念</td>
+</tr>
+<tr>
+<td>编辑时热重载钩子模块；<code>claude plugin validate</code>、<code>claude plugin test</code>、由 <code>types/index.d.ts</code> 生成类型</td>
+<td>这些命令都没有；重新挂载会在同一已求值模块上重新运行 <code>register</code>，模块级变量保留其值</td>
+<td>仅按需跟进；测试工具包的 <code>createModTestKit</code> 在 Vitest 中替代 <code>claude plugin test</code></td>
+</tr>
+<tr>
+<td>钩子模块可以是 TypeScript</td>
+<td><code>.ts</code> 钩子模块只在启动器转译时可加载（源码启动可以；构建后的安装不行）</td>
+<td>DSH 交付的是纯 Node</td>
+</tr>
+<tr>
+<td>模组在进程内运行，<code>$</code> 是其访问宿主的唯一途径</td>
+<td>钩子模块以 Node 全局对象在进程内运行，没有访问规则，并拥有进程的全部权限：<code>$.env</code> 读写 harness 环境变量，<code>$.http.fetch</code> 可访问任意 URL，<code>$.fs</code> 与 <code>$.tool.call</code> 以会话的身份行动</td>
+<td>不对模组施加沙箱；只挂载你愿意作为插件运行的模组</td>
+</tr>
+<tr>
+<td><code>import type { … } from 'claude-code'</code>、<code>declare module 'claude-code' { interface PluginState }</code></td>
+<td><code>claude-code</code> 模块名只在本仓库的测试设置中解析到桥接的类型；仓库外的模组导入 <code>@deepseek-ai/dsh-experimental-claude-code-mods</code></td>
+<td>类型名是桥接自己的</td>
+</tr>
+<tr>
+<td><code>hooks.json</code> 中的设置钩子与模组钩子并行运行</td>
+<td>不运行；为它们挂载 <code>@deepseek-ai/dsh-hooks-claude-code</code></td>
+<td>不同的桥接</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="事件">事件</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>事件</th>
+<th>Claude Code</th>
+<th>本桥接</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>session.start</code></td>
+<td>每会话触发一次，在首个提示词之前</td>
+<td>由根智能体的 <code>agent/created</code> 触发，在其首轮之前等待完成；不为子智能体触发</td>
+</tr>
+<tr>
+<td><code>session.end</code></td>
+<td>每会话触发一次</td>
+<td>由根智能体的 <code>agent/disposed</code> 触发；钩子结束前 <code>$.state</code> 可读</td>
+</tr>
+<tr>
+<td><code>prompt.submit</code></td>
+<td><code>e.text</code> 是输入的提示词；<code>context</code> 条目各成一块跟在输入的提示词之后；插件提交的提示词带 <code>origin: { kind: 'plugin', name }</code></td>
+<td>相同；<code>e.text</code> 拼接已认领批次中人类自己（<code>user</code> 来源）消息的文本块，仅含注入上下文的批次不触发，<code>$.prompt.submit</code> 排入的提示词以提交的模组为来源</td>
+</tr>
+<tr>
+<td><code>turn.start</code>、<code>turn.complete</code></td>
+<td>每轮触发；子智能体的轮带 <code>agentId</code></td>
+<td>相同；<code>turn.complete</code> 的 <code>{ text }</code> 到达宿主日志，而非答案下方的一行；<code>durationMs</code> 从 <code>turn/start</code> 起算</td>
+</tr>
+<tr>
+<td><code>tool.call</code></td>
+<td>在 Claude Code 的权限检查之前运行；<code>next({ ...e, command })</code> 改写工具实际运行的参数，<code>next({ ...e, tool })</code> 把调用改派给另一工具</td>
+<td>包裹 <code>tools/execute</code> 运行，在 harness 权限决定之后；改写参数或改名工具的钩子（或 <code>.catch</code> 处理器）会被跳过并报告——参数情形指向<a href="../../../.agents/notes/proposed/feature/2026-06-30-pre-tool-input-rewrite.zh.md">工具前输入改写提案</a>——因为已写入日志的调用按原样运行。<code>{ deny }</code>、<code>{ result }</code>、观察以及在 <code>next</code> 之后改写结果或 <code>isError</code> 均按描述工作</td>
+</tr>
+<tr>
+<td><code>command.run</code></td>
+<td>为模组注册的命令运行</td>
+<td>相同</td>
+</tr>
+<tr>
+<td><code>ui.render</code></td>
+<td>为每个渲染位点触发（<code>AbovePrompt</code>、<code>Pane</code>、<code>ToolUse</code>、<code>AssistantMessage</code>、<code>Spinner</code>……）</td>
+<td>只为 <code>AbovePrompt</code> 触发，每次会话横幅重绘一次；<code>Pane</code> 钩子只经测试工具包的 <code>$.ui.mount({ component: 'Pane' })</code> 运行</td>
+</tr>
+<tr>
+<td><code>tool.check</code>、<code>tool.describe</code>、<code>tool.list</code>、<code>tool.register</code></td>
+<td>塑造工具列表与权限</td>
+<td>不触发；<code>$.tool.register</code> 与 <code>$.tool.list</code> 作为 <code>$</code> 调用服务</td>
+</tr>
+<tr>
+<td><code>turn.step</code></td>
+<td>每个模型步骤</td>
+<td>不触发</td>
+</tr>
+<tr>
+<td>参考中的其他所有事件：其他 <code>prompt.*</code> 事件、<code>skill.prompt</code>、<code>attribution.text</code>、<code>command.describe</code>、<code>config.*</code>、其他 <code>session.*</code> 事件、<code>agent.*</code>、<code>plugin.register</code>、<code>engine.create</code>、<code>telemetry.*</code>、<code>ui.resolve</code>、<code>ui.press</code>、<code>ui.input</code>、<code>ui.select</code>、<code>ui.focus</code>、<code>ui.scroll</code>、<code>ui.close</code>、<code>ui.message</code></td>
+<td>由引擎触发</td>
+<td>可注册，永不触发，在加载时以警告点名</td>
+</tr>
+<tr>
+<td><code>classic.*</code></td>
+<td>经典设置钩子作为事件</td>
+<td>在 <code>register</code> 时拒绝，与任何未知事件名相同</td>
+</tr>
+<tr>
+<td><code>&lt;namespace&gt;.&lt;method&gt;</code> 操作事件（<code>fs.read</code>、<code>store.set</code>……）</td>
+<td>更晚加载的模组的 <code>$</code> 调用到达在它之前加载的模组</td>
+<td>相同；<code>tool.call</code> 则经由工具流水线到达</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="链">链</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Claude Code</th>
+<th>本桥接</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>钩子可多次调用 <code>next</code>；每次调用都再次运行下层链</td>
+<td><code>next</code> 只运行一次：第二次调用返回第一次运行的结果</td>
+<td>每条写入日志的调用只执行一次工具</td>
+</tr>
+<tr>
+<td>钩子在其 <code>next</code> 仍在运行时作答</td>
+<td>下层运行会在钩子答案落定前被等待；答案之后的下层失败会被报告</td>
+<td>事件只在其启动的一切都结束后落定</td>
+</tr>
+<tr>
+<td>自身时间预算 10 秒，<code>.catch</code> 为 1 秒，<code>next</code> 与 <code>$</code> 调用内的时间不计，<code>$.clock.sleep</code> 除外</td>
+<td>相同，可配置（<code>hookTimeoutMs</code>、<code>catchTimeoutMs</code>）</td>
+<td>—</td>
+</tr>
+<tr>
+<td>不返回结果对象视为失败</td>
+<td>相同；<code>null</code> 被接受为答案（绘制为空的表面）</td>
+<td>无可绘制内容的 <code>ui.render</code></td>
+</tr>
+<tr>
+<td>结果中的未知字段被丢弃，类型错误使钩子失败</td>
+<td>类型错误的 <code>prompt.submit</code> 结果保留原文本，并只取字符串形式的 context 行</td>
+<td>对这一常见部分结果的事件从宽处理</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="-成员"><code>$</code> 成员</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>命名空间</th>
+<th>Claude Code</th>
+<th>本桥接</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$.plugin</code></td>
+<td><code>name</code>、<code>root</code>、<code>tier</code></td>
+<td>来自 <code>defineMod</code> 规格的 <code>name</code>、<code>root</code></td>
+</tr>
+<tr>
+<td><code>$.ui</code></td>
+<td><code>resolve</code>、<code>invalidate</code>、<code>open</code>、<code>close</code>、<code>panes</code>、<code>focus</code>、<code>log</code>、<code>toast</code>、<code>status</code>、<code>notice</code>、<code>ask</code>、<code>blit</code>、<code>copy</code>、<code>press</code>、<code>input</code>、<code>select</code></td>
+<td><code>resolve</code>、<code>invalidate</code>、<code>open</code>、<code>close</code>、<code>panes</code>、<code>log</code>、<code>toast</code>、<code>status</code>、<code>ask</code>；<code>open</code> 带原因回答 <code>{ isPlaced: false }</code> 并重绘横幅；<code>log</code>、<code>toast</code>、<code>status</code> 到达宿主日志；其余拒绝</td>
+</tr>
+<tr>
+<td><code>$.command</code></td>
+<td><code>register</code>、<code>run</code>、<code>list</code></td>
+<td>相同；<code>run</code> 一个无人回答的命令时拒绝，并点名注册它的模组</td>
+</tr>
+<tr>
+<td><code>$.tool</code></td>
+<td><code>register</code>、<code>call</code>、<code>list</code></td>
+<td>相同；注册的工具为 <code>mcp__&lt;plugin&gt;__&lt;tool&gt;</code>；<code>call</code> 运行 harness 流水线，并把工具推迟的上下文注入会话</td>
+</tr>
+<tr>
+<td><code>$.prompt</code></td>
+<td><code>submit</code>、<code>compose</code></td>
+<td><code>submit</code>；消息为 <code>user</code> 来源，除非 <code>asUser</code> 否则套上 <code>Message from the "&lt;plugin&gt;" mod:</code> 框架，它触发的 <code>prompt.submit</code> 以该模组为来源</td>
+</tr>
+<tr>
+<td><code>$.session</code></td>
+<td><code>id</code>、<code>cwd</code>、<code>root</code>、<code>repo</code>、<code>model</code>、<code>turns</code>、<code>messages</code>、<code>usage</code>、<code>version</code>、<code>send</code>、<code>append</code>、<code>authorize</code>、<code>compact</code>、<code>surfaces</code></td>
+<td><code>id</code>、<code>cwd</code>、<code>root</code>、<code>model</code>、<code>turns</code>、<code>messages</code>、<code>usage</code>、<code>version</code>；<code>cwd</code> 报告已提交的当前目录；<code>root</code> 保留原始项目；在 token 计量器得知路由窗口前 <code>usage.context.window</code> 为 <code>0</code> 且无 <code>percent</code>；<code>rateLimits</code> 为空；<code>version</code> 指明本桥接</td>
+</tr>
+<tr>
+<td><code>$.state</code></td>
+<td>按会话，热重载后保留</td>
+<td>按会话，内存中；<code>ui.render</code> 期间的读取让横幅订阅该槽位</td>
+</tr>
+<tr>
+<td><code>$.store</code></td>
+<td>按插件，持久</td>
+<td>相同，在 <code>claude_code_mods</code> 存储域中，每插件 4 MiB</td>
+</tr>
+<tr>
+<td><code>$.clock</code></td>
+<td><code>now</code>、<code>sleep</code>、<code>after</code>、<code>every</code>；定时器随插件消亡</td>
+<td>相同；定时器还随安排它的事件所属会话消亡，事件取消时 <code>sleep</code> 拒绝</td>
+</tr>
+<tr>
+<td><code>$.fs</code></td>
+<td><code>read</code>、<code>write</code>、<code>list</code>、<code>exists</code>、<code>stat</code>、<code>ancestors</code></td>
+<td>除 <code>ancestors</code> 外全部；每文件 4 MiB；<code>stat.mtimeMs</code> 为 <code>0</code></td>
+</tr>
+<tr>
+<td><code>$.process</code></td>
+<td><code>run</code>、<code>spawn</code></td>
+<td>仅 <code>run</code>，不经 shell 的 argv，默认 <code>processTimeoutMs</code></td>
+</tr>
+<tr>
+<td><code>$.http</code></td>
+<td><code>fetch</code></td>
+<td>相同，正文最多 4 MiB</td>
+</tr>
+<tr>
+<td><code>$.env</code></td>
+<td><code>get</code>、<code>set</code></td>
+<td>相同；进程环境由所有会话与插件共享</td>
+</tr>
+<tr>
+<td><code>$.model</code>、<code>$.agent</code>、<code>$.config</code>、<code>$.settings</code>、<code>$.mcp</code>、<code>$.audio</code>、<code>$.telemetry</code>、<code>$.turn</code></td>
+<td>已服务</td>
+<td>以 <code>no implementation</code> 拒绝；<code>$.model.complete</code> 等待一个写入日志的副请求事件</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="绘制">绘制</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Claude Code</th>
+<th>本桥接</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Box</code>、<code>Text</code>、<code>Button</code>、<code>Input</code>、<code>Spacer</code> 以及宿主自己的元素种类</td>
+<td>来自 <code>$.ui.resolve(e)</code> 的 <code>Box</code>、<code>Text</code>、<code>Button</code>；树经校验，<code>Button</code> 的 <code>onPress</code> 留在宿主中，位于按绘制分配的动作 id 之后</td>
+</tr>
+<tr>
+<td><code>Box</code> 属性：<code>flexDirection</code>、<code>padding*</code>、<code>gap</code>、<code>border*</code>、<code>width</code>、<code>height</code>、<code>overflow</code>、<code>scroll</code></td>
+<td><code>flexDirection</code>、<code>padding</code>、<code>paddingX</code>、<code>paddingY</code>、<code>gap</code>、<code>border</code>、<code>borderColor</code>；其余会序列化，Web 横幅忽略</td>
+</tr>
+<tr>
+<td><code>Text</code> 属性：<code>color</code>、<code>bold</code>、<code>dimColor</code>、<code>italic</code>、<code>underline</code>、<code>wrap</code>、<code>truncate</code></td>
+<td><code>color</code>（终端调色板名）、<code>bold</code>、<code>dimColor</code>、<code>italic</code>、<code>underline</code>；Web 横幅会换行</td>
+</tr>
+<tr>
+<td><code>Button</code> 属性：<code>label</code>、<code>hotkey</code>、<code>disabled</code>、<code>onPress</code>；单个数字键触发热键</td>
+<td><code>label</code>、<code>hotkey</code>（显示为提示）、<code>disabled</code>、<code>onPress</code>（点击）</td>
+</tr>
+<tr>
+<td>横幅是一个实例；<code>hasSurvey</code>、<code>isWorking</code>、<code>maxRows</code>、<code>bodyColumns</code> 反映终端</td>
+<td>每会话一个实例，按模组加载顺序咨询；<code>bodyColumns</code> 与 <code>viewport.columns</code> 取桥接的 <code>bandColumns</code>（默认 <code>120</code>），<code>maxRows</code> 取 <code>bandRows</code>（默认 <code>10</code>），<code>hasSurvey</code> 与 <code>isWorking</code> 为 <code>false</code>；Web 横幅换行而非滚动</td>
+</tr>
+<tr>
+<td>横幅随宿主帧重绘，并在渲染读取过的 <code>$.state</code> 值变化时重绘</td>
+<td>在 <code>session.start</code> 之后、上次绘制读取过的 <code>$.state</code> 值被写入时、在 <code>$.ui.open</code>、<code>$.ui.close</code>、<code>$.ui.invalidate</code> 之后、在每条 <code>tool.call</code> 链与 <code>turn.complete</code> 结束后以及按下之后重绘；在其他时刻改变模块级状态的模组在下一次触发时绘出。按下运行 <code>onPress</code> 时没有时间限制</td>
+</tr>
+<tr>
+<td>带 <code>focus</code>、<code>scroll</code>、停靠在对话旁的 <code>Pane</code></td>
+<td>没有面板：<code>$.ui.open</code> 回答 <code>{ isPlaced: false }</code>，模组回退到横幅；测试工具包直接挂载 <code>Pane</code> 钩子</td>
+</tr>
+<tr>
+<td>热键、<code>TextInput</code>、焦点、滚动、<code>ui.press</code>、<code>ui.input</code>、<code>ui.select</code></td>
+<td>不服务；后续工作</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="测试">测试</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th><code>claude-code/testing</code></th>
+<th>本桥接</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>describe</code>、<code>test(name, ($, on) =&gt; …)</code>、<code>expect</code>、<code>mock</code>、<code>tier</code></td>
+<td>在本仓库内同一模块名基于 Vitest 提供它们；<code>test</code> 从测试文件位置推断模组（<code>&lt;mod&gt;/tests/*.test.ts</code> → <code>&lt;mod&gt;/index.ts</code>），<code>defineModTests</code> 可覆盖。仓库外则从 <code>@deepseek-ai/dsh-experimental-claude-code-mods/testing</code> 获取 <code>createModTestKit</code> 与 <code>mock</code></td>
+</tr>
+<tr>
+<td><code>on</code> 为引擎的答案打桩；工具包自行回答 <code>ui.*</code></td>
+<td>相同；<code>ui.open</code> 回答 <code>{ isPlaced: false }</code>，<code>ui.invalidate</code> 与 <code>ui.close</code> 成功；<code>session.cwd</code>、<code>process.run</code>、<code>fs.*</code>、<code>store.*</code>、<code>env.*</code> 需要桩（<code>mock.store</code>、<code>mock.env</code>、<code>mock.clock</code> 回答整个命名空间）</td>
+</tr>
+<tr>
+<td><code>$.ui.mount({ plugin, surface, component, props })</code> → <code>find</code>、<code>findAll</code>、<code>press</code>、<code>unmount</code></td>
+<td>相同，另有 <code>tree()</code> 与 <code>text()</code>；每次读取都经所有已加载模组的钩子重新渲染；<code>plugin</code> 与 <code>surface</code> 为源码兼容而接受</td>
+</tr>
+<tr>
+<td>测试中钩子预算 5 秒</td>
+<td>相同（<code>budgetMs</code>）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="示例模组">示例模组</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>模组</th>
+<th>来源</th>
+<th>经本桥接</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Token Weather</td>
+<td>文中的模块、类型契约与测试，原样</td>
+<td>按发布原样运行；测试中的三处 <code>as any</code> 转换因工具包带类型而去掉。通过 token 计量器从 <code>$.session.usage</code> 在横幅中绘制</td>
+</tr>
+<tr>
+<td>Blast Radius</td>
+<td>文中的 <code>tool.call</code> 钩子原样；<code>classify</code>、<code>measure</code> 与树按文中描述补全</td>
+<td>以真实的 <code>sleep</code> 轮询持有命令，在横幅中绘制报告（<code>isPlaced: false</code>），由 Proceed 或 Cancel 决定；请加载在 Token Weather 之前</td>
+</tr>
+<tr>
+<td>Replay Theater</td>
+<td>文中的五个钩子原样；<code>stepsFor</code>、差异、<code>openReplay</code>、面板与提示补全</td>
+<td>记录 Edit 与 Write 调用，轮结束后在横幅中提示，并因无面板放置而在横幅中逐步浏览差异</td>
+</tr>
+<tr>
+<td><code>diff</code>（<a href="https://github.com/anthropics/claude-code/tree/main/mods/diff">anthropics/claude-code</a>，于 <code>52c7644</code> 阅读）</td>
+<td>TypeScript，约 570 个文件，钩住 <code>command.run</code>、<code>prompt.submit</code>、<code>session.start</code>、<code>tool.call</code>、<code>ui.close</code>、<code>ui.focus</code>、<code>ui.render</code>、<code>ui.scroll</code></td>
+<td>不可运行：需要 <code>$.settings.read</code>、<code>$.telemetry.*</code>、面板上的 <code>$.session.messages</code>、<code>ui.focus</code> 与 <code>ui.scroll</code> 事件以及已放置的 <code>Pane</code>。以阅读方式评估；该仓库的条款不允许复制夹具</td>
+</tr>
+<tr>
+<td><code>agents-md</code>（同一仓库）</td>
+<td>钩住 <code>agent.spawn</code>、<code>prompt.context</code>、<code>session.start</code>、<code>tool.call</code></td>
+<td>不可运行：<code>prompt.context</code> 与 <code>agent.spawn</code> 不触发，<code>$.fs.ancestors</code>、<code>$.telemetry.*</code> 不服务</td>
+</tr>
+<tr>
+<td><code>sec-default</code>（同一仓库）</td>
+<td>钩住 <code>tool.check</code>、<code>prompt.compose</code>、<code>settings.read</code>、<code>classic.*</code>、<code>plugin.register</code>……</td>
+<td>不可运行：基于本宿主不触发的事件的托管层策略</td>
+</tr>
+<tr>
+<td><code>telemetry</code>（同一仓库）</td>
+<td>钩住 <code>engine.create</code>、<code>telemetry.*</code>、<code>session.start</code>、<code>session.end</code>；调用 <code>$.session.repo</code>、<code>$.settings.read</code></td>
+<td>不可运行：<code>telemetry.*</code> 与 <code>engine.create</code> 不触发，两个 <code>$</code> 成员不服务</td>
+</tr>
+</tbody>
+</table></div>
+<!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
+<p><a id="cordis-surface"></a></p>
+<h2 id="cordis-api">Cordis 接口</h2>
+<p>以下接口从源码生成，签名保留源码注释。<a href="../cordis-primer.html#dispatch-modes">查阅事件派发模式</a>，或查看<a href="../cordis-api/inherited.html">框架继承接口</a>。</p>
+<p><a id="ctxclaudecodemods--claudecodemods"></a></p>
+<h3 id="ctxclaudecodemods--claudecodemods-1"><code>ctx.claudeCodeMods</code> — <code>ClaudeCodeMods</code></h3>
+<details class="source-note"><summary>查看接口原文说明</summary><p>The bridge service: loaded mods, their hooks, and the harness listeners that raise their events. Mods join through ClaudeCodeMods.add, which defineMod calls when a mod plugin mounts. The Remote methods let a Client draw each session's band above the prompt and press its buttons.</p></details>
+<pre><code>/**
+ * Watch the band above the prompt of one session: the current drawing, then
+ * every redraw, until the Client stops watching.
+ * @param agent - the session's agent, resolved by the Gateway.
+ * @param signal - carrier cancellation.
+ * @returns the band's snapshots.
+ */
+@Remote({ mode: 'stream' }) watchBand(agent: Agent, signal: AbortSignal): AsyncIterable&lt;SurfaceSnapshot&gt;
+
+/**
+ * Press a button of the band's current drawing: runs the mod's `onPress` and redraws.
+ * @param agent - the session's agent, resolved by the Gateway.
+ * @param generation - the drawing the Client saw.
+ * @param actionId - the button's action id in that drawing.
+ * @returns the snapshot after the press.
+ */
+@Remote pressBand(agent: Agent, generation: number, actionId: string): Promise&lt;SurfaceSnapshot&gt;
+
+/**
+ * Load one mod beneath every mod loaded before it: run its `register`,
+ * keep its hooks, and report which of its events this host never raises.
+ * @param definition - the mod as its plugin defined it.
+ * @returns the disposer that removes the mod's hooks, closes its timers, and releases its registrations.
+ * @throws Error when the name is invalid or taken, or when `register` throws (Claude Code's `hooks module did not load` wording).
+ */
+async add(definition: ModDefinition): Promise&lt;() =&gt; Promise&lt;void&gt;&gt;
+</code></pre>
+<p>Types: <a href="core.html">Agent</a></p>
+<p>Source: <a href="../../../packages/experimental/claude-code-mods/src/index.ts"><code>packages/experimental/claude-code-mods/src/index.ts</code></a></p>
+<!-- END GENERATED cordis-surface -->
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E6%89%93%E5%8C%85%E4%B8%8E%E5%8A%A0%E8%BD%BD">打包与加载</a></li>
+<li class="h2"><a href="#%E4%BA%8B%E4%BB%B6">事件</a></li>
+<li class="h2"><a href="#%E9%93%BE">链</a></li>
+<li class="h2"><a href="#-%E6%88%90%E5%91%98">$ 成员</a></li>
+<li class="h2"><a href="#%E7%BB%98%E5%88%B6">绘制</a></li>
+<li class="h2"><a href="#%E6%B5%8B%E8%AF%95">测试</a></li>
+<li class="h2"><a href="#%E7%A4%BA%E4%BE%8B%E6%A8%A1%E7%BB%84">示例模组</a></li>
+<li class="h2"><a href="#cordis-api">Cordis 接口</a></li>
+<li class="h3"><a href="#ctxclaudecodemods--claudecodemods-1">ctx.claudeCodeMods — ClaudeCodeMods</a></li></ul></nav></aside></main>
+</body>
+</html>

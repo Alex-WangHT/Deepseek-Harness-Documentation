@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>遥测（telemetry） · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-5">子系统参考</a></nav><article>
+<h1 id="遥测telemetry">遥测（telemetry）</h1>
+<p><a href="../../../packages/session/session-telemetry/README.zh.md">捕获服务</a> 负责规范事件捕获、脱敏和交接游标。<a href="../../../packages/session/session-telemetry-otel/README.zh.md">反馈后端</a> 授权 Session 前缀，并负责独立队列、逐请求调度及 4,000,000 字节上限。上报数据不会进入模型请求。</p>
+<p>源码：<a href="../../../packages/session/session-telemetry/src/index.ts"><code>packages/session/session-telemetry/src/index.ts</code></a></p>
+<h2 id="逻辑记录">逻辑记录</h2>
+<pre><code>/**
+ * Severity of a telemetry record, pre-mapped at capture so a receiver can
+ * alert with zero configuration: `error` for events whose own outcome flag
+ * says so (the tool message's `isError`, `turn/end` error reasons) and for
+ * `agent-error` operational records. Captured events otherwise default to
+ * `info`; `warn` remains available to `session-telemetry/record` policies and
+ * backends.
+ */
+type SessionTelemetrySeverity = 'info' | 'warn' | 'error'
+</code></pre>
+<pre><code>/**
+ * One logical record handed to a backend — the capture contract's whole outbound
+ * vocabulary. Ledger records mirror session-log events one-to-one;
+ * operational records (`channel: 'ops'`) carry the two signals with no log
+ * home (`agent-error`, `shutdown`) and deliberately omit `event.seq`-style
+ * identity so they can never be mistaken for ledger rows.
+ */
+interface SessionTelemetryRecord {
+  /** Canonical envelope without data; body carries the separately redacted payload. Absent for operational records. */
+  sourceEvent?: { sessionId: SessionId; envelope: Omit&lt;SessionEvent, 'data'&gt; }
+  /** Ledger (session-log mirror) or ops (operational signal) channel; backends keep the two under separate instrumentation scopes. */
+  channel: 'ledger' | 'ops'
+  /** Unix epoch milliseconds — the source event's append time for ledger records, the emission time for ops records. */
+  time: number
+  /** Pre-mapped alerting severity; see {@link SessionTelemetrySeverity}. */
+  severity: SessionTelemetrySeverity
+  /**
+   * Identity attributes, deliberately minimal: ledger records carry
+   * `session.id`, `session.format_version`, `event.type`, `event.seq`, plus optional
+   * `session.cwd` / `session.parent_id`; a seeded Session also carries
+   * `session.seed_length` from its exact inherited event count;
+   * ops records carry `telemetry.op`, `session.id`, and (for `agent-error`)
+   * `agent.id`, `turn`, `step`, `error.name`. Anything recoverable from the
+   * body is intentionally NOT duplicated here.
+   */
+  attributes: Record&lt;string, string | number&gt;
+  /**
+   * The complete payload: a deep copy of the session event's `data` for
+   * ledger records (JSON-serializable by `Session.append`'s own
+   * validation), or the op payload for ops records. Never mutated after
+   * handoff.
+   */
+  body: unknown
+}
+</code></pre>
+<p>每条权威<a href="session.html">会话事件</a>都会完整透传为一条有序 ledger 记录，包括每个携带完整紧凑 stream 的 <code>assistant/message</code> 或 <code>assistant/attempt</code>，以及该 seam 从未听说过、由插件合并进来的类型。进程本地 <code>agent/assistant-stream</code> frame 不进入该持久 feed。新 fork 从子会话自有后缀开始，包括继承标记和 fork 结束事件；恢复的 Session 从已存储前缀之后开始，包括恢复的 fork。后端可以选择 <code>includeHistory</code> 来包含完整前缀；重新收养同一对象时会从 handoff 游标之后继续。投递是尽力而为的：游标标记的是「已交接」而非「已送达」，记录可能丢失（崩溃、重载窗口）也可能重复（新对象回放、SDK 重试），因此接收端对 ledger 记录基于 <code>(session.id, session.format_version, event.seq)</code> 去重；ops 记录刻意省略这类标识——它们是用于告警的信号，而非用于累加的条目，重复被容忍而非被去重。</p>
+<h2 id="共享披露">共享披露</h2>
+<p>每个后端都通过 <code>ctx.sessionTelemetry</code> 上必需的抽象 <code>sharing</code> 成员暴露其部署级模式（<a href="../../../packages/session/session-telemetry/README.zh.md#the-sharing-disclosure">Service Definition README</a>）。它既不是逐 Session 的接纳决定，也不是投递回执。<code>/feedback</code> 确认文本不查询它。</p>
+<pre><code>/**
+ * Deployment-selected session-sharing mode, not confirmation of SDK delivery.
+ */
+type SessionTelemetrySharingStatus = 'full' | 'feedback-only' | 'disabled'
+</code></pre>
+<h2 id="捕获策略">捕获策略</h2>
+<pre><code>/** Whether capture follows live events or reads the canonical log only when requested. */
+type SessionTelemetryCapture = 'live' | 'on-demand'
+</code></pre>
+<pre><code>/** Backend-selected capture mode and history policy. */
+interface SessionTelemetryCaptureOptions {
+  /** Follow live events, or wait for explicit capture; defaults to live. */
+  capture?: SessionTelemetryCapture
+  /** Include inherited fork history and stored history from earlier lifecycles; defaults to false. */
+  includeHistory?: boolean
+}
+</code></pre>
+<p><code>includeHistory</code> 允许捕获存储与继承的记录，但本身不授权捕获。<a href="../../../packages/session/session-telemetry-otel/README.zh.md">OTel 后端</a>使用按需捕获，并要求新的自身显式反馈；它只释放截至该反馈的完整前缀，适用于所有提供方。</p>
+<h2 id="后端约定">后端约定</h2>
+<pre><code>/**
+ * The minimum backend contract the coordinator requires. {@link SessionTelemetryBackend} is
+ * its service-registered form; tests compose the coordinator with a bare
+ * implementation of this interface.
+ */
+interface SessionTelemetrySink {
+  /**
+   * Hand one record to the backend's pipeline. MUST be a non-blocking
+   * enqueue — the coordinator calls this synchronously from the
+   * `session/event` hot path or an explicit canonical-log capture, so anything
+   * slower than a queue push would tax the agent loop or feedback handling.
+   * Errors thrown here are contained by the coordinator and logged; they
+   * never reach the loop.
+   * @param record - the logical record to report; owned by the backend after the call.
+   */
+  emit(record: SessionTelemetryRecord): void
+  /**
+   * Optional hint that a turn ended. A backend may forward it to its SDK's
+   * flush so records are exported after each turn. Called
+   * fire-and-forget; implementations must not block and must not throw
+   * meaningfully (the coordinator contains exceptions). Most backends should
+   * leave this unimplemented and let their SDK's own batching cadence govern
+   * export timing: a backend that does implement it owns the interaction
+   * between its concurrent flushes and {@link shutdown}'s drain (the OTel
+   * backend leaves it unimplemented for exactly that hazard — see the
+   * revival Agent Note).
+   */
+  flush?(): void
+  /**
+   * Forward the fiber's disposal to the SDK: flush whatever is queued and
+   * reach quiescence, per the SDK's own shutdown contract. Everything
+   * emitted before this call must still be delivered — including records
+   * enqueued while a {@link flush} hint is in flight, so a backend whose SDK
+   * guards against concurrent flushes orders behind the outstanding one (the
+   * coordinator emits its dispose-time `shutdown` markers immediately before
+   * calling this). Awaited by the coordinator's dispose; a rejection is
+   * logged as a warning and never fails application teardown.
+   * The coordinator captures dispose-time shutdown markers immediately before
+   * this call for live capture; on-demand capture creates no ops records.
+   * @returns resolves when the backend's pipeline has quiesced.
+   */
+  shutdown(): Promise&lt;void&gt;
+}
+</code></pre>
+<p><code>SessionTelemetryBackend</code>（<code>ctx.sessionTelemetry</code>，<a href="#ctxsessiontelemetry--sessiontelemetrybackend-abstract-seam">签名</a>）是该约定的可加载形态：每个上下文只允许一个实现，重复加载会抛出异常；后端在其构造函数中组合 seam 的 <code>SessionTelemetryCoordinator</code>，以此装配捕获侧。</p>
+<h2 id="脱敏-waterfallsession-telemetryrecord">脱敏 waterfall：<code>session-telemetry/record</code></h2>
+<p>每条记录在权威事件副本与 <code>emit()</code> 之间都要经过 <code>session-telemetry/record</code> <a href="../cordis-primer.html#cordis-waterfall-semantics">waterfall</a>（<a href="#session-telemetryrecord--waterfall">事件条目</a>）。seam 自身不带任何规则：未挂载监听器时，记录以捕获时的原样到达后端；导出数据能干净到什么程度，恰恰取决于部署方挂载了什么规则。监听器通过变换 <code>next()</code> 的返回值来堆叠；不调用 <code>next()</code> 就返回，即替换其下方的全部逻辑；抛出异常的监听器会在协调器的隔离范围内以 fail-closed 方式扣下这一条记录。脱敏只作用于导出副本；权威会话日志永不改写。</p>
+<!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
+<p><a id="cordis-surface"></a></p>
+<h2 id="cordis-api">Cordis 接口</h2>
+<p>以下接口从源码生成，签名保留源码注释。<a href="../cordis-primer.html#dispatch-modes">查阅事件派发模式</a>，或查看<a href="../cordis-api/inherited.html">框架继承接口</a>。</p>
+<p><a id="ctxsessiontelemetry--sessiontelemetrybackend-abstract-seam"></a></p>
+<h3 id="ctxsessiontelemetry--sessiontelemetrybackend-abstract-seam-1"><code>ctx.sessionTelemetry</code> — <code>SessionTelemetryBackend</code> (abstract seam)</h3>
+<details class="source-note"><summary>查看接口原文说明</summary><p>Loadable form of the backend contract: one implementation per context — the cordis <code>Service</code> registration under the <code>telemetry</code> key throws on a duplicate, cordis' standard behavior. A backend composes a SessionTelemetryCoordinator in its constructor to install the capture side.</p></details>
+<pre><code>/**
+ * See {@link SessionTelemetrySink.emit} — that declaration is the contract's one home.
+ * @param record - the logical record to report; owned by the backend after the call.
+ */
+abstract emit(record: SessionTelemetryRecord): void
+
+/** See {@link SessionTelemetrySink.flush}. */
+flush?(): void
+
+/**
+ * See {@link SessionTelemetrySink.shutdown}.
+ * @returns resolves when the backend's pipeline has quiesced.
+ */
+abstract shutdown(): Promise&lt;void&gt;
+</code></pre>
+<p>Source: <a href="../../../packages/session/session-telemetry/src/index.ts"><code>packages/session/session-telemetry/src/index.ts</code></a></p>
+<p><a id="session-telemetry-events"></a></p>
+<h3 id="session-telemetry-events-1"><code>session-telemetry/*</code> events</h3>
+<p><a id="session-telemetryrecord--waterfall"></a></p>
+<h4 id="session-telemetryrecord--waterfall-1"><code>session-telemetry/record</code> — waterfall</h4>
+<details class="source-note"><summary>查看接口原文说明</summary><p>Transform one outbound record before it reaches the backend. This waterfall is the Service Definition's redaction extension point. It ships NO rules of its own: the innermost <code>next()</code> passes the record through unchanged, and with no listener mounted records reach the backend as captured, so exported data is exactly as clean as the rules a deployment mounts. Listeners stack by transforming <code>next()</code>'s return value; returning without <code>next()</code> replaces everything beneath. Dispatched synchronously on the capture hot path inside the coordinator's containment: a throwing listener withholds that one record (fail-closed) and never reaches the agent loop. Live capture dispatches at append time; on-demand capture dispatches while reading the canonical log. Redaction applies to the exported copy only; the canonical session log is never rewritten.</p></details>
+<pre><code>/**
+ * Transform one outbound record before it reaches the backend. This
+ * waterfall is the Service Definition's redaction extension point. It ships NO rules
+ * of its own: the
+ * innermost `next()` passes the record through unchanged, and with no
+ * listener mounted records reach the backend as captured, so exported
+ * data is exactly as clean as the rules a deployment mounts. Listeners
+ * stack by transforming `next()`'s return value; returning without
+ * `next()` replaces everything beneath. Dispatched synchronously on the
+ * capture hot path inside the coordinator's containment: a throwing
+ * listener withholds that one record (fail-closed) and never reaches the
+ * agent loop. Live capture dispatches at append time; on-demand capture
+ * dispatches while reading the canonical log. Redaction applies to the
+ * exported copy only; the canonical session log is never rewritten.
+ * @param record - the candidate record, already the coordinator's own deep
+ *   copy; listeners return a (possibly new) record and must not mutate it.
+ * @mode waterfall
+ */
+'session-telemetry/record'(record: SessionTelemetryRecord, next: () =&gt; SessionTelemetryRecord): SessionTelemetryRecord
+</code></pre>
+<p>Source: <a href="../../../packages/session/session-telemetry/src/index.ts"><code>packages/session/session-telemetry/src/index.ts</code></a></p>
+<!-- END GENERATED cordis-surface -->
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E9%80%BB%E8%BE%91%E8%AE%B0%E5%BD%95">逻辑记录</a></li>
+<li class="h2"><a href="#%E5%85%B1%E4%BA%AB%E6%8A%AB%E9%9C%B2">共享披露</a></li>
+<li class="h2"><a href="#%E6%8D%95%E8%8E%B7%E7%AD%96%E7%95%A5">捕获策略</a></li>
+<li class="h2"><a href="#%E5%90%8E%E7%AB%AF%E7%BA%A6%E5%AE%9A">后端约定</a></li>
+<li class="h2"><a href="#%E8%84%B1%E6%95%8F-waterfallsession-telemetryrecord">脱敏 waterfall：session-telemetry/record</a></li>
+<li class="h2"><a href="#cordis-api">Cordis 接口</a></li>
+<li class="h3"><a href="#ctxsessiontelemetry--sessiontelemetrybackend-abstract-seam-1">ctx.sessionTelemetry — SessionTelemetryBackend (abstract seam)</a></li>
+<li class="h3"><a href="#session-telemetry-events-1">session-telemetry/* events</a></li></ul></nav></aside></main>
+</body>
+</html>

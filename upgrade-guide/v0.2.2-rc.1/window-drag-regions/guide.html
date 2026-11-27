@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自定义 Client 浮层显式声明窗口区域 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="自定义-client-浮层显式声明窗口区域">自定义 Client 浮层显式声明窗口区域</h1>
+<h2 id="变更">变更</h2>
+<p>从 0.2.2-rc.1 升级后，macOS Desktop 仅自动排除 <code>data-window-drag</code> 行或 <code>data-window-drag-controls</code> 范围内的交互控件。此前，应用中任意位置匹配的控件和 ARIA role 都会获得 <code>no-drag</code>。自定义 Client 插件若依赖该规则使覆盖可拖动页头的内容保持可交互，现在必须声明排除。未显式声明区域的普通滚动内容不贡献区域，因此被裁剪到视口上方的内容不会再阻挡页头拖动。</p>
+<p>该变更影响这些范围之外、覆盖拖动行的自定义浮层。已位于标记行内的控件、使用自带排除的共享原语的浮层，以及已显式声明 <code>no-drag</code> 的组件无需迁移。规则仅适用于 macOS Desktop，普通 Web 和 Windows 行为不变。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>检查可能覆盖页头的自定义 Client 浮层的 JSX 与 CSS Modules，确认其交互内容是否依赖此前的自动排除。</li>
+<li>对不含嵌套拖动行的交互视口，在可见视口元素上添加 <code>data-window-drag-exclude</code>。它仅排除视口自身矩形，使被裁剪的子元素不参与区域计算。若容器内的控件需要分别排除，在承载这些控件的元素上添加 <code>data-window-drag-controls</code>。浮层和含嵌套拖动行的容器必须单独声明区域，遵循<a href="../../../../../packages/client/web/README.zh.md#understand-the-implementation">窗口区域规则</a>。</li>
+<li>在可见区域所有者上声明排除，不要逐个排除可聚焦子元素。对应浮层采用共享 <code>Modal</code> 或 <code>MenuSurface</code>，或显式排除自定义浮层的可见矩形。不产生布局矩形的 body portal 需在可见内容上声明排除。</li>
+<li>在 macOS Desktop 加载更新后的插件，将浮层打开到页头上方，确认其控件正常生效且不会拖动窗口。关闭浮层后确认页头空白区域仍可拖动；将插件内容滚出可见区，确认被裁剪内容不会阻挡页头。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>插件与生命周期 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-8">使用指南与插件开发</a></nav><article>
+<h1 id="插件与生命周期">插件与生命周期</h1>
+<p>本页介绍 Cordis 插件模型和生命周期状态机。</p>
+<h2 id="fiber-状态机">Fiber 状态机</h2>
+<p>每个被加载的插件都拥有一个 <strong>Fiber</strong> 作用域，其状态如下：</p>
+<pre><code>PENDING → LOADING → ACTIVE
+                 ↘ FAILED
+ACTIVE → UNLOADING → DISPOSED
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>状态</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PENDING</td>
+<td>已声明，但所需依赖未就绪</td>
+</tr>
+<tr>
+<td>LOADING</td>
+<td>依赖就绪，正在执行 <code>apply</code></td>
+</tr>
+<tr>
+<td>ACTIVE</td>
+<td>插件运行中</td>
+</tr>
+<tr>
+<td>FAILED</td>
+<td><code>apply</code> 抛出异常</td>
+</tr>
+<tr>
+<td>UNLOADING</td>
+<td>插件正在卸载并释放资源</td>
+</tr>
+<tr>
+<td>DISPOSED</td>
+<td>已完全卸载</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="依赖驱动的加载">依赖驱动的加载</h2>
+<p>声明了 <code>inject</code> 的插件会等待所有必需服务就绪：</p>
+<pre><code>export const inject = ['tools', 'llm']
+
+export function apply(ctx: Context) {
+  // ctx.tools and ctx.llm are ready here.
+}
+</code></pre>
+<p>如果依赖的服务消失（例如提供方被替换时），插件会被自动卸载（ACTIVE → DISPOSED），待服务恢复后重新加载。</p>
+<h2 id="自动清理机制">自动清理机制</h2>
+<p>通过 <code>ctx</code> 做的任何注册，在插件卸载时都会自动撤销：</p>
+<pre><code>export function apply(ctx: Context) {
+  // Event listener: removed automatically on unload.
+  ctx.on('some-event', handler)
+
+  // Custom resource: the returned disposer runs on unload.
+  ctx.effect(() =&gt; {
+    const connection = createConnection()
+    return () =&gt; connection.close()
+  })
+}
+</code></pre>
+<p>以下操作都会被自动追踪和清理：</p>
+<ul>
+<li><code>ctx.on(event, handler)</code> — 事件监听</li>
+<li><code>ctx.tools.register(tool)</code> — 工具注册</li>
+<li><code>ctx.llm.registerAdapter(names, adapter)</code> — LLM（大语言模型）适配器注册</li>
+<li><code>ctx.effect(() =&gt; cleanup)</code> — 自定义资源</li>
+</ul>
+<p>插件卸载时，处置器按注册顺序的逆序开始调用，但多个异步处置器会并发执行，不保证逐个完成。存在顺序依赖的清理步骤必须放进同一个 <code>ctx.effect()</code> 返回的处置器中，由该处置器负责串行等待。</p>
+<h2 id="嵌套上下文">嵌套上下文</h2>
+<p><code>ctx.plugin()</code> 创建子 Fiber，它继承父上下文但有独立的生命周期：</p>
+<pre><code>export function apply(ctx: Context) {
+  // Register a child plugin.
+  ctx.plugin(childPlugin)
+
+  // The child has its own Fiber and unloads with its parent.
+}
+</code></pre>
+<h2 id="dispose资源释放语义">dispose（资源释放）语义</h2>
+<p>当你需要提前终止一个插件实例：</p>
+<pre><code>import type { Context } from '@deepseek-ai/cordis'
+
+declare const ctx: Context
+declare function myPlugin(ctx: Context): void
+
+const fiber = ctx.plugin(myPlugin)
+
+// Dispose it manually later.
+await fiber.dispose()
+</code></pre>
+<p><code>dispose</code> 保证：</p>
+<ol>
+<li>该插件拥有的所有注册均被移除</li>
+<li>它的子插件也被递归卸载</li>
+<li>返回的 Promise 会在所有异步清理完成后兑现</li>
+</ol>
+<h2 id="hmr热模块替换">HMR（热模块替换）</h2>
+<p>通过 <code>cordis.yml</code> 加载 <code>@deepseek-ai/dsh-hmr</code> 后，修改插件源文件会触发：</p>
+<ol>
+<li>卸载旧插件（清理所有注册）</li>
+<li>重新加载新代码</li>
+<li>执行新的 <code>apply</code></li>
+</ol>
+<p>因为插件注册会被自动清理，所以热替换不会保留旧实例的注册。</p>
+<h2 id="生命周期示例">生命周期示例</h2>
+<pre><code>export function apply(ctx: Context) {
+  console.log('plugin loading')
+
+  ctx.effect(() =&gt; {
+    console.log('effect registered')
+    return () =&gt; console.log('effect cleaned up')
+  })
+}
+</code></pre>
+<p>加载时输出：</p>
+<pre><code>plugin loading
+effect registered
+</code></pre>
+<p>卸载时输出：</p>
+<pre><code>effect cleaned up
+</code></pre>
+<h2 id="下一步">下一步</h2>
+<ul>
+<li><a href="service.html">服务与依赖</a> — 让插件向其他插件提供能力</li>
+<li><a href="events.html">事件系统</a> — 在插件之间通信</li>
+<li><a href="../../../cordis-tutorial/index.html">Cordis 框架教程</a> — 在 Cordis 运行时上逐步搭出同一套生命周期、服务与事件</li>
+</ul>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#fiber-%E7%8A%B6%E6%80%81%E6%9C%BA">Fiber 状态机</a></li>
+<li class="h2"><a href="#%E4%BE%9D%E8%B5%96%E9%A9%B1%E5%8A%A8%E7%9A%84%E5%8A%A0%E8%BD%BD">依赖驱动的加载</a></li>
+<li class="h2"><a href="#%E8%87%AA%E5%8A%A8%E6%B8%85%E7%90%86%E6%9C%BA%E5%88%B6">自动清理机制</a></li>
+<li class="h2"><a href="#%E5%B5%8C%E5%A5%97%E4%B8%8A%E4%B8%8B%E6%96%87">嵌套上下文</a></li>
+<li class="h2"><a href="#dispose%E8%B5%84%E6%BA%90%E9%87%8A%E6%94%BE%E8%AF%AD%E4%B9%89">dispose（资源释放）语义</a></li>
+<li class="h2"><a href="#hmr%E7%83%AD%E6%A8%A1%E5%9D%97%E6%9B%BF%E6%8D%A2">HMR（热模块替换）</a></li>
+<li class="h2"><a href="#%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E7%A4%BA%E4%BE%8B">生命周期示例</a></li>
+<li class="h2"><a href="#%E4%B8%8B%E4%B8%80%E6%AD%A5">下一步</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>打包与安装插件 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-8">使用指南与插件开发</a></nav><article>
+<h1 id="打包与安装插件">打包与安装插件</h1>
+<p>前几篇教程通过 <code>--patch</code> overlay 加载本地插件。本教程把它打包成可安装的<strong>组合包</strong>（bundle），用 <code>dsh plugin add</code> 安装进一个 <strong>profile</strong>，并解释决定组合后配置的层顺序。本文假设 <code>dsh</code> CLI 已安装。请先完成<a href="config.html">插件配置</a>。</p>
+<p>如果改用全新的源码 checkout，请先按照<a href="../../../../../README.zh.md#run-from-source">从源码运行章节</a>完成准备，将本教程的 <code>hello-plugin</code> 目录放在仓库根目录，并从该目录把下文的 <code>dsh ...</code> 命令改为 <code>pnpm dsh ...</code>。构建与启动器行为见<a href="../../../../../apps/cli/reference/README.zh.md#source-execution">源码执行</a>。</p>
+<h2 id="两个概念两种-manifest">两个概念，两种 manifest</h2>
+<p>安装机制建立在两个概念之上。二者都由一份 <code>package.json</code> 描述，但它们在 <code>dsh</code> 键下携带的 manifest（元数据清单）种类不同，回答的问题也不同：</p>
+<ul>
+<li><strong>组合包</strong>是附带一个配置层的 npm 包。它的 manifest 声明 <code>dsh.bundle</code>，回答的是"这个包贡献什么？"：一个插入或覆盖插件行的 patch 文件。</li>
+<li><strong>profile</strong> 是位于 <code>$DSH_HOME/profiles/&lt;name&gt;</code> 下、描述一份可启动组合的目录。它的 manifest 声明 <code>dsh.profile</code>，回答的是"这套配置由哪些组合包按什么顺序组成？"。</li>
+</ul>
+<p>组合包是你编写并分发的东西；profile 是用户用 <code>dsh --profile &lt;name&gt;</code> 启动的东西。没有东西同时是两者。</p>
+<h3 id="组合包-manifest">组合包 manifest</h3>
+<p>创建包目录：</p>
+<pre><code>mkdir -p hello-plugin
+</code></pre>
+<pre><code>hello-plugin/
+├── package.json       # declares dsh.bundle
+├── cordis.patch.yml   # the layer applied when a profile lists this bundle
+└── index.js           # plugin modules the patch rows reference
+</code></pre>
+<p>创建 <code>hello-plugin/package.json</code>：</p>
+<pre><code>{
+  "name": "dsh-hello-plugin",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "index.js",
+  "files": ["index.js", "cordis.patch.yml"],
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+}
+</code></pre>
+<p>创建 <code>hello-plugin/index.js</code>，写入插件入口：</p>
+<pre><code>export const name = 'hello-plugin'
+
+export function apply() {
+  console.log('[hello-plugin] plugin loaded!')
+}
+</code></pre>
+<p>创建 <code>hello-plugin/cordis.patch.yml</code>。这个 patch 与你写过的 <code>--patch</code> overlay 一样，是一个 patch 条目的 YAML 数组；区别是插件行按包名而不是相对源码路径引用这个包，这样 Node 的模块解析才能找到已安装的代码：</p>
+<pre><code>- insert:
+    - id: hello
+      name: dsh-hello-plugin
+</code></pre>
+<p><code>patch</code> 也接受一个有序的文件列表，例如 <code>["./base.patch.yml", "./web.patch.yml"]</code>；launcher 按该顺序把它们作为同一层应用，每个文件中的相对插件路径相对于该文件解析。没有 <code>dsh.bundle</code> 声明的包仍然可以安装，但只作为普通依赖：<code>dsh plugin</code> 会打印警告，且不激活任何层。如果一个库供插件包 import，而不是供用户启用，就使用这种包格式。</p>
+<p>使用 <code>engines.dsh</code> SemVer 范围声明组合包支持的 DSH 版本，例如 <code>"engines": { "dsh": "&gt;=0.2.0 &lt;0.3.0" }</code>。安装和 profile 启动会拒绝当前运行的 DSH 不满足该范围的组合包；没有 <code>engines.dsh</code> 时，改为检查其 <code>@deepseek-ai/dsh*</code> peer 依赖范围（<a href="../../../../../packages/boot/app-boot/README.zh.md#profiles">规则</a>）。</p>
+<h3 id="profile-manifest">profile manifest</h3>
+<p>profile 目录包含两个文件：</p>
+<ul>
+<li><code>package.json</code> — profile 的树外插件依赖（由 pnpm 管理），加上 <code>dsh.profile</code> manifest 及其有序的 <code>bundles</code> 列表。</li>
+<li><code>cordis.patch.yml</code> — 用户自己的 patch 层，在每个组合包层之后应用。</li>
+</ul>
+<p>profile manifest 从不需要手写：<code>dsh --profile &lt;name&gt; --from-default-profile &lt;template&gt;</code> 可以从随附应用模板创建或重置 profile，<code>dsh plugin</code> 则创建一个以 base 为基础的 profile，并维护其中已安装的 bundle 列表。创建规则以 <a href="../../../../../apps/cli/reference/README.zh.md#profile-boot">CLI（命令行界面）行为参考</a>为准；下一节展示插件路径。</p>
+<h2 id="安装进-profile">安装进 profile</h2>
+<p><code>dsh plugin --profile &lt;name&gt; &lt;args...&gt;</code> 在 profile 目录内转发给 pnpm，因此所有 pnpm 子命令都可用。在包含 <code>hello-plugin</code> 的目录中安装该包的 checkout：</p>
+<pre><code>dsh plugin --profile demo add ./hello-plugin
+</code></pre>
+<p>首次使用会初始化 profile（<code>@deepseek-ai/dsh-base</code> 作为它的第一个组合包），pnpm 链接该 checkout，而 <code>dsh</code> 因为这个包声明了 <code>dsh.bundle</code>，把它追加进 <code>dsh.profile.bundles</code>：</p>
+<pre><code>{
+  "name": "dsh-profile-demo",
+  "private": true,
+  "dependencies": {
+    "dsh-hello-plugin": "link:/path/to/hello-plugin"
+  },
+  "dsh": {
+    "profile": {
+      "bundles": [
+        "@deepseek-ai/dsh-base",
+        "dsh-hello-plugin"
+      ]
+    }
+  }
+}
+</code></pre>
+<p>通过链接安装的 checkout 保留自己的 <code>node_modules</code>。与 harness 自身的包一样，需要与宿主共享实例的 dsh 包同时声明在 <code>peerDependencies</code> 与 <code>devDependencies</code> 中。在该 manifest 的查询位置，运行中 dsh 的 runtime resolution 已包含的 peer 使用安装中的副本；devDependency 副本供类型检查和独立测试使用。需要独立版本的第三方依赖和无状态 dsh 工具包放在 <code>dependencies</code> 中。</p>
+<p>普通 linked import 遵循 Node 的祖先顺序，检查每个目录当前的 peer 声明。更近的物理包先于更高的 peer 声明。link 目标可以没有 <code>package.json</code>，祖先 peer 仍可生效，即使该 manifest 旁没有物理 <code>node_modules</code>。显式 <code>require.resolve(..., { paths })</code> 始终是原生查询，包括指向 profile 内的路径。npm、Desktop 与源码启动共用这些规则；规则不会使已加载模块失效，也不校验 peer 版本范围。作用域和文件查询行为见<a href="../../../../../.agents/notes/implemented/architecture/2026-09-19-profile-resolution-lookup-order.zh.md">解析规则</a>。</p>
+<p>链接整个 checkout 不会对运行中安装自身的包目录应用 peer 拦截。目标仍位于 profile 内的链接（包括它的 pnpm store）属于 profile 自己安装的内容，不算外部 linked root。外部链接互相重叠也不改变查找顺序，每个请求仍从其 importer 所在目录开始。</p>
+<p>先不启动、只验证该层，再启动：</p>
+<pre><code>dsh --profile demo --dump-config   # shows a "# == dsh-hello-plugin" layer
+dsh --profile demo
+</code></pre>
+<p><code>dsh plugin --profile demo remove dsh-hello-plugin</code> 会同时移除依赖和对应的层。</p>
+<h2 id="加载顺序">加载顺序</h2>
+<p>生效配置在空根之上按以下顺序逐层组合：</p>
+<ol>
+<li>profile 的 <code>dsh.profile.bundles</code> 列表所列的各个组合包 patch，按列表顺序——先是 <code>@deepseek-ai/dsh-base</code>，然后是每个已安装组合包，按其加入顺序。</li>
+<li>profile 自己的 <code>cordis.patch.yml</code>。</li>
+<li>home 级的 <code>$DSH_HOME/cordis.patch.yml</code>——各 profile 共享的机器本地偏好。</li>
+<li>每个 <code>--patch &lt;path&gt;</code> overlay，按 argv 顺序。</li>
+</ol>
+<p>应用参数不是另一层 patch。表层组合包可以通过下文所述的普通应用自有服务解析它们。</p>
+<p>后应用的层按行胜出，且 patch 会替换目标行的整个 <code>config</code> 值，而不是深度合并各键。这给组合包作者带来两个推论：</p>
+<ul>
+<li>你的 patch 可以按 <code>id</code> 覆盖前面各层的行——就像 <a href="../../../../../packages/bundle/web-app/cordis.patch.yml"><code>dsh-web-app</code> 组合包</a>覆盖 <code>dsh-base</code> 的行那样——但必须重述该行需要的每一个键，而不是只写改动的那个。</li>
+<li>用户可以在自己 profile 的 <code>cordis.patch.yml</code> 中覆盖你的行，无需改动你的包，所以优先给出用户大概率会保留的配置默认值，其余交给 schema 承担。</li>
+</ul>
+<p>内置组合包名称始终从 dsh 安装目录本身解析；pnpm 只管理树外的包，所以你的组合包可以放心依赖 <code>@deepseek-ai/dsh-base</code> 存在且与安装保持一致。</p>
+<h2 id="让表层组合包持有自己的命令行">让表层组合包持有自己的命令行</h2>
+<p>定义了可运行应用的组合包挂载一个普通提供方插件：</p>
+<pre><code>- id: hello-startup
+  name: 'dsh-hello-plugin/startup'
+</code></pre>
+<p>该插件导出 <code>inject = ['cmdlineArgs']</code>，使用自己的 commander program 调用 <a href="../../../../../packages/boot/cmdline/README.zh.md"><code>@deepseek-ai/dsh-cmdline</code></a> 中的 <code>parseCmdline</code>，再在 program 自己的 action 中把应用自有服务提供出去。启动器把自身 flag 之后的同一份不可变参数交给每个插件，因此添加应用专属 flag 无需修改启动器，多个插件也可以解析该快照。Loader 行不需要启动器标记或特殊类型。</p>
+<p>受这些参数配置的行会注入提供方服务，并在自己的 <code>!!js</code> 选项中读取它，同时把部署取值写在旁边作为回退：</p>
+<pre><code>- id: my-app
+  name: '@example/my-app'
+  inject: [myAppStartup]
+  config:
+    port: !!js ctx.myAppStartup.port ?? 8080
+</code></pre>
+<p>遇到 <code>--help</code> 时，提供方不会发布该服务，所以这些行不会激活。Loader 只挂载一次组合，等待每一行的普通注入，再基于其已注入的上下文求值该行的 <code>!!js</code> 配置。</p>
+<h2 id="从-github-安装构建脚本这道坎">从 GitHub 安装：构建脚本这道坎</h2>
+<p>发布到注册表不是必须的——用户可以直接从 git 托管安装：</p>
+<pre><code>dsh plugin --profile demo add github:you/hello-plugin
+</code></pre>
+<p>但 git 安装拉取的是<strong>源码，不是构建产物</strong>：没有任何环节运行你的 <code>build</code> 脚本，因此 TypeScript 包到手时没有 <code>lib/</code> 输出，加载会失败。必须两边各做一件事：</p>
+<ul>
+<li>
+<p><strong>作者</strong>提供一个 <code>prepare</code> 脚本——pnpm 在 git 安装后运行它——从源码构建出发布入口，且必须自包含：不能假设仅开发环境才有的上下文，例如旁边有一份 monorepo checkout。专用的 tsdown 配置可以直接转译 <code>src/</code>，不用项目引用，也不做类型检查。</p>
+</li>
+<li>
+<p><strong>用户</strong>为构建授权。pnpm ≥10 在得到显式允许之前拒绝运行 git 依赖的 <code>prepare</code> 脚本，所以第一次 <code>add</code> 会失败；<code>dsh</code> 会指出修法——把 pnpm 打印的确切包键复制进该 profile 的 <code>pnpm-workspace.yaml</code>：</p>
+<pre><code>allowBuilds:
+  dsh-hello-plugin: true
+</code></pre>
+<p>然后重新执行 <code>add</code>。</p>
+</li>
+</ul>
+<p>请把这项授权视为<strong>允许该包的代码在安装时于你的机器上执行</strong>，且不在 agent 运行的任何沙箱之内。只对源码可信的包授权，并锁定 commit（<code>github:you/hello-plugin#&lt;sha&gt;</code>），让后续推送无法悄悄改变实际运行的内容。</p>
+<p>如果不想让用户做这项授权，就改为分发构建产物——以下两种形式都不需要任何构建权限：</p>
+<ul>
+<li><strong>发布到 npm</strong>，在 <code>pnpm publish</code> 时构建好 <code>lib/</code>；<code>dsh plugin add your-package</code> 安装的就是预构建代码。</li>
+<li><strong>交付 tarball</strong>：用 <code>pnpm pack</code> 打包；用户执行 <code>dsh plugin add ./hello-plugin-0.1.0.tgz</code>。</li>
+</ul>
+<h2 id="下一步">下一步</h2>
+<ul>
+<li><a href="../framework/index.html">插件与生命周期</a> — 插件的完整生命周期</li>
+<li><a href="../../../../../apps/cli/reference/README.zh.md">CLI（命令行界面）行为参考</a> — 确切的层优先级、flag 与 profile 机制</li>
+</ul>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E4%B8%A4%E4%B8%AA%E6%A6%82%E5%BF%B5%E4%B8%A4%E7%A7%8D-manifest">两个概念，两种 manifest</a></li>
+<li class="h3"><a href="#%E7%BB%84%E5%90%88%E5%8C%85-manifest">组合包 manifest</a></li>
+<li class="h3"><a href="#profile-manifest">profile manifest</a></li>
+<li class="h2"><a href="#%E5%AE%89%E8%A3%85%E8%BF%9B-profile">安装进 profile</a></li>
+<li class="h2"><a href="#%E5%8A%A0%E8%BD%BD%E9%A1%BA%E5%BA%8F">加载顺序</a></li>
+<li class="h2"><a href="#%E8%AE%A9%E8%A1%A8%E5%B1%82%E7%BB%84%E5%90%88%E5%8C%85%E6%8C%81%E6%9C%89%E8%87%AA%E5%B7%B1%E7%9A%84%E5%91%BD%E4%BB%A4%E8%A1%8C">让表层组合包持有自己的命令行</a></li>
+<li class="h2"><a href="#%E4%BB%8E-github-%E5%AE%89%E8%A3%85%E6%9E%84%E5%BB%BA%E8%84%9A%E6%9C%AC%E8%BF%99%E9%81%93%E5%9D%8E">从 GitHub 安装：构建脚本这道坎</a></li>
+<li class="h2"><a href="#%E4%B8%8B%E4%B8%80%E6%AD%A5">下一步</a></li></ul></nav></aside></main>
+</body>
+</html>

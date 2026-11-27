@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>浏览器操作 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-5">子系统参考</a></nav><article>
+<h1 id="浏览器操作">浏览器操作</h1>
+<p>浏览器操作让模型通过配置的后端检查与操作网页。DSH 拥有任务循环；提供方提供浏览器操作，并在一个实时 Session 的多个轮次之间保留浏览器状态。</p>
+<h2 id="选择提供方">选择提供方</h2>
+<p>在同一组合中挂载 <a href="../../../packages/browser-use/browser-use/README.zh.md"><code>dsh-browser-use</code></a> 和一个提供方。这些提供方是实验性公共 npm 包，需要显式激活。它们最初支持的浏览器引擎是 Chromium。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>提供方</th>
+<th>集成方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../../packages/experimental/browser-use-playwright-mcp/README.zh.md">Playwright MCP</a></td>
+<td>Playwright 的浏览器控制 MCP 工具</td>
+</tr>
+<tr>
+<td><a href="../../../packages/experimental/browser-use-chrome-devtools-mcp/README.zh.md">Chrome DevTools MCP</a></td>
+<td>通过 MCP 进行 Chrome DevTools 检查与控制</td>
+</tr>
+<tr>
+<td><a href="../../../packages/experimental/browser-use-stagehand-native/README.zh.md">Stagehand</a></td>
+<td>原生浏览器操作，支持 AI（人工智能）辅助的动作、观测与提取</td>
+</tr>
+</tbody>
+</table></div>
+<p>共享服务只注册名称，并拒绝任何第二次提供方注册，包括同名实例。它不包含通用浏览器操作方法、浏览器资源或模型控制的选择器。Profile 或 preset 中的提供方配置为此次激活选择启动或附加模式。</p>
+<h2 id="session-所有权">Session 所有权</h2>
+<p>启动的浏览器属于使用它的确切实时 Agent 与 Session。跨轮次的调用复用该浏览器。Session 运行时释放时关闭其启动的资源；重新加载或 fork Session 时创建全新浏览器状态。浏览器 profile 和登录状态不会从 Session 日志恢复。</p>
+<p>附加的浏览器仍归外部所有。提供方在该提供方实例内将浏览器保留给一个 Session，保留现有浏览器状态，并拒绝另一个 Session 同时附加。清理会断开连接并保持外部浏览器运行。独立 DSH 进程与其他客户端不受此保留约束。</p>
+<p>提供方关闭时先停止接收工具调用，并等待自有工作与资源清理完成，再释放共享提供方注册。取消无法撤销已交付的浏览器操作。</p>
+<h2 id="mcp-初始化">MCP 初始化</h2>
+<p>MCP 提供方为其加载后创建的每个活动 Agent 初始化一个客户端。现有的串行 <code>agent/created</code> 事件等待连接和发现结束后，创建或恢复才完成，排队输入才开始运行。客户端跨轮次归 Session 所有。启动失败或取消会拒绝创建或恢复，并触发客户端清理。</p>
+<p>如果附加连接已被占用，本次激活不使用浏览器，但继续运行，后续轮次不会重试。连接释放后，新创建或恢复的激活可以获取它。加载或重新加载提供方不会接管已经活动的 Session；<a href="../../../packages/experimental/browser-use-runtime/README.zh.md">共享运行时</a>拥有这些初始化规则。</p>
+<h2 id="工具与记录结果">工具与记录结果</h2>
+<p>提供方工具使用常规 DSH 执行管线与 Session 日志。提供方拥有自己的工具 schema、结果渲染、图像支持、配置和上游限制；共享服务不添加模型可见内容。Stagehand 的 AI 辅助操作使用其显式配置的原生模型，DSH 保留任务循环。DSH 模型路由、凭据复用、底层推理请求/响应捕获，以及与 Session 用量计量的集成均属暂缓工作；返回的 SDK 数据和元数据仍作为普通工具结果记录。</p>
+<p>浏览器 MCP 连接还提供<a href="mcp.html">资源和服务器指令</a>。发往浏览器服务器的资源调用使用其 Session 队列，并拒绝其他 Session 的请求；服务器指令只会组装到所属 Session 的提示词中。</p>
+<p><a href="../../../.agents/notes/implemented/architecture/2026-09-12-browser-use-provider-registration.zh.md">决策记录</a>解释只注册名称的服务与按 Session 管理的所有权。</p>
+<!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
+<p><a id="cordis-surface"></a></p>
+<h2 id="cordis-api">Cordis 接口</h2>
+<p>以下接口从源码生成，签名保留源码注释。<a href="../cordis-primer.html#dispatch-modes">查阅事件派发模式</a>，或查看<a href="../cordis-api/inherited.html">框架继承接口</a>。</p>
+<p><a id="ctxbrowseruse--browseruseregistry"></a></p>
+<h3 id="ctxbrowseruse--browseruseregistry-1"><code>ctx.browserUse</code> — <code>BrowserUseRegistry</code></h3>
+<details class="source-note"><summary>查看接口原文说明</summary><p>Owns one optional provider registration in the shared browser-use service.</p></details>
+<pre><code>/**
+ * Reserve the sole provider slot until the contribution is disposed.
+ * A second registration fails even when it repeats the current name. Providers
+ * must stop their tools and await owned work before releasing this registration.
+ * @param name - provider-owned name used in registration diagnostics.
+ * @returns the effect disposer for this exact registration.
+ */
+register(name: BrowserUseProviderName): () =&gt; Promise&lt;void&gt;
+</code></pre>
+<p>Source: <a href="../../../packages/browser-use/browser-use/src/index.ts"><code>packages/browser-use/browser-use/src/index.ts</code></a></p>
+<!-- END GENERATED cordis-surface -->
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E9%80%89%E6%8B%A9%E6%8F%90%E4%BE%9B%E6%96%B9">选择提供方</a></li>
+<li class="h2"><a href="#session-%E6%89%80%E6%9C%89%E6%9D%83">Session 所有权</a></li>
+<li class="h2"><a href="#mcp-%E5%88%9D%E5%A7%8B%E5%8C%96">MCP 初始化</a></li>
+<li class="h2"><a href="#%E5%B7%A5%E5%85%B7%E4%B8%8E%E8%AE%B0%E5%BD%95%E7%BB%93%E6%9E%9C">工具与记录结果</a></li>
+<li class="h2"><a href="#cordis-api">Cordis 接口</a></li>
+<li class="h3"><a href="#ctxbrowseruse--browseruseregistry-1">ctx.browserUse — BrowserUseRegistry</a></li></ul></nav></aside></main>
+</body>
+</html>

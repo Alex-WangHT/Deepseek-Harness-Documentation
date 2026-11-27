@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>删除内置插件分区 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="删除内置插件分区">删除内置插件分区</h1>
+<h2 id="变更">变更</h2>
+<p>「设置 → 内置插件」及其包 <code>@deepseek-ai/dsh-client-ui-settings-plugins</code> 和 <code>@deepseek-ai/dsh-client-ui-settings-plugin-inventory</code> 已删除，<code>settings.plugins.tab</code> slot 和 <code>SettingsPluginsTabOwnerProps</code> 也一并删除。「设置 → 插件管理」改为打开插件页面。<code>settings.section</code> 条目仍显示在设置中。当模块与注册包相同的已列出 bundle 行、或该 bundle 本身没有注册自己的 <code>plugins.row.config</code> 或 <code>plugins.bundle.config</code> 时，插件页面也会在该行或该 bundle 页面上显示这个条目；在插件页面上，条目的 <code>close</code> 回到打开它的视图，而不是关闭设置。两处都通过 <code>settings.section.view</code> Factory 渲染条目，该 Factory 由 ui-settings-general 注册并声明 <code>settings.section</code>。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>从 profile manifest 和 <code>cordis.yml</code> 中删除指向这两个已删除包的条目。</li>
+<li>把 <code>settings.plugins.tab</code> 贡献改为 <code>settings.section</code> 页面，或 <code>plugins.bundle.config</code> 等插件页面 slot。</li>
+<li>调用 <code>close()</code> 后必须离开设置的 <code>settings.section</code> 页面（例如启动 Session 之后）需要自行导航，因为在插件页面上 <code>close()</code> 只回到上一个视图。</li>
+<li>在插件页面打开该插件的 bundle，确认其设置页出现在那里（该行或 bundle 注册了自己的配置时除外）和设置中。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>消息反馈 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-5">子系统参考</a></nav><article>
+<h1 id="消息反馈">消息反馈</h1>
+<p><a href="../../../packages/feedback/message-feedback"><code>@deepseek-ai/dsh-message-feedback</code></a>拥有针对单条 assistant 消息的可编辑反馈。权威 Session 日志保存 <code>feedback/message-put</code> 和 <code>feedback/message-delete</code>；不可变的 Session 级备注仍使用 <code>feedback/record</code>，由 <a href="../../../packages/feedback/command-feedback"><code>@deepseek-ai/dsh-command-feedback</code></a> 连同两种反馈共用的 <code>FeedbackCategory</code> 分类表一起拥有。三者都是仅写日志的事件，绝不进入模型上下文。</p>
+<p>来源：<a href="../../../packages/feedback/message-feedback/src/types.ts"><code>packages/feedback/message-feedback/src/types.ts</code></a></p>
+<h2 id="公开类型">公开类型</h2>
+<pre><code>/** Opaque compare-and-set token for one exact feedback item revision. */
+type MessageFeedbackVersion = Branded&lt;'MessageFeedbackVersion'&gt;
+</code></pre>
+<pre><code>/** The human's overall judgment of one assistant message. */
+type MessageFeedbackRating = 'positive' | 'negative'
+</code></pre>
+<pre><code>/** One current feedback value and its opaque mutation token. */
+interface MessageFeedbackItem {
+  /** Stable identity of the assistant message inside the owning Session. */
+  readonly messageId: MessageId
+  /** Overall positive or negative judgment. */
+  readonly rating: MessageFeedbackRating
+  /** Optional explanation, preserved verbatim after validation. */
+  readonly note?: string
+  /** Category the human filed the judgment under. */
+  readonly category?: FeedbackCategory
+  /** Equality-only token replaced by every material create or update. */
+  readonly version: MessageFeedbackVersion
+  /** Host-assigned creation time in Unix epoch milliseconds. */
+  readonly createdAt: number
+  /** Host-assigned time of the most recent material update. */
+  readonly updatedAt: number
+}
+</code></pre>
+<pre><code>/** A material creation or edit, retaining its complete current value. */
+interface MessageFeedbackPut {
+  /** Owning Session; inherited feedback in a fork belongs to its parent. */
+  readonly sessionId: SessionId
+  /** Value after this mutation, including the original creation time. */
+  readonly item: MessageFeedbackItem
+}
+</code></pre>
+<pre><code>/** A material deletion of one current feedback item. */
+interface MessageFeedbackDelete {
+  /** Session that owns the deleted feedback. */
+  readonly sessionId: SessionId
+  /** Message whose feedback was removed. */
+  readonly messageId: MessageId
+}
+</code></pre>
+<pre><code>/** Read all message feedback belonging to one persisted Session lifecycle. */
+interface MessageFeedbackListRequest {
+  /** Session whose feedback events should be read. */
+  readonly sessionId: SessionId
+}
+</code></pre>
+<pre><code>/** Current feedback values for one Session, in first-creation order. */
+interface MessageFeedbackListValue {
+  /** Fresh immutable item snapshots. */
+  readonly items: readonly MessageFeedbackItem[]
+}
+</code></pre>
+<pre><code>/** Create or replace feedback for one assistant message. */
+interface MessageFeedbackPutRequest {
+  /** Persisted Session that owns the target message. */
+  readonly sessionId: SessionId
+  /** Target assistant-message identity. */
+  readonly messageId: MessageId
+  /** Desired overall judgment. */
+  readonly rating: MessageFeedbackRating
+  /** Optional non-blank explanation. */
+  readonly note?: string
+  /** Optional category; absent keeps the item uncategorized. */
+  readonly category?: FeedbackCategory
+  /** Observed item version, or `null` to require that no item exists. */
+  readonly ifVersion: MessageFeedbackVersion | null
+}
+</code></pre>
+<pre><code>/** Delete feedback for one message after observing its current version. */
+interface MessageFeedbackDeleteRequest {
+  /** Session that owns the feedback. */
+  readonly sessionId: SessionId
+  /** Message whose feedback should be absent after this operation. */
+  readonly messageId: MessageId
+  /** Observed item version; ignored when the item is already absent. */
+  readonly ifVersion: MessageFeedbackVersion
+}
+</code></pre>
+<pre><code>/** Idempotent deletion acknowledgement. */
+interface MessageFeedbackDeleteValue {
+  /** Stable postcondition shared by the first deletion and every retry. */
+  readonly absent: true
+}
+</code></pre>
+<pre><code>/** No persisted Session header exists for the requested id. */
+interface MessageFeedbackSessionNotFound {
+  readonly code: 'session-not-found'
+  readonly sessionId: SessionId
+}
+</code></pre>
+<pre><code>/** The id does not name a derived, append-origin assistant message. */
+interface MessageFeedbackTargetNotFound {
+  readonly code: 'target-not-found'
+  readonly sessionId: SessionId
+  readonly messageId: MessageId
+}
+</code></pre>
+<pre><code>/** A material mutation did not match the addressed item's current version. */
+interface MessageFeedbackVersionConflict {
+  readonly code: 'version-conflict'
+  /** Authoritative current item, or `null` when it does not exist. */
+  readonly current: MessageFeedbackItem | null
+}
+</code></pre>
+<pre><code>/** A supplied note contains no non-whitespace character. */
+interface MessageFeedbackNoteBlank {
+  readonly code: 'note-blank'
+}
+</code></pre>
+<pre><code>/** A supplied note exceeds the configured UTF-8 byte limit. */
+interface MessageFeedbackNoteTooLarge {
+  readonly code: 'note-too-large'
+  readonly maxBytes: number
+  readonly actualBytes: number
+}
+</code></pre>
+<pre><code>/** Failures shared by the public message-feedback operations. */
+type MessageFeedbackFailure =
+  | MessageFeedbackSessionNotFound
+  | MessageFeedbackTargetNotFound
+  | MessageFeedbackVersionConflict
+  | MessageFeedbackNoteBlank
+  | MessageFeedbackNoteTooLarge
+</code></pre>
+<pre><code>/** Successful public operation result. */
+interface MessageFeedbackSuccess&lt;T&gt; {
+  readonly ok: true
+  readonly value: T
+}
+</code></pre>
+<pre><code>/** Rejected public operation result with a stable business failure. */
+interface MessageFeedbackRejected&lt;E extends MessageFeedbackFailure&gt; {
+  readonly ok: false
+  readonly error: E
+}
+</code></pre>
+<pre><code>/** Result returned by the message-feedback `list` operation. */
+type MessageFeedbackListResult =
+  | MessageFeedbackSuccess&lt;MessageFeedbackListValue&gt;
+  | MessageFeedbackRejected&lt;MessageFeedbackSessionNotFound&gt;
+</code></pre>
+<pre><code>/** Result returned by the message-feedback `put` operation. */
+type MessageFeedbackPutResult =
+  | MessageFeedbackSuccess&lt;MessageFeedbackItem&gt;
+  | MessageFeedbackRejected&lt;
+    | MessageFeedbackSessionNotFound
+    | MessageFeedbackTargetNotFound
+    | MessageFeedbackVersionConflict
+    | MessageFeedbackNoteBlank
+    | MessageFeedbackNoteTooLarge
+  &gt;
+</code></pre>
+<pre><code>/** Result returned by the message-feedback `delete` operation. */
+type MessageFeedbackDeleteResult =
+  | MessageFeedbackSuccess&lt;MessageFeedbackDeleteValue&gt;
+  | MessageFeedbackRejected&lt;MessageFeedbackSessionNotFound | MessageFeedbackVersionConflict&gt;
+</code></pre>
+<h2 id="session-反馈类型">Session 反馈类型</h2>
+<p>来源：<a href="../../../packages/feedback/command-feedback/src/types.ts"><code>packages/feedback/command-feedback/src/types.ts</code></a></p>
+<pre><code>/** One of the fixed feedback categories; the ids are durable log vocabulary. */
+type FeedbackCategory =
+  | 'task-result'
+  | 'instruction-following'
+  | 'product-interaction'
+  | 'service-stability'
+  | 'resource-cost'
+  | 'security-privacy-permission'
+  | 'other'
+</code></pre>
+<pre><code>/**
+ * One recorded human remark about a Session. Both members are optional: a
+ * submission with neither still records that the human asked for the
+ * Session to be reviewed, which is what authorizes log delivery.
+ */
+interface FeedbackRecord {
+  /** Free-text remark with surrounding whitespace removed; never empty when present. */
+  readonly text?: string
+  /** Category the human filed the remark under. */
+  readonly category?: FeedbackCategory
+}
+</code></pre>
+<pre><code>/** Record one Session-level remark through the Host Remote. */
+interface SessionFeedbackRecordRequest {
+  /** Live Session the remark describes. */
+  readonly sessionId: SessionId
+  /** Free-text remark; blank text is recorded as absent. */
+  readonly text?: string
+  /** Category the human filed the remark under. */
+  readonly category?: FeedbackCategory
+}
+</code></pre>
+<pre><code>/** Stable postcondition of a recorded remark. */
+interface SessionFeedbackRecordValue {
+  /** The remark is appended to the Session log; flushing follows the Session's own schedule. */
+  readonly recorded: true
+}
+</code></pre>
+<pre><code>/** No live Session carries the requested id. */
+interface SessionFeedbackSessionNotFound {
+  readonly code: 'session-not-found'
+  readonly sessionId: SessionId
+}
+</code></pre>
+<pre><code>/** Result returned by the `sessionFeedback.record` operation. */
+type SessionFeedbackRecordResult =
+  | { readonly ok: true; readonly value: SessionFeedbackRecordValue }
+  | { readonly ok: false; readonly error: SessionFeedbackSessionNotFound }
+</code></pre>
+<h2 id="数据与并发">数据与并发</h2>
+<p>当前条目由 payload 中 <code>sessionId</code> 与所属 Session 匹配的权威反馈事件归约得到。每个条目携带好评或差评、可选备注、可选分类、Host 分配的 <code>createdAt</code>/<code>updatedAt</code> 时间戳及自己的 opaque version。version 只能用于相等比较，且只与目标消息比较；调用方不能排序或自行合成它。</p>
+<p><code>put</code> 采用严格乐观并发：已有条目的每次请求都必须匹配当前 <code>ifVersion</code>，即使请求不会改变目标值（重复已存评分、备注与分类的 put）。冲突会返回权威当前条目（不存在时为 <code>null</code>），因此调用方无需额外读取，即可协调丢失响应或并发编辑。删除已经不存在的条目同样成功。按 Session 划分的队列串行执行读取与变更；cold 变更在读取、比较、追加和 flush 期间持有持久化写句柄。匹配版本的无变更操作不追加事件。</p>
+<h2 id="目标与生命周期权威">目标与生命周期权威</h2>
+<p>live 持有者的内存日志直接提供目标 Session 的观测；cold 读取使用 <code>SessionPersistence.open(id, 'read')</code> 句柄，变更则使用写句柄。两条路径都不构造 Session 或 Agent。先由 <code>stat(id)</code> 预检明确不存在；<code>stat</code> 已确认存在的 Session 若读取失败，会按基础设施故障原样传播。<code>put</code> 只接受具有指定 <code>MessageId</code> 的非空、append-origin <code>assistant/message</code>；replacement-origin、仅承载 usage 的空记录和非 assistant 记录都不是反馈目标。</p>
+<p>fork 种子可以包含父 Session 的反馈事件，但 payload 保留父级 <code>sessionId</code>，因此不会成为子 Session 的当前反馈。删除条目会追加删除标记；早先的评分与备注仍保留在日志中。</p>
+<h2 id="持久化与-remote-约定">持久化与 Remote 约定</h2>
+<p>成功的消息反馈变更会等待权威持久化完成：live 操作通过所属 Session 追加，并要求有 <code>ctx.sessions.flush</code> 监听器参与；cold 操作通过写句柄追加并 flush。持久化故障会原样传播，不会报告成功。<code>maxNoteBytes</code> 为必填项，按 UTF-8 字节限制备注文本；Web Host 组合将其设为 <code>8192</code>。该包通过 <code>TypertRemoteService</code> 与 <code>@Remote</code> 发布 Host <code>messageFeedback.list</code>、<code>messageFeedback.put</code> 和 <code>messageFeedback.delete</code> 一元 Remote 约定；<code>command-feedback</code> 以同样方式发布面向 live Session 的 Session 级备注 <code>sessionFeedback.record</code>。下方生成的 Cordis API 是方法级权威。</p>
+<p>插件释放会关闭操作接纳，并排空已进入各 Session 队列的工作。</p>
+<p>默认情况下，<a href="../../../packages/session/session-log-deepseek/README.zh.md"><code>session-log-deepseek</code></a> 会在后续符合条件的 DeepSeek 请求中，把反馈作为普通 <code>dsh_session_log</code> 后缀的一部分传送；组合可用 <code>enabled: false</code> 禁用它。记录反馈不会触发 LLM 请求，也不会单独上传 <code>dsh_feedback</code>。对于非 DeepSeek 路由，<a href="../../../packages/session/session-telemetry-otel/README.zh.md">OTel 后端</a>可以将权威日志前缀释放至已记录的反馈。命令确认文本确认记录并标识 Session 与匿名用户，不报告遥测策略或投递结果。</p>
+<h2 id="web-界面">Web 界面</h2>
+<p><a href="../../../packages/client/ui-message-feedback"><code>@deepseek-ai/dsh-client-ui-message-feedback</code></a> 是浏览器侧消费方。<code>@deepseek-ai/dsh-api-remotes</code> 挂载生成的 <code>messageFeedback</code> 与 <code>sessionFeedback</code> 贡献，因此该插件调用 <code>ctx.remote.messageFeedback</code> 与 <code>ctx.remote.sessionFeedback</code>，不接触传输层。</p>
+<p>控件是 <code>conversation.chat.assistant-actions</code> list slot 的 <code>feedback</code> 条目（order 10），该 slot 由 <code>ui-conversation</code> 声明，并渲染在已定稿助手消息的 IconActions 行内。<code>AssistantMessageNode</code> 携带来自 <code>assistant/message</code> 事件的可选 <code>messageId</code>。被中断冻结的部分输出没有该字段，渲染点在字段缺失时跳过该 slot。该操作栏每个 Turn 渲染一次，位于收尾的助手消息上：Host 接受每条 append-origin 步骤消息作为目标，但多步骤 Turn 中较早的步骤渲染的是工具行而非可评分正文，因此 UI 暴露的范围比 Host 约定允许的更窄。</p>
+<p>每个 Session 一个 <code>MessageFeedbackController</code>，支撑该 Session 内所有消息的控件：一次 <code>list</code> 读取即填充整段对话，且延迟到首次 hover 或 focus 才发起，而非挂载时触发。每次变更把该 controller 最后观察到的版本作为 <code>ifVersion</code> 发送；<code>version-conflict</code> 响应携带权威条目，controller 据此对账而不重新拉取。变更按 Session 串行，排队操作与已提交版本比较。注入的 <code>retract</code> 操作会在该队列内重新检查已提交评分，并在并发变更后变为无操作，因此陈旧 UI 无法绕过弹窗记录裸评分。<code>connection/reset</code> 只刷新已读取过的 Session。</p>
+<p>任一未记录的评分都会打开该 Session 的反馈弹窗，即 <code>conversation.input.overlay</code> 的 <code>feedback-dialog</code> 条目：共用的 Modal 卡片，里面是七个分类标签和一个详情框。提交会 put 所选评分，带上所选分类与去除首尾空白的描述，两者也可都不带；成功会关闭弹窗并显示确认 toast，失败则保留弹窗与草稿并显示警告 toast。不带文本的 <code>/feedback</code>（<code>ui-commands</code> 以 <code>action</code> 路由的一个装饰）为 Session 打开同一个弹窗，随后通过 <code>sessionFeedback.record</code> 记录；<code>/feedback &lt;text&gt;</code> 仍走宿主命令路径。再次点击已记录的评分会直接撤回，不打开弹窗。</p>
+<h2 id="边界与限制">边界与限制</h2>
+<ul>
+<li>操作队列仅在进程内生效；cold 写入排他性依赖所选持久化提供方。</li>
+<li>删除只移除当前条目，不会抹除 append-only 日志或已投递后缀中的早先备注。</li>
+<li>请求若恰好落在 live detach 之后、persistence catalog 物化 header 之前的极短窗口，可能收到 <code>session-not-found</code>；调用方应在 retirement materialization 后重试。</li>
+<li>cold 请求读取完整日志；服务没有条目数或聚合字节上限。<code>maxNoteBytes</code> 只限制每条备注。</li>
+<li>Host 约定不记录已认证的 actor 或审计身份，因此假设调用方边界可信。</li>
+<li>Web 控件只出现在对话视图。trajectory 与 waterfall 视图不渲染反馈条目，尽管它们的助手节点携带相同的 <code>messageId</code>。</li>
+<li>Web 控制器不消费反馈日志事件，因此另一个标签页的评分要等到重连或下一次冲突响应才可见，不会立即出现。</li>
+<li>弹窗不预先校验 <code>maxNoteBytes</code>；针对消息的超长描述在提交时以 <code>note-too-large</code> 失败，而不是在输入过程中。Session 级备注没有大小上限，<code>/feedback</code> 命令从来也没有。</li>
+<li><code>sessionFeedback.record</code> 只服务 live Session，否则回答 <code>session-not-found</code>；弹窗打开期间 Session 退役时，弹窗会报告该失败。</li>
+</ul>
+<h2 id="导出日志中的反馈">导出日志中的反馈</h2>
+<p>本节面向从导出日志中筛选已评价 Session 的使用方。记录字段以及哪些反馈释放日志前缀由 <a href="../../../packages/session/session-telemetry-otel/README.zh.md#use-this-package">OTel 后端</a>负责；去重由<a href="session-telemetry.html">会话遥测子系统</a>负责，导出的 <code>data</code> 与权威日志的差异由<a href="session-telemetry.html#session-telemetryrecord--waterfall">脱敏 waterfall</a>负责。反馈特有的 <code>data</code> 字段如下：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>事件</th>
+<th>评价对象</th>
+<th><code>data</code></th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>feedback/record</code></td>
+<td>整个 Session</td>
+<td><code>text?</code>、<code>category?</code></td>
+<td>一条不可变备注。<code>/feedback &lt;text&gt;</code> 只记录 <code>text</code>；Web 弹窗记录所选 <code>category</code> 和填写的 <code>text</code>，两者均可选；两个字段都缺失的记录也有效。</td>
+</tr>
+<tr>
+<td><code>feedback/message-put</code></td>
+<td>一条 assistant 消息</td>
+<td><code>sessionId</code>，以及含 <code>messageId</code>、<code>rating</code>、<code>note?</code>、<code>category?</code>、<code>version</code>、<code>createdAt</code>、<code>updatedAt</code> 的 <code>item</code></td>
+<td>创建或编辑后的完整当前值</td>
+</tr>
+<tr>
+<td><code>feedback/message-delete</code></td>
+<td>一条 assistant 消息</td>
+<td><code>sessionId</code>、<code>messageId</code></td>
+<td>撤回当前值</td>
+</tr>
+</tbody>
+</table></div>
+<p>按以下规则推导反馈：</p>
+<ol>
+<li>统计 Session 自身的反馈时，排除 <code>seq</code> 小于 <code>session.seed_length</code>（仅 seeded Session 携带）的反馈事件，以及 <code>data.sessionId</code> 与记录 <code>sessionId</code> 不同的 <code>feedback/message-*</code> 事件。其他事件，包括继承前缀，都保留给后续规则使用。</li>
+<li>在同一 Session 内，<code>feedback/message-put</code> 按 <code>data.item.messageId</code> 分组，<code>feedback/message-delete</code> 按 <code>data.messageId</code> 分组；<code>seq</code> 最大的事件为当前值，该事件为 <code>feedback/message-delete</code> 时表示当前没有反馈。较早的 put 保留为编辑历史。</li>
+<li>被评价的回复是 <code>data.message.id</code> 等于 <code>data.item.messageId</code> 的 append-origin <code>assistant/message</code>；在 seeded Session 中它可能位于继承前缀。该事件的 <code>data.turn</code> 标识所属轮次，截至该事件的全部事件可以还原当时的对话状态。</li>
+</ol>
+<p>服务和事件都不记录操作者。Host 插件和运行时扩展可以调用 <code>sessionFeedback.record</code> 和 <code>messageFeedback.put</code>，或直接追加这些事件；Client 插件可以调用同样的 Remote。因此导出的反馈字段可能包含插件写入的状态。Session 自身每追加一个反馈事件，也会授权释放截至该事件的前缀。文本内容不能确定写入者；针对特定插件的识别规则由使用方的工具负责。</p>
+<!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
+<p><a id="cordis-surface"></a></p>
+<h2 id="cordis-api">Cordis 接口</h2>
+<p>以下接口从源码生成，签名保留源码注释。<a href="../cordis-primer.html#dispatch-modes">查阅事件派发模式</a>，或查看<a href="../cordis-api/inherited.html">框架继承接口</a>。</p>
+<p><a id="ctxmessagefeedback--messagefeedbackservice"></a></p>
+<h3 id="ctxmessagefeedback--messagefeedbackservice-1"><code>ctx.messageFeedback</code> — <code>MessageFeedbackService</code></h3>
+<details class="source-note"><summary>查看接口原文说明</summary><p>Session-log service; cold operations never construct a Session or Agent.</p></details>
+<pre><code>/**
+ * Read current feedback from the canonical log.
+ * @param request - Session to inspect.
+ * @returns immutable items or a definite persistence miss.
+ */
+@Remote('list') list(request: MessageFeedbackListRequest): Promise&lt;MessageFeedbackListResult&gt;
+
+/**
+ * Create or replace feedback after checking its current version.
+ * Matching no-ops retain the version and append no event.
+ * @param request - Target, desired value, and observed item version.
+ * @returns the durable item or an explicit business failure.
+ */
+@Remote('put') put(request: MessageFeedbackPutRequest): Promise&lt;MessageFeedbackPutResult&gt;
+
+/**
+ * Delete one item after checking its version; absence succeeds without an event.
+ * @param request - Session, message, and observed item version.
+ * @returns the stable absent postcondition or an explicit failure.
+ */
+@Remote('delete') delete(request: MessageFeedbackDeleteRequest): Promise&lt;MessageFeedbackDeleteResult&gt;
+</code></pre>
+<p>Source: <a href="../../../packages/feedback/message-feedback/src/index.ts"><code>packages/feedback/message-feedback/src/index.ts</code></a></p>
+<p><a id="ctxsessionfeedback--sessionfeedbackservice"></a></p>
+<h3 id="ctxsessionfeedback--sessionfeedbackservice-1"><code>ctx.sessionFeedback</code> — <code>SessionFeedbackService</code></h3>
+<details class="source-note"><summary>查看接口原文说明</summary><p>Host Remote through which a product surface records a Session-level remark.</p></details>
+<pre><code>/**
+ * Record one remark on a live Session.
+ * @param request - target Session plus the optional text and category.
+ * @returns the recorded postcondition, or `session-not-found` when no live
+ * Session carries the id.
+ */
+@Remote('record') record(request: SessionFeedbackRecordRequest): Promise&lt;SessionFeedbackRecordResult&gt;
+</code></pre>
+<p>Source: <a href="../../../packages/feedback/command-feedback/src/index.ts"><code>packages/feedback/command-feedback/src/index.ts</code></a></p>
+<p><a id="feedback-events"></a></p>
+<h3 id="feedback-events-1"><code>feedback/*</code> events</h3>
+<p><a id="feedbackcommitted--parallel"></a></p>
+<h4 id="feedbackcommitted--parallel-1"><code>feedback/committed</code> — parallel</h4>
+<details class="source-note"><summary>查看接口原文说明</summary><p>Observe a durable cold feedback mutation without publishing a live Session. Observers run before write ownership is released and must not await another message-feedback operation for this Session. The payload is borrowed read-only; deep-clone it before transferring ownership (for example, to Session.fromRestore).</p></details>
+<pre><code>/**
+ * Observe a durable cold feedback mutation without publishing a live Session.
+ * Observers run before write ownership is released and must not await
+ * another message-feedback operation for this Session. The payload is borrowed
+ * read-only; deep-clone it before transferring ownership (for example, to Session.fromRestore).
+ * @param inspection - committed canonical prefix, including the feedback as its last event.
+ * @mode parallel
+ */
+'feedback/committed'(inspection: SessionInspection): void
+</code></pre>
+<p>Types: <a href="persistence.html">SessionInspection</a></p>
+<p>Source: <a href="../../../packages/feedback/message-feedback/src/index.ts"><code>packages/feedback/message-feedback/src/index.ts</code></a></p>
+<!-- END GENERATED cordis-surface -->
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%85%AC%E5%BC%80%E7%B1%BB%E5%9E%8B">公开类型</a></li>
+<li class="h2"><a href="#session-%E5%8F%8D%E9%A6%88%E7%B1%BB%E5%9E%8B">Session 反馈类型</a></li>
+<li class="h2"><a href="#%E6%95%B0%E6%8D%AE%E4%B8%8E%E5%B9%B6%E5%8F%91">数据与并发</a></li>
+<li class="h2"><a href="#%E7%9B%AE%E6%A0%87%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E6%9D%83%E5%A8%81">目标与生命周期权威</a></li>
+<li class="h2"><a href="#%E6%8C%81%E4%B9%85%E5%8C%96%E4%B8%8E-remote-%E7%BA%A6%E5%AE%9A">持久化与 Remote 约定</a></li>
+<li class="h2"><a href="#web-%E7%95%8C%E9%9D%A2">Web 界面</a></li>
+<li class="h2"><a href="#%E8%BE%B9%E7%95%8C%E4%B8%8E%E9%99%90%E5%88%B6">边界与限制</a></li>
+<li class="h2"><a href="#%E5%AF%BC%E5%87%BA%E6%97%A5%E5%BF%97%E4%B8%AD%E7%9A%84%E5%8F%8D%E9%A6%88">导出日志中的反馈</a></li>
+<li class="h2"><a href="#cordis-api">Cordis 接口</a></li>
+<li class="h3"><a href="#ctxmessagefeedback--messagefeedbackservice-1">ctx.messageFeedback — MessageFeedbackService</a></li>
+<li class="h3"><a href="#ctxsessionfeedback--sessionfeedbackservice-1">ctx.sessionFeedback — SessionFeedbackService</a></li>
+<li class="h3"><a href="#feedback-events-1">feedback/* events</a></li></ul></nav></aside></main>
+</body>
+</html>

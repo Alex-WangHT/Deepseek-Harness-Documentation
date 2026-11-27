@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>通过 profile 配置管理持久终端 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="通过-profile-配置管理持久终端">通过 profile 配置管理持久终端</h1>
+<h2 id="变更">变更</h2>
+<p>Web 和 Desktop 的插件列表和详情页不再显示持久终端组合包，包括此前已启用它的 profile。包及已有启用状态保持不变。minimal 预设自带的持久 shell 独立于此组合包。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>保留已有选择无需操作。如需更改，打开 <code>$DSH_HOME/profiles/&lt;name&gt;/package.json</code>，home 默认为 <code>~/.dsh</code>，<code>&lt;name&gt;</code> 是运行中的 profile，例如 <code>web</code> 或 <code>desktop</code>。</li>
+<li>从 <code>dsh.profile.bundles</code> 中移除 <code>@deepseek-ai/dsh-experimental-terminal-bundle</code> 即可关闭，加入即可启用。保留其他条目和依赖。</li>
+<li>重启同一个 profile 后生效。对于 CLI 管理的 profile，运行 <code>dsh --profile &lt;name&gt; --dump-config</code>：只有选中此组合包时，配置才包含 <code>optional-persistent-terminals</code> 分组。详见 <a href="../../../../../apps/cli/reference/README.zh.md#profile-boot">profile 参考</a>。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

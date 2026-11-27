@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>通过插件挂载 JSONL 持久化 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="通过插件挂载-jsonl-持久化">通过插件挂载 JSONL 持久化</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-session-persistence-jsonl</code> 通过命名导出的 <code>name</code>、<code>Config</code> 和 <code>apply</code> 提供函数插件，没有默认导出。默认导入、直接构造、继承、<code>instanceof</code> 和类类型标注会受到影响。插件会保留监听器和句柄，直到移除该提供者所触发的消费者卸载完成；根作用域的并发卸载仍不保证顺序。<code>sessionPersistence</code> 服务 API、YAML 配置和存储文件保持不变。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>将默认导入替换为 <code>import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'</code>。现有的 <code>ctx.plugin(JsonlSessionPersistence, config)</code> 调用仍然有效；将直接构造改为该挂载调用。动态导入直接使用 <code>await import(...)</code> 返回的模块命名空间，不再取其 <code>.default</code>。消费者声明 <code>inject: ['sessionPersistence']</code> 并访问 <code>ctx.sessionPersistence</code>。</li>
+<li>服务类型标注使用 <code>@deepseek-ai/dsh-session-persistence</code> 的 <code>SessionPersistence</code> 类型。将针对具体类的 <code>instanceof</code> 检查和子类改为消费该服务；具体 JSONL 类是私有的。</li>
+<li>等待插件启动完成，确认能够创建、flush 并重新打开会话。将消费者的异步清理注册到注入 <code>sessionPersistence</code> 的作用域中，以便后端卸载时等待它完成。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

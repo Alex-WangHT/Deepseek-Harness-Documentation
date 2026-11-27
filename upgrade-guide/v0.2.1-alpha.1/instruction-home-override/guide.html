@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>指令加载只解析一个 harness home · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="指令加载只解析一个-harness-home">指令加载只解析一个 harness home</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-agent-instructions</code> 移除了 <code>dshHome</code> 配置字段。该插件通过 <code>@deepseek-ai/dsh-home-paths</code> 的 <code>resolveDshHome()</code> 解析 harness home，与 harness 其他消费方一致：<code>$DSH_HOME</code> 已设置且非空白时以它为准，否则使用 <code>~/.dsh</code>，并展开波浪号。</p>
+<p><code>cordis.yml</code>、profile patch 或 <code>--patch</code> overlay 中 <code>agent-instructions</code> 行上残留的 <code>dshHome</code> 不再有任何效果：该行会保留这个多余键，插件忽略它，指令加载跟随进程 home。其他 provider（如 <code>dsh-skill-filesystem</code>、<code>dsh-shell-env</code>）保留各自的 home 字段；本次删除只覆盖指令加载器。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>从 <code>cordis.yml</code>、<code>$DSH_HOME/cordis.patch.yml</code>、<code>$DSH_HOME/profiles/&lt;profile&gt;/cordis.patch.yml</code> 以及任何 <code>--patch</code> overlay 的 <code>agent-instructions</code> 行中删除 <code>dshHome</code>。</li>
+<li>若该覆盖原本指向非默认 home，改为在进程中导出 <code>DSH_HOME</code>，让所有 harness 消费方读取同一个 home。</li>
+<li>用 <code>dsh --profile &lt;profile&gt; --dump-config</code> 确认 <code>agent-instructions</code> 行只剩其余字段，并确认新会话的首次请求在该文件存在时显示 <code>Instructions from: $DSH_HOME/AGENTS.md</code>（或 <code>~/.dsh/AGENTS.md</code>）。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

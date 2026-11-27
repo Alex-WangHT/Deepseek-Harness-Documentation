@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azure 提供方路由更名 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="azure-提供方路由更名">Azure 提供方路由更名</h1>
+<h2 id="变更">变更</h2>
+<p>已安装的 pi-ai 目录使用 <code>azure</code> 标识 Azure 提供方，替代 <code>azure-openai-responses</code>。<code>azure</code> 路由同时包含 Responses 和 Chat Completions 模型。Responses API 标识仍为 <code>azure-openai-responses</code>，<code>AZURE_OPENAI_*</code> 环境变量名称也保持不变。使用旧提供方键的配置和模型选择无法再解析 Azure 目录。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在 <code>$DSH_HOME/profiles/&lt;profile&gt;/cordis.patch.yml</code> 或其他提供配置的层中，找到 <code>llm-pi-ai</code> 配置，将 <code>config.providers.azure-openai-responses</code> 改为 <code>config.providers.azure</code>。保留原有字段及任何 <code>apiKeyEnv</code> 引用。</li>
+<li>在 <code>models</code> 中使用目录模型 ID；自定义 Azure 部署名称通过 <code>AZURE_OPENAI_DEPLOYMENT_NAME_MAP</code> 映射。混合协议目录无法为目录外的模型 ID 推断协议。显式设置路由级 <code>api</code> 会覆盖该路由所有模型的协议，并不表示选择 Azure 提供方。</li>
+<li>将显式请求及默认模型配置中的提供方改为 <code>azure</code>，继续现有 Session 时重新选择 Azure 模型。若密钥存储在旧条目下，请在“设置 → 模型”中配置新的 Azure 条目。不要修改历史 Session 事件。</li>
+<li>确认“设置 → 模型”提供 <code>azure</code> 且列出预期模型，再向所配置的部署发送一条简短请求。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

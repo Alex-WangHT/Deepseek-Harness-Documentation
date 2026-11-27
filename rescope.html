@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vendored 包改名 · DeepSeek Harness</title>
+<link rel="stylesheet" href="help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="index.html">开发帮助</a><a href="index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="index.html">开发帮助</a><span aria-hidden="true">/</span><a href="index.html#category-1">开发与架构</a></nav><article>
+<h1 id="vendored-包改名">Vendored 包改名</h1>
+<p>Cordis 框架及其基础库以源码形式 vendored 在 <a href="../../vendor/README.md"><code>vendor/</code></a> 下，并以 <code>@deepseek-ai</code> scope 发布：每个 harness 包都把框架声明为 peer dependency，发布 harness 就会连带发布这一层，用上游名发布等于在 registry 上占用别人的名字。本页是名字映射表；决策与影响见 <a href="../../.agents/notes/archived/process/2026-08-10-vendor-package-rescope.md">改名 Agent Note</a>，上游 commit 见 <a href="../../vendor/README.md"><code>vendor/README.md</code></a>。</p>
+<h2 id="名字映射">名字映射</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>目录</th>
+<th>上游名</th>
+<th>发布名</th>
+<th>上游版本</th>
+<th>角色</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vendor/cordis/</code></td>
+<td><code>cordis</code></td>
+<td><code>@deepseek-ai/cordis</code></td>
+<td>4.0.0-rc.12</td>
+<td>框架核心：<code>Context</code>、<code>Service</code>、<code>Fiber</code>、事件</td>
+</tr>
+<tr>
+<td><code>vendor/cosmokit/</code></td>
+<td><code>cosmokit</code></td>
+<td><code>@deepseek-ai/cosmokit</code></td>
+<td>1.8.1</td>
+<td>框架与 Schemastery 共用的基础工具</td>
+</tr>
+<tr>
+<td><code>vendor/schemastery/</code></td>
+<td><code>schemastery</code></td>
+<td><code>@deepseek-ai/schemastery</code></td>
+<td>3.18.0</td>
+<td>配置 schema（<code>Schema</code>），每个插件的 <code>Config</code> 都基于它</td>
+</tr>
+<tr>
+<td><code>vendor/loader/</code></td>
+<td><code>@cordisjs/plugin-loader</code></td>
+<td><code>@deepseek-ai/cordis-plugin-loader</code></td>
+<td>1.0.0-rc.8</td>
+<td><code>cordis.yml</code> 装载、插件解析、repository 缓存</td>
+</tr>
+<tr>
+<td><code>vendor/include/</code></td>
+<td><code>@cordisjs/plugin-include</code></td>
+<td><code>@deepseek-ai/cordis-plugin-include</code></td>
+<td>1.1.1</td>
+<td>配置包含与 patch 叠加</td>
+</tr>
+<tr>
+<td><code>vendor/group/</code></td>
+<td><code>@cordisjs/plugin-group</code></td>
+<td><code>@deepseek-ai/cordis-plugin-group</code></td>
+<td>1.0.0</td>
+<td>嵌套插件分组</td>
+</tr>
+<tr>
+<td><code>vendor/timer/</code></td>
+<td><code>@cordisjs/plugin-timer</code></td>
+<td><code>@deepseek-ai/cordis-plugin-timer</code></td>
+<td>1.1.4</td>
+<td><code>ctx</code> 上随 disposal 回收的定时器</td>
+</tr>
+<tr>
+<td><code>vendor/hmr/</code></td>
+<td><code>@cordisjs/plugin-hmr</code></td>
+<td><code>@deepseek-ai/cordis-plugin-hmr</code></td>
+<td>1.0.15</td>
+<td>插件与配置的热替换</td>
+</tr>
+<tr>
+<td><code>vendor/logger-console/</code></td>
+<td><code>@cordisjs/plugin-logger-console</code></td>
+<td><code>@deepseek-ai/cordis-plugin-logger-console</code></td>
+<td>1.0.0</td>
+<td>控制台日志导出</td>
+</tr>
+</tbody>
+</table></div>
+<p>子路径导出保持原路径：<code>@cordisjs/plugin-loader/repository</code> 变成 <code>@deepseek-ai/cordis-plugin-loader/repository</code>。</p>
+<h2 id="改名不碰什么">改名不碰什么</h2>
+<ul>
+<li><strong>目录名与上游源码版本。</strong> <code>vendor/hmr/</code> 仍是 <code>vendor/hmr/</code>，清单表记录的是所钉住源码快照的上游版本，因此清单读作一份上游快照；而每个 vendored 包 <code>package.json</code> 自身的 <code>version</code> 字段是 harness 发布的清单版本，<code>pnpm run release:vendor</code> 会提升它，重新 sync 时会恢复成上游版本。</li>
+<li><strong>依赖 range。</strong> 改名只修改依赖键，不改变范围。Workspace 清单使用 <code>workspace:</code> 协议；<a href="../../AGENTS.md#conventions">仓库规则</a>区分精确的 DSH 引用与 vendor/native tilde 范围。</li>
+<li><strong>Loader 的 <code>cordis:</code> 内建前缀。</strong> <code>cordis:include</code>、<code>cordis:group</code> 是协议前缀，不是包名。</li>
+<li><strong><code>cordis.yml</code> 配置文件家族</strong>，包括 <code>*.cordis.yml</code>、<code>*.cordis.snapshot.yml</code>、<code>cordis.patch.yml</code>。</li>
+<li><strong>名字里带这个词的 harness 包</strong>，例如 <code>@deepseek-ai/dsh-tool-cordis</code>。</li>
+<li><strong>上游运行时标识符</strong>，例如 Schemastery 的 <code>Symbol.for('schemastery')</code> 及其 <code>vendor:</code> 元数据字段。</li>
+<li><strong>产品标识符。</strong> <code>GENERIC_SKIPS</code> 列出的文件保留所列上游名称对应的 preset ID、事件名、目录分组名，以及 locale 或输入来源键。同一文件中的 import、export、模块声明和 JSDoc import 类型仍会双向改名，JavaScript/TypeScript 围栏内也如此。YAML 插件的 <code>name:</code> 值同样改名。所列名称的其他字符串用法保持不变，其他库名仍受检查。</li>
+<li><strong>改名测试夹具。</strong> <code>scripts/rescope-vendor.spec.ts</code> 和 <code>scripts/gen-third-party-notices.spec.ts</code> 保留两种包名拼写作为测试数据。</li>
+<li><strong><code>docs/</code> 之外的散文。</strong> <code>vendor/*/README.md</code>、各包 README 与 Agent Note 保留写作当时的名字；那里的裸 <code>cordis</code> 也可能是 Python SDK 的选项名或某个 agent-preset 的 id。<code>docs/</code> 之内的散文和 Markdown 围栏按 token 规则改名，上述经过核对的标识符除外。</li>
+</ul>
+<h2 id="你的代码要改什么">你的代码要改什么</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>改前</th>
+<th>改后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模块 import</td>
+<td><code>import { Context } from 'cordis'</code></td>
+<td><code>import { Context } from '@deepseek-ai/cordis'</code></td>
+</tr>
+<tr>
+<td>类型事件声明合并</td>
+<td><code>declare module 'cordis'</code></td>
+<td><code>declare module '@deepseek-ai/cordis'</code></td>
+</tr>
+<tr>
+<td><code>package.json</code> 依赖键</td>
+<td><code>"@cordisjs/plugin-hmr": "^1.0.15"</code></td>
+<td><code>"@deepseek-ai/cordis-plugin-hmr": "^1.0.15"</code></td>
+</tr>
+<tr>
+<td><code>cordis.yml</code> 插件条目</td>
+<td><code>name: '@cordisjs/plugin-include'</code></td>
+<td><code>name: '@deepseek-ai/cordis-plugin-include'</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="施加核验与回退">施加、核验与回退</h2>
+<p>上面这份映射由 <a href="../../scripts/rescope-vendor.ts"><code>scripts/rescope-vendor.ts</code></a> 承载并执行改名，任何引用都不靠手改：</p>
+<pre><code>pnpm run rescope-vendor            # report what would change
+pnpm run rescope-vendor --apply    # rewrite every reference
+pnpm run rescope-vendor:check      # assert the post-state; runs in the hygiene gate
+pnpm run rescope-vendor --apply --reverse   # return to the upstream names
+</code></pre>
+<p>上游 sync 之后重跑它（<a href="../../vendor/README.md">流程</a>），并接上它打印的重生成：<code>pnpm install</code> 重生成 lockfile、<code>pnpm run gen-third-party-notices</code>、以及对它触及的双语对跑 <code>pnpm run verify-translation-pairing --write</code>。</p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%90%8D%E5%AD%97%E6%98%A0%E5%B0%84">名字映射</a></li>
+<li class="h2"><a href="#%E6%94%B9%E5%90%8D%E4%B8%8D%E7%A2%B0%E4%BB%80%E4%B9%88">改名不碰什么</a></li>
+<li class="h2"><a href="#%E4%BD%A0%E7%9A%84%E4%BB%A3%E7%A0%81%E8%A6%81%E6%94%B9%E4%BB%80%E4%B9%88">你的代码要改什么</a></li>
+<li class="h2"><a href="#%E6%96%BD%E5%8A%A0%E6%A0%B8%E9%AA%8C%E4%B8%8E%E5%9B%9E%E9%80%80">施加、核验与回退</a></li></ul></nav></aside></main>
+</body>
+</html>

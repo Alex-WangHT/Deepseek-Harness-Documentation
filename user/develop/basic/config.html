@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>插件配置 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-8">使用指南与插件开发</a></nav><article>
+<h1 id="插件配置">插件配置</h1>
+<p>让你的插件接受用户在 <code>cordis.yml</code> 中传入的配置。</p>
+<h2 id="定义-config-类型">定义 Config 类型</h2>
+<p>在插件中导出一个 <code>Config</code> 类型和同名的 Schemastery schema；默认值直接写在 schema 中：</p>
+<pre><code>import type { Context } from '@deepseek-ai/cordis'
+import Schema from '@deepseek-ai/schemastery'
+
+export const name = 'my-plugin'
+
+export interface Config {
+  greeting: string
+  maxRetries: number
+  verbose?: boolean
+}
+
+export const Config: Schema&lt;Config&gt; = Schema.object({
+  greeting: Schema.string().default('Hello'),
+  maxRetries: Schema.number().default(3),
+  verbose: Schema.boolean().default(false),
+})
+
+export function apply(ctx: Context, config: Config) {
+  console.log(config.greeting)  // User value or schema default.
+}
+</code></pre>
+<p>在 <code>scratch-plugin/cordis.yml</code> 新插入的本地插件行中添加配置：</p>
+<pre><code>- insert:
+    - id: hello
+      name: './src/my-plugin.ts'
+      config:
+        greeting: 'Hi there'
+        maxRetries: 5
+</code></pre>
+<p>插件加载时，Cordis 会通过导出的 schema 校验配置，并填充未提供字段的默认值。不要导出普通对象作为 <code>Config</code>，因为它不满足 Cordis 要求的 Standard Schema 接口。</p>
+<h2 id="schema-校验">Schema 校验</h2>
+<p>对于需要严格校验的场景，使用 Schemastery 定义 schema：</p>
+<pre><code>import type { Context } from '@deepseek-ai/cordis'
+import Schema from '@deepseek-ai/schemastery'
+
+export const name = 'validated-plugin'
+
+export interface Config {
+  apiKey: string
+  timeout: number
+  mode: 'fast' | 'accurate'
+}
+
+export const Config = Schema.object({
+  apiKey: Schema.string().required(),
+  timeout: Schema.number().default(30000),
+  mode: Schema.union(['fast', 'accurate']).default('fast'),
+})
+
+export function apply(ctx: Context, config: Config) {
+  // config is validated and type-safe.
+}
+</code></pre>
+<p>Schema 在插件加载时执行校验。如果配置不合法，插件会加载失败并给出明确错误信息。</p>
+<h2 id="设计原则">设计原则</h2>
+<h3 id="无硬编码可调参数">无硬编码可调参数</h3>
+<p>Harness 的约定：<strong>凡是不同部署可能需要采用不同值的参数，都必须定义为配置字段</strong>。</p>
+<pre><code>// Wrong: hardcoded timeout.
+const TIMEOUT = 30000
+
+// Correct: configurable.
+export interface Config {
+  timeoutMs: number  // Defaults to 30000.
+}
+</code></pre>
+<p>检验标准：能否在 <code>cordis.yml</code> 中改变这个值，而不需要修改代码？</p>
+<h3 id="配置错误要响亮">配置错误要响亮</h3>
+<p>在 schema 中表达自身完备的约束，使无效配置在插件加载时失败。对服务或已注册资源的引用需要依赖注入；<a href="../framework/service.html">服务教程</a> 会介绍这项约定。</p>
+<h2 id="配合-hmr">配合 HMR</h2>
+<p>配置变更会触发插件热替换：修改 <code>cordis.yml</code> 中某个插件的 <code>config</code> 后，框架会卸载旧实例并加载新实例。由于注册都属于 effect 并会自动清理，替换后不会保留旧实例的注册。</p>
+<h2 id="下一步">下一步</h2>
+<ul>
+<li><a href="publish.html">打包与安装插件</a> — 把插件以可安装包的形式交付</li>
+<li><a href="../framework/index.html">插件与生命周期</a> — 深入了解插件的完整生命周期</li>
+<li><a href="../framework/service.html">服务与依赖</a> — 让你的插件对外提供服务</li>
+</ul>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%AE%9A%E4%B9%89-config-%E7%B1%BB%E5%9E%8B">定义 Config 类型</a></li>
+<li class="h2"><a href="#schema-%E6%A0%A1%E9%AA%8C">Schema 校验</a></li>
+<li class="h2"><a href="#%E8%AE%BE%E8%AE%A1%E5%8E%9F%E5%88%99">设计原则</a></li>
+<li class="h3"><a href="#%E6%97%A0%E7%A1%AC%E7%BC%96%E7%A0%81%E5%8F%AF%E8%B0%83%E5%8F%82%E6%95%B0">无硬编码可调参数</a></li>
+<li class="h3"><a href="#%E9%85%8D%E7%BD%AE%E9%94%99%E8%AF%AF%E8%A6%81%E5%93%8D%E4%BA%AE">配置错误要响亮</a></li>
+<li class="h2"><a href="#%E9%85%8D%E5%90%88-hmr">配合 HMR</a></li>
+<li class="h2"><a href="#%E4%B8%8B%E4%B8%80%E6%AD%A5">下一步</a></li></ul></nav></aside></main>
+</body>
+</html>

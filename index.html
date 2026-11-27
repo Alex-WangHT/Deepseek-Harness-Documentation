@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>开发帮助 · DeepSeek Harness</title>
+<link rel="stylesheet" href="help.css">
+<script src="search.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="index.html">开发帮助</a><a href="index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="home"><section class="hero"><h1>DeepSeek Harness 开发帮助</h1><p>搭建开发环境、理解系统架构、编写插件，并查阅接口与版本迁移记录。</p></section><section><h2>从这里开始</h2><ul class="routes"><li><a href="development.html"><strong>开发指南</strong><span>搭建开发环境并了解日常工作流</span></a></li>
+<li><a href="architecture.html"><strong>DeepSeek Harness 架构</strong><span>阅读架构总览，定位核心组件和扩展点</span></a></li>
+<li><a href="testing.html"><strong>测试策略</strong><span>选择测试方式并核对验证流程</span></a></li>
+<li><a href="user/develop/basic/index.html"><strong>第一个插件</strong><span>从零开始编写 Harness 插件</span></a></li>
+<li><a href="cookbook/extension-cookbook.html"><strong>实操手册：扩展插件形态</strong><span>按任务查找扩展开发步骤</span></a></li>
+<li><a href="subsystems/README.html"><strong>子系统</strong><span>按子系统查找类型和接口</span></a></li></ul></section><section id="catalog"><h2>全部文档</h2><div id="search" class="search" hidden><label for="filter">按标题、关键词或版本筛选</label><input id="filter" type="search" autocomplete="off"><p id="search-status" role="status"></p></div><section class="category" id="category-1"><h3>开发与架构</h3><ul>
+<li><a href="testing.html">测试策略</a></li>
+<li><a href="config-catalog.html">插件配置目录</a></li>
+<li><a href="tool-catalog.html">工具 Schema 目录</a></li>
+<li><a href="tool-execution-pipeline.html">工具执行流水线</a></li>
+<li><a href="module-graph.html">共享实例依赖关系图</a></li>
+<li><a href="persistence-catalog.html">会话持久化事件目录</a></li>
+<li><a href="development.html">开发指南</a></li>
+<li><a href="capability-seams.html">能力 Seams 与核心服务</a></li>
+<li><a href="experimental-persistence-catalog.html">实验性插件记录目录</a></li>
+<li><a href="event-producer-consumer.html">事件生产方与消费方矩阵</a></li>
+<li><a href="glossary.html">术语表</a></li>
+<li><a href="AGENTS.html">文档编写规范</a></li>
+<li><a href="graph-atlas.html">文档图索引</a></li>
+<li><a href="agent-lifecycle.html">Agent 轮次与步骤生命周期</a></li>
+<li><a href="api-gateway.html">API Gateway</a></li>
+<li><a href="cordis-primer.html">Cordis 入门</a></li>
+<li><a href="deepseek-llm-api-wire-extensions.html">DeepSeek 官方 LLM API 协议扩展</a></li>
+<li><a href="architecture.html">DeepSeek Harness 架构</a></li>
+<li><a href="cli-help.html">dsh 命令行帮助</a></li>
+<li><a href="ui-radius.html">DSH 统一圆角规范</a></li>
+<li><a href="session-format-status.html">Session 格式版本与发布状态</a></li>
+<li><a href="ui-design-review-cases.html">UI 设计原则与审查案例</a></li>
+<li><a href="rescope.html">Vendored 包改名</a></li>
+<li><a href="web-styling.html">Web UI 样式参考</a></li></ul></section>
+<section class="category" id="category-2"><h3>开发操作手册</h3><ul>
+<li><a href="cookbook/adding-a-tool.html">工具编写参考</a></li>
+<li><a href="cookbook/extension-cookbook.html">实操手册：扩展插件形态</a></li>
+<li><a href="cookbook/reviewing-persistence-type-changes.html">实操手册：审阅持久化类型变更</a></li>
+<li><a href="cookbook/adding-an-llm-adapter.html">实操手册：添加 LLM（大语言模型）适配器</a></li>
+<li><a href="cookbook/adding-a-session-format-version.html">实操手册：添加 Session 日志格式版本</a></li>
+<li><a href="cookbook/adding-a-package.html">实操手册：添加 workspace 包</a></li>
+<li><a href="cookbook/adding-a-vendored-package.html">实操手册：添加一个 vendored 包</a></li>
+<li><a href="cookbook/adding-a-remote-api.html">实操手册：新增一个 Remote API</a></li>
+<li><a href="cookbook/contributing-system-messages.html">实践指南：贡献系统消息</a></li>
+<li><a href="cookbook/adding-a-settings-card.html">实践指南：即时配置表单</a></li>
+<li><a href="cookbook/maintaining-dsh-code-review.html">维护 dsh-code-review skill</a></li>
+<li><a href="cookbook/responding-to-pr-review-on-a-stack.html">在堆叠 PR 链中回应评审意见</a></li>
+<li><a href="cookbook/adding-a-plugin-preview.html">Cookbook: 添加插件功能配图</a></li>
+<li><a href="cookbook/reviewing-ui-design.html">Cookbook：审查 UI 设计</a></li></ul></section>
+<section class="category" id="category-3"><h3>Cordis 教程</h3><ul>
+<li><a href="cordis-tutorial/01-first-plugin.html">1. 编写第一个插件</a></li>
+<li><a href="cordis-tutorial/02-lifecycle-and-effects.html">2. 生命周期与 effect</a></li>
+<li><a href="cordis-tutorial/03-services.html">3. 服务</a></li>
+<li><a href="cordis-tutorial/04-events.html">4. 事件</a></li>
+<li><a href="cordis-tutorial/05-config.html">5. 配置</a></li>
+<li><a href="cordis-tutorial/06-composition-and-hmr.html">6. 组合与 HMR（热模块替换）</a></li>
+<li><a href="cordis-tutorial/07-into-the-harness.html">7. 进入 harness</a></li>
+<li><a href="cordis-tutorial/index.html">Cordis 教程</a></li></ul></section>
+<section class="category" id="category-4"><h3>Cordis 接口参考</h3><ul>
+<li><a href="cordis-api/context.html">上下文</a></li>
+<li><a href="cordis-api/events.html">事件</a></li>
+<li><a href="cordis-api/registry.html">注册表</a></li>
+<li><a href="cordis-api/inherited.html">Cordis 继承接口</a></li>
+<li><a href="cordis-api/fiber.html">Fiber</a></li>
+<li><a href="cordis-api/service.html">Service</a></li></ul></section>
+<section class="category" id="category-5"><h3>子系统参考</h3><ul>
+<li><a href="subsystems/settings.html">插件配置表单</a></li>
+<li><a href="subsystems/deliverables.html">产出物</a></li>
+<li><a href="subsystems/product-telemetry.html">产品埋点</a></li>
+<li><a href="subsystems/terminal.html">持久 PTY 会话</a></li>
+<li><a href="subsystems/attachment.html">持久附件</a></li>
+<li><a href="subsystems/storage.html">存储</a></li>
+<li><a href="subsystems/tools.html">工具</a></li>
+<li><a href="subsystems/workflow.html">工作流</a></li>
+<li><a href="subsystems/working-directory.html">工作目录</a></li>
+<li><a href="subsystems/workspace.html">工作区</a></li>
+<li><a href="subsystems/core.html">核心</a></li>
+<li><a href="subsystems/jobs.html">后台任务运行时</a></li>
+<li><a href="subsystems/session.html">会话</a></li>
+<li><a href="subsystems/session-title.html">会话标题</a></li>
+<li><a href="subsystems/session-query.html">会话查询</a></li>
+<li><a href="subsystems/persistence.html">会话持久化</a></li>
+<li><a href="subsystems/session-projection.html">会话投影</a></li>
+<li><a href="subsystems/session-reference.html">会话引用</a></li>
+<li><a href="subsystems/plan.html">计划模式</a></li>
+<li><a href="subsystems/computer-use.html">计算机操作</a></li>
+<li><a href="subsystems/sandbox.html">进程沙箱</a></li>
+<li><a href="subsystems/client-resources.html">客户端资源</a></li>
+<li><a href="subsystems/extensions.html">扩展</a></li>
+<li><a href="subsystems/browser-use.html">浏览器操作</a></li>
+<li><a href="subsystems/permission-presets.html">权限预设</a></li>
+<li><a href="subsystems/schedule.html">宿主级 Schedule</a></li>
+<li><a href="subsystems/goal.html">同会话目标</a></li>
+<li><a href="subsystems/translation.html">文本翻译</a></li>
+<li><a href="subsystems/filesystem.html">文件系统</a></li>
+<li><a href="subsystems/system-prompt.html">系统提示词组装</a></li>
+<li><a href="subsystems/feedback.html">消息反馈</a></li>
+<li><a href="subsystems/compaction.html">压缩（compaction）</a></li>
+<li><a href="subsystems/session-telemetry.html">遥测（telemetry）</a></li>
+<li><a href="subsystems/user-questions.html">用户交互</a></li>
+<li><a href="subsystems/commands.html">用户命令</a></li>
+<li><a href="subsystems/credentials.html">用户凭据</a></li>
+<li><a href="subsystems/approval.html">用户审批</a></li>
+<li><a href="subsystems/sidebar-right.html">右侧 Sidebar</a></li>
+<li><a href="subsystems/voice-input.html">语音输入</a></li>
+<li><a href="subsystems/subagent.html">子代理</a></li>
+<li><a href="subsystems/subprocess.html">子进程</a></li>
+<li><a href="subsystems/README.html">子系统</a></li>
+<li><a href="subsystems/scope.html">作用域注册</a></li>
+<li><a href="subsystems/agent-team.html">Agent Teams</a></li>
+<li><a href="subsystems/claude-code-mods.html">Claude Code 模组：兼容性</a></li>
+<li><a href="subsystems/client-modules.html">Client 模块</a></li>
+<li><a href="subsystems/conversation.html">Conversation 组装</a></li>
+<li><a href="subsystems/account.html">DeepSeek 账号</a></li>
+<li><a href="subsystems/forge.html">Forges</a></li>
+<li><a href="subsystems/worktrees.html">Git 工作树</a></li>
+<li><a href="subsystems/web-server.html">HTTP 服务器</a></li>
+<li><a href="subsystems/liveshare.html">LiveShare</a></li>
+<li><a href="subsystems/llm-streaming.html">LLM（大语言模型）流式输出</a></li>
+<li><a href="subsystems/lsp.html">LSP 导航</a></li>
+<li><a href="subsystems/mcp.html">MCP</a></li>
+<li><a href="subsystems/office-kit.html">Office Kit</a></li>
+<li><a href="subsystems/otel.html">OTel 上报</a></li>
+<li><a href="subsystems/boot.html">Profile 管理</a></li>
+<li><a href="subsystems/ptc-runtime.html">PTC 运行时</a></li>
+<li><a href="subsystems/shell.html">Shell 执行器</a></li>
+<li><a href="subsystems/skills.html">Skills</a></li>
+<li><a href="subsystems/spill.html">spill 存储</a></li>
+<li><a href="subsystems/ssh.html">SSH</a></li>
+<li><a href="subsystems/todo.html">Todo</a></li>
+<li><a href="subsystems/token-meter.html">Token 计量</a></li>
+<li><a href="subsystems/typert.html">Typert 远程调用</a></li>
+<li><a href="subsystems/web.html">Web 访问</a></li>
+<li><a href="subsystems/web-client.html">Web Client 架构</a></li>
+<li><a href="subsystems/slots.html">Web Client Slots</a></li>
+<li><a href="subsystems/webhook.html">Webhook 运行时</a></li></ul></section>
+<section class="category" id="category-6"><h3>核心开发规范</h3><ul>
+<li><a href="core-guidelines/backend.html">B：后端</a></li>
+<li><a href="core-guidelines/data-exchange.html">D：数据交换</a></li>
+<li><a href="core-guidelines/README.html">DSH 核心准则</a></li>
+<li><a href="core-guidelines/frontend.html">F：前端</a></li>
+<li><a href="core-guidelines/general.html">G：通用</a></li></ul></section>
+<section class="category" id="category-7"><h3>防御性编程与审查</h3><ul>
+<li><a href="defensive-patterns/package-surface.html">包面规则</a></li>
+<li><a href="defensive-patterns/general.html">防御性模式</a></li>
+<li><a href="defensive-patterns/README.html">防御性模式</a></li>
+<li><a href="defensive-patterns/conversation-and-session.html">会话与 Session 规则</a></li>
+<li><a href="defensive-patterns/client-components.html">客户端组件规则</a></li>
+<li><a href="defensive-patterns/remote-and-api.html">远程与 API 规则</a></li></ul></section>
+<section class="category" id="category-8"><h3>使用指南与插件开发</h3><ul>
+<li><a href="user/develop/basic/config.html">插件配置</a></li>
+<li><a href="user/guide/plugin-market.html">插件索引</a></li>
+<li><a href="user/develop/framework/index.html">插件与生命周期</a></li>
+<li><a href="user/develop/basic/publish.html">打包与安装插件</a></li>
+<li><a href="user/develop/basic/index.html">第一个插件</a></li>
+<li><a href="user/develop/framework/service.html">服务与依赖</a></li>
+<li><a href="user/develop/basic/tool.html">开发一个工具</a></li>
+<li><a href="user/guide/mcp-memory.html">连接第三方记忆 MCP 服务</a></li>
+<li><a href="user/develop/practice/index.html">能力的三种角色设计</a></li>
+<li><a href="user/guide/providers.html">配置模型</a></li>
+<li><a href="user/guide/index.html">使用 Web UI</a></li>
+<li><a href="user/develop/framework/events.html">事件系统</a></li>
+<li><a href="user/guide/github-review.html">通过 GitHub Webhook 创建评审会话</a></li>
+<li><a href="user/develop/practice/dynamic-cordis.html">通过提示词配置持久化插件</a></li>
+<li><a href="user/session-control.html">向另一个 Session 发送消息</a></li>
+<li><a href="user/guide/desktop-uninstall-cleanup.html">卸载 DSH 桌面端</a></li>
+<li><a href="user/guide/public-deployments.html">在反向代理之后发布 Web UI</a></li>
+<li><a href="user/guide/network-proxy.html">在网络代理后面运行 DSH</a></li>
+<li><a href="user/index.html">DeepSeek Harness</a></li>
+<li><a href="user/develop/practice/llm-adapter.html">LLM 适配器</a></li>
+<li><a href="user/guide/python-sdk.html">Python SDK 入门</a></li>
+<li><a href="user/guide/schedule.html">Schedule 提醒</a></li></ul></section>
+<section class="category" id="category-9"><h3>持久化格式与变更记录</h3><ul>
+<li><a href="persistence-changes/releases/README.html">DSH 预发行版本的持久化变化</a></li>
+<li><a href="persistence-changes/releases/dsh-v0.1.5-rc.2.html">持久化版本回溯: dsh-v0.1.5-rc.2</a></li>
+<li><a href="persistence-changes/releases/dsh-v0.1.5-rc.1.html">持久化版本回溯: dsh-v0.1.5-rc.1</a></li>
+<li><a href="persistence-changes/releases/dsh-v0.1.5-alpha.2.html">持久化版本回溯: dsh-v0.1.5-alpha.2</a></li>
+<li><a href="persistence-changes/releases/dsh-v0.1.5-alpha.1.html">持久化版本回溯: dsh-v0.1.5-alpha.1</a></li>
+<li><a href="persistence-changes/releases/dsh-v0.1.3-alpha.2.html">持久化版本回溯: dsh-v0.1.3-alpha.2</a></li>
+<li><a href="persistence-changes/releases/dsh-v0.1.3-alpha.1.html">持久化版本回溯: dsh-v0.1.3-alpha.1</a></li>
+<li><a href="persistence-changes/releases/dsh-v0.1.2-rc.1.html">持久化版本回溯: dsh-v0.1.2-rc.1</a></li>
+<li><a href="persistence-changes/releases/dsh-v0.1.2-alpha.5.html">持久化版本回溯: dsh-v0.1.2-alpha.5</a></li>
+<li><a href="persistence-changes/releases/dsh-v0.1.2-alpha.4.html">持久化版本回溯: dsh-v0.1.2-alpha.4</a></li>
+<li><a href="persistence-changes/releases/dsh-v0.1.2-alpha.3.html">持久化版本回溯: dsh-v0.1.2-alpha.3</a></li>
+<li><a href="persistence-changes/releases/dsh-v0.1.2-alpha.2.html">持久化版本回溯: dsh-v0.1.2-alpha.2</a></li>
+<li><a href="persistence-changes/releases/dsh-v0.1.2-alpha.1.html">持久化版本回溯: dsh-v0.1.2-alpha.1</a></li>
+<li><a href="persistence-changes/releases/dsh-v0.1.1-rc.2.html">持久化版本回溯: dsh-v0.1.1-rc.2</a></li>
+<li><a href="persistence-changes/releases/dsh-v0.1.1-rc.1.html">持久化版本回溯: dsh-v0.1.1-rc.1</a></li>
+<li><a href="persistence-changes/releases/dsh-v0.1.0-rc.8.html">持久化版本回溯: dsh-v0.1.0-rc.8</a></li>
+<li><a href="persistence-changes/releases/dsh-v0.1.0-rc.7.html">持久化版本回溯: dsh-v0.1.0-rc.7</a></li>
+<li><a href="persistence-changes/releases/dsh-v0.1.0-rc.6.html">持久化版本回溯: dsh-v0.1.0-rc.6</a></li>
+<li><a href="persistence-changes/releases/dsh-v0.1.0-rc.5.html">持久化版本回溯: dsh-v0.1.0-rc.5</a></li>
+<li><a href="persistence-changes/releases/dsh-v0.1.0-rc.3.html">持久化版本回溯: dsh-v0.1.0-rc.3</a></li>
+<li><a href="persistence-changes/releases/dsh-v0.1.0-rc.2.html">持久化版本回溯: dsh-v0.1.0-rc.2</a></li>
+<li><a href="persistence-changes/releases/dsh-v0.1.0-rc.1.html">持久化版本回溯: dsh-v0.1.0-rc.1</a></li>
+<li><a href="persistence-changes/releases/dsh-v0.0.1-rc.5.html">持久化版本回溯: dsh-v0.0.1-rc.5</a></li>
+<li><a href="persistence-changes/releases/dsh-v0.0.1-rc.4.html">持久化版本回溯: dsh-v0.0.1-rc.4</a></li>
+<li><a href="persistence-changes/releases/dsh-v0.0.1-rc.3.html">持久化版本回溯: dsh-v0.0.1-rc.3</a></li>
+<li><a href="persistence-changes/releases/dsh-v0.0.1-rc.2.html">持久化版本回溯: dsh-v0.0.1-rc.2</a></li>
+<li><a href="persistence-changes/releases/dsh-v0.0.1-rc.1.html">持久化版本回溯: dsh-v0.0.1-rc.1</a></li>
+<li><a href="persistence-changes/README.html">持久化类型变更记录</a></li>
+<li><a href="persistence-changes/historical-formats/v3.html">Session V3 持久化格式</a></li>
+<li><a href="persistence-changes/historical-formats/v2.html">Session V2 持久化格式</a></li>
+<li><a href="persistence-changes/historical-formats/v1.html">Session V1 持久化格式</a></li>
+<li><a href="persistence-changes/historical-formats/v0.html">Session V0 持久化格式</a></li>
+<li><a href="persistence-changes/historical-formats/README.html">Session 持久化格式</a></li>
+<li><a href="persistence-changes/2026-11-19-cua-input-notices.html">2026-11-19-cua-input-notices</a></li>
+<li><a href="persistence-changes/2026-11-18-cua-activity-context.html">2026-11-18-cua-activity-context</a></li>
+<li><a href="persistence-changes/2026-11-17-action-card-decision-event.html">2026-11-17-action-card-decision-event</a></li>
+<li><a href="persistence-changes/2026-11-13-workspace-root-change.html">2026-11-13-workspace-root-change</a></li>
+<li><a href="persistence-changes/2026-11-09-sdk-prompt-time-zone.html">2026-11-09-sdk-prompt-time-zone</a></li>
+<li><a href="persistence-changes/2026-11-05-timeline-priority-notice.html">2026-11-05-timeline-priority-notice</a></li>
+<li><a href="persistence-changes/2026-11-02-team-task-owner-names.html">2026-11-02-team-task-owner-names</a></li>
+<li><a href="persistence-changes/2026-11-02-subagent-catalog-names.html">2026-11-02-subagent-catalog-names</a></li>
+<li><a href="persistence-changes/2026-10-27-subagent-settlement-attribution.html">2026-10-27-subagent-settlement-attribution</a></li>
+<li><a href="persistence-changes/2026-10-27-retry-control-input.html">2026-10-27-retry-control-input</a></li>
+<li><a href="persistence-changes/2026-10-25-skill-catalog-incomplete.html">2026-10-25-skill-catalog-incomplete</a></li>
+<li><a href="persistence-changes/2026-10-22-action-card-status.html">2026-10-22-action-card-status</a></li>
+<li><a href="persistence-changes/2026-10-21-system-section-admissions.html">2026-10-21-system-section-admissions</a></li>
+<li><a href="persistence-changes/2026-10-19-session-team-mode.html">2026-10-19-session-team-mode</a></li>
+<li><a href="persistence-changes/2026-10-13-user-rpc-principal.html">2026-10-13-user-rpc-principal</a></li>
+<li><a href="persistence-changes/2026-10-13-liveshare-share-viewer-principal.html">2026-10-13-liveshare-share-viewer-principal</a></li>
+<li><a href="persistence-changes/2026-10-13-deepseek-search-thinking.html">2026-10-13-deepseek-search-thinking</a></li>
+<li><a href="persistence-changes/2026-10-07-title-reasoning-effort.html">2026-10-07-title-reasoning-effort</a></li>
+<li><a href="persistence-changes/2026-10-05-working-directory-attribution.html">2026-10-05-working-directory-attribution</a></li>
+<li><a href="persistence-changes/2026-10-05-ptc-operation-metadata.html">2026-10-05-ptc-operation-metadata</a></li>
+<li><a href="persistence-changes/2026-09-30-job-session-lifecycle.html">2026-09-30-job-session-lifecycle</a></li>
+<li><a href="persistence-changes/2026-09-21-user-question-reply.html">2026-09-21-user-question-reply</a></li>
+<li><a href="persistence-changes/2026-09-20-unknown-child-catalog.html">2026-09-20-unknown-child-catalog</a></li>
+<li><a href="persistence-changes/2026-09-19-external-subagent-catalog.html">2026-09-19-external-subagent-catalog</a></li>
+<li><a href="persistence-changes/2026-09-18-schedule-optional-title.html">2026-09-18-schedule-optional-title</a></li>
+<li><a href="persistence-changes/2026-09-16-session-format-v4.html">2026-09-16-session-format-v4</a></li>
+<li><a href="persistence-changes/2026-09-14-workspace-changes-event.html">2026-09-14-workspace-changes-event</a></li>
+<li><a href="persistence-changes/2026-09-14-image-offload.html">2026-09-14-image-offload</a></li>
+<li><a href="persistence-changes/2026-09-13-working-directory.html">2026-09-13-working-directory</a></li>
+<li><a href="persistence-changes/2026-09-12-auto-review-error-metadata.html">2026-09-12-auto-review-error-metadata</a></li>
+<li><a href="persistence-changes/2026-09-11-initial.html">初始持久化类型基线</a></li></ul></section>
+<section class="category" id="category-10"><h3>版本升级指南</h3><ul>
+<li><a href="upgrade-guide/v0.2.3-alpha.1/node-24-22-3/guide.html">必须使用 Node.js 24.22.3 或 26.13.1 <span class="version">v0.2.3-alpha.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.5/system-prompt-integrations/guide.html">系统章节与自定义集成 <span class="version">v0.2.2-rc.5</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.5/session-query-inspect-session-removed/guide.html">移除 ctx.sessionQuery.inspectSession <span class="version">v0.2.2-rc.5</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.5/sdk-prompt-time-zone/guide.html">SDK prompt 默认上报进程时区 <span class="version">v0.2.2-rc.5</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.5/ptc-default-scoped-repl/guide.html">Node PTC 默认运行 scoped REPL <span class="version">v0.2.2-rc.5</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.5/pi-image-resize-defaults/guide.html">请求图片的字节限制 <span class="version">v0.2.2-rc.5</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.5/personalized-recommendations-bundle-retired/guide.html">“个性化推荐” bundle 已移除 <span class="version">v0.2.2-rc.5</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.5/office-single-skill/guide.html">单个内置 office 技能取代各 Office 格式技能 <span class="version">v0.2.2-rc.5</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.5/list-agents-capacity/guide.html">通过 agents 读取 list_agents 成员 <span class="version">v0.2.2-rc.5</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.5/independent-action-cards/guide.html">Action 卡片在后续轮次仍可操作 <span class="version">v0.2.2-rc.5</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.5/cua-system-input/guide.html">CUA 系统输入 <span class="version">v0.2.2-rc.5</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.5/cua-held-inputs/guide.html">CUA 在程序结束后报告持有输入 <span class="version">v0.2.2-rc.5</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.5/cua-activity-helper/guide.html">更新指定路径的 macOS helper <span class="version">v0.2.2-rc.5</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.5/compaction-summary-preview/guide.html">压缩摘要预览 <span class="version">v0.2.2-rc.5</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.5/archive-worktrees-without-sandbox-policy/guide.html">归档清理不再参考创建者的沙箱策略 <span class="version">v0.2.2-rc.5</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.4/workspace-write-boundary-follows-root/guide.html">workspace-write 边界跟随 Session 的工作目录 <span class="version">v0.2.2-rc.4</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.4/web-search-deepseek-model-default/guide.html">DeepSeek 模型上的搜索默认使用旧版 Messages 搜索 <span class="version">v0.2.2-rc.4</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.4/forge-rate-limited-failure/guide.html">ForgeFailure.code 新增 rate-limited <span class="version">v0.2.2-rc.4</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.3/working-directory-tool-removed/guide.html">working_directory 工具与子代理的 cwd 参数被移除 <span class="version">v0.2.2-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.3/upstream-skills-base-row/guide.html">上游技能基础行 <span class="version">v0.2.2-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.3/subagent-model-selection-live-setting/guide.html">从当前设置读取 subagent 模型选择 <span class="version">v0.2.2-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.3/subagent-initial-task-source/guide.html">子 agent 初始任务改为 agent 消息 <span class="version">v0.2.2-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.3/settings-section-plugins-page/guide.html">删除内置插件分区 <span class="version">v0.2.2-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.3/session-retain-conversation-facet/guide.html">渲染 Session 时请求 conversation 子要素 <span class="version">v0.2.2-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.3/session-panel-entries/guide.html">会话标题栏入口移入会话面板 <span class="version">v0.2.2-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.3/session-fork-source/guide.html">fork 创建接收父来源 <span class="version">v0.2.2-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.3/ptc-tool-result-inspection/guide.html">PTC 工具结果展示与 bootstrap 协议 5 <span class="version">v0.2.2-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.3/ptc-output-limit/guide.html">PTC 输出截断 <span class="version">v0.2.2-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.3/ptc-mcp-image-values/guide.html">已接受的 MCP 图片块成为 PTC Image 值 <span class="version">v0.2.2-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.3/profile-context-overlay-paths/guide.html">从文件读取命令行 overlay <span class="version">v0.2.2-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.3/forge-provider-hosts/guide.html">Forge 提供方声明主机、名称、登录方式与评审结论 <span class="version">v0.2.2-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.3/forge-command-rules/guide.html">Forge 提供方注册绑定变更请求的命令 <span class="version">v0.2.2-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.3/deepseek-request-auth/guide.html">DeepSeek 消费方通过 ctx.deepseekAuth 鉴权 <span class="version">v0.2.2-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.3/deepseek-refusal-code/guide.html">DeepSeek 内容拒答错误码 <span class="version">v0.2.2-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.3/deepseek-file-policy/guide.html">为 DeepSeekFileStore 解析文件上传策略 <span class="version">v0.2.2-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.3/create-worktree-tool-merged/guide.html">enter_worktree 取代 create_worktree <span class="version">v0.2.2-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.3/cordis-loader-entry-validation/guide.html">Loader 校验条目选项，Include 按 YAML 1.2 解析 <span class="version">v0.2.2-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.3/cordis-inspect-tool/guide.html">使用单个 Cordis 检查工具 <span class="version">v0.2.2-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.3/client-hmr-plugin-events-stream/guide.html">插件事件流与浏览器同步配置 <span class="version">v0.2.2-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.3/action-card-blocks/guide.html">操作卡片改由回答里的代码块提出 <span class="version">v0.2.2-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.2/shell-fs-tool-error-codes/guide.html">Shell 与 read_image 的失败改用统一的错误 code <span class="version">v0.2.2-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.2/shared-search-filter/guide.html">共享搜索过滤器取代 rankByName 和 searchMode <span class="version">v0.2.2-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.2/session-status-package/guide.html">会话状态移到 @deepseek-ai/dsh-client-ui-session-status，完成提醒改由宿主阅读记录提供 <span class="version">v0.2.2-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.2/python-ptc-removal/guide.html">移除 Python PTC <span class="version">v0.2.2-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.2/package-export-cleanup/guide.html">更新已移除的包子路径导入 <span class="version">v0.2.2-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.2/experimental-tool-error-codes/guide.html">Experimental 插件的失败带上错误 code <span class="version">v0.2.2-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.2/deepseek-files-timeout/guide.html">DeepSeek 图片上传时限 <span class="version">v0.2.2-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.2/cua-partial-observations/guide.html">macOS CUA 隔离不可用的 AX 分支 <span class="version">v0.2.2-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.2/cua-macos-provider/guide.html">macOS Computer Use 提供方名称 <span class="version">v0.2.2-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.2/cua-agents-without-preset/guide.html">CUA 为未组合 preset 的 Agent 提供 cua_run_code <span class="version">v0.2.2-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.2/cordis-root-and-intercept-metadata/guide.html">ctx[Context.root] 取代 ctx.root，服务拦截元数据 API 重命名 <span class="version">v0.2.2-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.2/connection-page-peer/guide.html">Token Provider 与路由准入迁移 <span class="version">v0.2.2-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.2/client-module-metadata/guide.html">Client 模块元信息 <span class="version">v0.2.2-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.1/window-drag-regions/guide.html">自定义 Client 浮层显式声明窗口区域 <span class="version">v0.2.2-rc.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.1/web-search-billing/guide.html">DeepSeek 网页搜索与获取按计费方式选择凭据 <span class="version">v0.2.2-rc.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.1/web-fetch-transport-error-codes/guide.html">本地 HTTP 抓取的传输故障使用分类代码 <span class="version">v0.2.2-rc.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.1/terminal-bundle-sidebar-backend/guide.html">持久终端改为在 Web 侧栏打开 <span class="version">v0.2.2-rc.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.1/terminal-backend-cleanup-error/guide.html">TerminalBackendCleanupError 改为继承 TerminalError <span class="version">v0.2.2-rc.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.1/subagent-interrupt-default/guide.html">内置配置关闭 agent 中断 <span class="version">v0.2.2-rc.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.1/session-append-overloads/guide.html">更新 Session.append 的替代实现 <span class="version">v0.2.2-rc.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.1/runtime-context-reminders/guide.html">运行时上下文提醒记录 <span class="version">v0.2.2-rc.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.1/ptc-scoped-repl-default/guide.html">保留状态的 Node PTC 默认使用 scoped REPL <span class="version">v0.2.2-rc.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.1/ptc-inspect-output/guide.html">TypeScript PTC 程序的显式输出 <span class="version">v0.2.2-rc.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.1/ptc-bootstrap-protocol/guide.html">Node PTC bootstrap 协议版本 3 与 scoped-repl 格式 <span class="version">v0.2.2-rc.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.1/plugin-update-method/guide.html">BundleInfo.update 取代 BundleInfo.updatable <span class="version">v0.2.2-rc.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.1/package-export-cleanup/guide.html">替换内部插件根导入 <span class="version">v0.2.2-rc.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.1/forge-review-reads/guide.html">Forge 失败代码报告不支持的读取 <span class="version">v0.2.2-rc.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.1/forge-pinned-diff/guide.html">Forge diff 读取指定的 head 提交 <span class="version">v0.2.2-rc.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.1/forge-change-request-overview/guide.html">Forge 快照携带变更请求概览，操作报告结果不明 <span class="version">v0.2.2-rc.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.1/dsh-doc-skill/guide.html">dsh-doc 取代创造模式的 skill <span class="version">v0.2.2-rc.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.1/cua-native-platform/guide.html">原生 CUA 应用和窗口 API <span class="version">v0.2.2-rc.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.1/cua-hover-ax-only/guide.html">macOS 悬停默认保留系统光标位置 <span class="version">v0.2.2-rc.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.1/cua-ax-read-limits/guide.html">macOS AX 树读取范围 <span class="version">v0.2.2-rc.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.1/attachment-error-codes/guide.html">附件失败保留其错误码 <span class="version">v0.2.2-rc.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.1/archive-worktrees/guide.html">归档时清理工作树 <span class="version">v0.2.2-rc.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.1/account-remote-provider/guide.html">账号服务与 Remote 导入 <span class="version">v0.2.2-rc.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-rc.1/account-notification-fields/guide.html">更新账号通知使用方 <span class="version">v0.2.2-rc.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.3/subagent-names/guide.html">Subagent 工具按名称寻址 agent <span class="version">v0.2.2-alpha.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.3/office-skill-resources/guide.html">Office 技能从包内 assets 加载 <span class="version">v0.2.2-alpha.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.3/office-operation-tools/guide.html">Office 操作技能由 Office 工具取代 <span class="version">v0.2.2-alpha.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.3/office-kit-package/guide.html">@deepseek-ai/dsh-office-kit 取代 @deepseek-ai/dsh-office-to-pdf <span class="version">v0.2.2-alpha.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.3/chat-process-activity-context/guide.html">Chat ProcessActivity 新增 context <span class="version">v0.2.2-alpha.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.2/web-search-default-provider/guide.html">Search 默认使用 DeepSeek Search API；Exa 与 Perplexity 已移除 <span class="version">v0.2.2-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.2/web-search-credential-modes/guide.html">DeepSeek 网页搜索与获取跟随 DeepSeek 模型路由 <span class="version">v0.2.2-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.2/subagent-explicit-reasoning/guide.html">subagent 推理强度覆盖要求显式路由 <span class="version">v0.2.2-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.2/session-header-menu/guide.html">会话头部菜单与导出弹窗 <span class="version">v0.2.2-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.2/sdk-run-commands/guide.html">SDK run 接受原生命令 <span class="version">v0.2.2-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.2/schedule-remote-host-tasks/guide.html">Schedule 使用统一的宿主管理 API <span class="version">v0.2.2-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.2/schedule-agent-tools/guide.html">Schedule 工具按 RRULE 与目标管理宿主的全部任务 <span class="version">v0.2.2-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.2/retained-ptc-timeout/guide.html">保留状态的 PTC 超时恢复 <span class="version">v0.2.2-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.2/projection-snapshot-scope/guide.html">投影 snapshot 的计算范围 <span class="version">v0.2.2-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.2/projection-released-checkpoint/guide.html">已释放的投影单元保留在检查点中 <span class="version">v0.2.2-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.2/projection-event-frames/guide.html">Projection 帧列出一个事件改变的全部 key <span class="version">v0.2.2-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.2/pi-ai-request-image-count/guide.html">pi-ai 请求图片数量 <span class="version">v0.2.2-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.2/llm-request-purpose-declarations/guide.html">声明辅助 LLM 请求用途 <span class="version">v0.2.2-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.2/llm-error-builtin-codes/guide.html">new LlmError 只接受内置失败 code <span class="version">v0.2.2-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.2/fs-observation-policy-default-off/guide.html">文件系统修改默认不再要求先读 <span class="version">v0.2.2-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.2/forge-worktree-entry/guide.html">变更请求与工作树使用同一个插件入口 <span class="version">v0.2.2-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.2/forge-git-permissions/guide.html">Forge Git 查询权限与内容转换 <span class="version">v0.2.2-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.2/desktop-stable-channel/guide.html">桌面正式渠道名称 <span class="version">v0.2.2-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.2/cua-source-dev-helper/guide.html">源码构建的 Computer Use helper 身份 <span class="version">v0.2.2-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.2/css-anchored-menus/guide.html">CSS 锚定菜单 <span class="version">v0.2.2-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.2/cordis-loader-entry-trees/guide.html">Loader 条目树变更报告与 Include 持久化 <span class="version">v0.2.2-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.2-alpha.2/context-menu-target/guide.html">右键菜单类型和图标 <span class="version">v0.2.2-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.4/sandbox-unsupported-policy-error/guide.html">移除 SandboxUnsupportedPolicyError 导入 <span class="version">v0.2.1-rc.4</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.4/reasoning-body-props/guide.html">推理 Body Slot 的文本字段 <span class="version">v0.2.1-rc.4</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.4/model-listing-refresh/guide.html">模型列表自动刷新 <span class="version">v0.2.1-rc.4</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.3/web-search-defaults/guide.html">Web 搜索默认值 <span class="version">v0.2.1-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.3/web-file-downloads/guide.html">Web 文件下载 <span class="version">v0.2.1-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.3/team-projection/guide.html">Team 投影保留任务与模式 <span class="version">v0.2.1-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.3/team-mode-menu/guide.html">从会话菜单选择 Team 模式 <span class="version">v0.2.1-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.3/subagent-runtime-ownership/guide.html">Subagent 运行时归属 <span class="version">v0.2.1-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.3/session-follow-activation/guide.html">跟随 Session 时显式请求激活 <span class="version">v0.2.1-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.3/ptc-caller-cancellation/guide.html">PTC 调用方取消使用标准工具错误码 <span class="version">v0.2.1-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.3/independent-session-forks/guide.html">普通 fork 是独立 Session <span class="version">v0.2.1-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.3/inbox-only-agent-wait/guide.html">Agent 等待需要收件箱输入 <span class="version">v0.2.1-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.3/generated-worktree-names/guide.html">更新依赖自动生成 worktree 名称的使用方 <span class="version">v0.2.1-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.3/cua-bundle-id-consent/guide.html">macOS Computer Use 应用身份 <span class="version">v0.2.1-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.3/computer-use-helper-permissions/guide.html">给 Computer Use helper 授权 <span class="version">v0.2.1-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.3/attachment-read-access/guide.html">图片读取请求需携带完整附件引用 <span class="version">v0.2.1-rc.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/webserver-index-peer/guide.html">WebServer 渲染 index 需要传入 Peer <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/web-fetch-private-destinations/guide.html">web_fetch 可以访问私有目标 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/tool-executor-plugins/guide.html">挂载工具执行器 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/subagent-user-controls/guide.html">子代理用户控制按目标 Session 寻址 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/subagent-service-methods/guide.html">子代理服务方法移除 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/subagent-activation-options/guide.html">子代理 activation 选项 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/session-team-mode/guide.html">按 Session 选择智能体团队 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/session-store-writes/guide.html">Store 接管的 Session 在发布后开放写入 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/session-projection-handles/guide.html">Session 投影注册句柄 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/sdk-minimal-checkpoints/guide.html">SDK-minimal 要求持久化检查点 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/sdk-desktop-context/guide.html">SDK 桌面工具与上下文 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/ptc-script-format/guide.html">处理 Script 程序与显式状态保留 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/pi-ai-protocol-replay/guide.html">pi-ai 1.3.0 协议与回放变更 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/pi-ai-model-catalog/guide.html">pi-ai 1.3.0 模型目录变更 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/pi-ai-default-capacities/guide.html">pi-ai 默认模型容量 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/persistent-terminal-controls/guide.html">通过 profile 配置管理持久终端 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/official-bundle-lists/guide.html">从 @deepseek-ai/dsh-official-bundles 导入组合包列表 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/node-24/guide.html">必须使用 Node.js 24 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/new-session-blank-reuse/guide.html">新会话回到其空白 Session <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/model-badge-package-removal/guide.html">ui-deepseek-model-label-1017 包已移除 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/headless-policy-composition/guide.html">替换 headless startup 时配置策略 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/file-drag-callbacks/guide.html">为图片视图提供文件准备回调 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/cua-relative-coordinates/guide.html">CUA 相对坐标使用 0～999 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/cua-preset-scope/guide.html">CUA 默认使用 PTC 会话作用域 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/cua-consent-storage/guide.html">Computer Use 授权存储 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/context-menu-services/guide.html">自定义 Client 组合中的右键菜单服务 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/conditional-tools/guide.html">通过步骤准入声明条件工具 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/built-in-japanese/guide.html">内置语言取代重复的语言包 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/auto-review-user-sources/guide.html">Auto review 识别 user-source 指令 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/auto-review-shutdown/guide.html">关闭后重新打开 Auto review Session <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/approval-projection-dependency/guide.html">审批服务要求 Projection 注册表 <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/agent-team-subagents/guide.html">Agent Teams 使用子代理和 Session id <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.2/agent-runtime-owner/guide.html">Agent 运行归属使用 ownerAgent <span class="version">v0.2.1-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.1/subagent-control-tools/guide.html">更新 subagent 模型选择与控制工具 <span class="version">v0.2.1-rc.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-rc.1/agent-instructions-chain-budgets/guide.html">按指令链设定 @deepseek-ai/dsh-agent-instructions 的 maxBytes <span class="version">v0.2.1-rc.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.4/session-model-selection/guide.html">Session 模型选择从下一个步骤开始生效 <span class="version">v0.2.1-alpha.4</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.4/model-switch-compaction/guide.html">模型切换检查目标上下文压力 <span class="version">v0.2.1-alpha.4</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.4/account-notification-fields/guide.html">更新账号通知使用方 <span class="version">v0.2.1-alpha.4</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.3/plugin-engines-dsh/guide.html">插件兼容性先读 engines.dsh <span class="version">v0.2.1-alpha.3</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.2/stored-credentials-precedence/guide.html">存储的密钥优先于导出的变量 <span class="version">v0.2.1-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.2/sdk-minimal-image-compaction/guide.html">SDK-minimal 图片读取与自动压缩 <span class="version">v0.2.1-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.2/plugin-manager-view-fields/guide.html">viewProfilePackage 接收它打印的字段 <span class="version">v0.2.1-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.2/plugin-install-over-installed/guide.html">启用 HMR 时拒绝在已安装的插件包上再次安装 <span class="version">v0.2.1-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.2/pi-ai-model-discovery/guide.html">pi-ai 路由缺少凭据时的模型可见性 <span class="version">v0.2.1-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.2/pi-ai-azure-provider/guide.html">Azure 提供方路由更名 <span class="version">v0.2.1-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.2/operator-connect/guide.html">为非页面客户端选择交互参与模式 <span class="version">v0.2.1-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.2/from-default-profile-replaces-target/guide.html">--from-default-profile 会替换已存在的 profile <span class="version">v0.2.1-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.2/desktop-font-size-shortcuts/guide.html">桌面端字号快捷键占用部分自定义组合键 <span class="version">v0.2.1-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.2/deepseek-account-model-catalog/guide.html">DeepSeek 账号模型改由账号的模型列表提供 <span class="version">v0.2.1-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.2/deepseek-account-identity-watch/guide.html">显式订阅账号身份变化 <span class="version">v0.2.1-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.2/cordis-timer-wrappers/guide.html">Timer 包装函数的返回类型与资源释放 <span class="version">v0.2.1-alpha.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.1/working-directory/guide.html">迁移工作目录配置与工具展示 <span class="version">v0.2.1-alpha.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.1/web-listener-trust-config/guide.html">Web 监听与信任配置迁移到 webStartup <span class="version">v0.2.1-alpha.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.1/tool-presentation-mode/guide.html">选择原生或 PTC 工具呈现方式 <span class="version">v0.2.1-alpha.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.1/terminal-command-labels/guide.html">终端命令标签 <span class="version">v0.2.1-alpha.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.1/team-direct-inbox/guide.html">Agent Teams 消息使用目标收件箱 <span class="version">v0.2.1-alpha.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.1/subagent-preset-composition/guide.html">通过 preset 配置子 Agent 组装 <span class="version">v0.2.1-alpha.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.1/subagent-activations/guide.html">将委派迁移到受管理的子 agent activation <span class="version">v0.2.1-alpha.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.1/ssh-helper-launch/guide.html">SSH helper 与 PTC 启动配置 <span class="version">v0.2.1-alpha.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.1/session-title-provider-strategy/guide.html">迁移会话标题提供方 <span class="version">v0.2.1-alpha.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.1/session-title-adapters/guide.html">准备自定义标题路由 <span class="version">v0.2.1-alpha.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.1/python-ptc-sandbox/guide.html">Python PTC 应用共享文件沙箱 <span class="version">v0.2.1-alpha.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.1/python-optional-resources/guide.html">显式下载可选 Python 运行时资源 <span class="version">v0.2.1-alpha.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.1/plugin-option-placement/guide.html">dsh plugin 选项位置 <span class="version">v0.2.1-alpha.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.1/new-session-generations/guide.html">通过新会话创建新的 Agent <span class="version">v0.2.1-alpha.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.1/native-subagent-bundle-tools/guide.html">原生子代理 bundle 包含全局工具 <span class="version">v0.2.1-alpha.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.1/mock-messages-events/guide.html">读取 Messages 模拟服务器的具名事件 <span class="version">v0.2.1-alpha.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.1/jsonl-persistence-plugin/guide.html">通过插件挂载 JSONL 持久化 <span class="version">v0.2.1-alpha.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.1/job-id-identity/guide.html">后台 job id 标识一次执行 <span class="version">v0.2.1-alpha.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.1/instruction-home-override/guide.html">指令加载只解析一个 harness home <span class="version">v0.2.1-alpha.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.1/experimental-package-composition/guide.html">可选能力的显式安装与组合 <span class="version">v0.2.1-alpha.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.1/desktop-test-auth-popup/guide.html">在本地开启测试更新策略鉴权弹窗 <span class="version">v0.2.1-alpha.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.1-alpha.1/deepseek-model-discovery/guide.html">DeepSeek API Key 模型可见性 <span class="version">v0.2.1-alpha.1</span></a></li>
+<li><a href="upgrade-guide/v0.2.0-rc.2/subpath-plugin-display-manifest/guide.html">子路径插件改读 &lt;子路径&gt;/icon，不再读 &lt;子路径&gt;/package.json <span class="version">v0.2.0-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.0-rc.2/schedule-bundle-retired/guide.html">“自动化任务” bundle 已移除 <span class="version">v0.2.0-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.0-rc.2/remove-runtime-invariants/guide.html">运行时不变式插件被移除 <span class="version">v0.2.0-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.0-rc.2/primary-runtime-python-aliases/guide.html">自定义 Python 运行时别名必须指向同目录解释器 <span class="version">v0.2.0-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.0-rc.2/bundled-python-tests/guide.html">NumPy 和 pandas 上游测试需要独立环境 <span class="version">v0.2.0-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.2.0-rc.2/account-sign-in-errors/guide.html">账号登录错误码 <span class="version">v0.2.0-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.1.7-rc.2/transcript-view-legacy-normal/guide.html">旧值 normal 的工作步骤展示改为“详细” <span class="version">v0.1.7-rc.2</span></a></li>
+<li><a href="upgrade-guide/v0.1.7-rc.2/schedule-optional-bundle/guide.html">Schedule 移入“自动化任务”可选 bundle <span class="version">v0.1.7-rc.2</span></a></li></ul></section>
+<section class="category" id="category-11"><h3>故障复盘</h3><ul>
+<li><a href="postmortem/README.html">事故复盘（postmortem）</a></li>
+<li><a href="postmortem/0002-js-expression-disabled-filesystem-tools.html">事故复盘（postmortem） 0002：文件系统快照工具被永久禁用</a></li>
+<li><a href="postmortem/0003-web-agent-gui-feedback-loop.html">事故复盘（postmortem） 0003：Web agent（智能体）验收了替代服务器，而非其当前 GUI</a></li>
+<li><a href="postmortem/0004-landlock-partial-notice-misclassified-child-failures.html">事故复盘（postmortem） 0004：Landlock 部分强制执行通知导致子进程失败被误归类</a></li>
+<li><a href="postmortem/0001-acp-default-export-drops-inject.html">事故复盘（postmortem）0001：ACP（Agent Client Protocol）服务器在连接时崩溃——export default 丢弃了插件的 inject</a></li></ul></section>
+<section class="category" id="category-12"><h3>文档与翻译维护</h3><ul>
+<li><a href="i18n/translation-rules.html">翻译规则</a></li>
+<li><a href="i18n/style-samples.html">翻译语体样例（style samples）</a></li>
+<li><a href="i18n/README.html">双语文档</a></li>
+<li><a href="i18n/translation-prompt.html">文档翻译模板说明</a></li>
+<li><a href="i18n/terminology.html">项目术语表</a></li></ul></section></section></main>
+</body>
+</html>

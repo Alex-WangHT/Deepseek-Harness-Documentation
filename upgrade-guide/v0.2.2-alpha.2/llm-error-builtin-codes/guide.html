@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>new LlmError 只接受内置失败 code · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="new-llmerror-只接受内置失败-code"><code>new LlmError</code> 只接受内置失败 code</h1>
+<h2 id="变更">变更</h2>
+<p>在 <code>@deepseek-ai/dsh-llm</code> 中，<code>LlmError</code> 构造函数的 <code>code</code> 参数原为 <code>string</code>，现为 <code>BuiltinLlmFailureCode</code>：<code>LLM_FAILURE_CODES</code> 的键或 <code>HTTP_&lt;status&gt;</code>。运行时行为和 <code>LlmFailure.code</code> 不变。用其他 code 构造 <code>LlmError</code> 的 TypeScript 代码（例如仓库外的提供方适配器或测试替身）将无法通过编译。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>把每个 <code>code</code> 不是内置值的 <code>new LlmError(message, code, options)</code> 改为 <code>LlmError.fromFailure({ message, code, ...facts }, { cause })</code>，其中 <code>facts</code> 包含需要的 <code>status</code>、<code>providerRetryAfterMs</code>、<code>requestId</code> 或 <code>offloadImages</code>。</li>
+<li>重新抛出从流中收到的失败时，使用 <code>LlmError.fromFailure(finish.failure)</code>，而不是把 <code>finish.failure.code</code> 传给构造函数。</li>
+<li>用 <code>tsc</code> 确认没有任何 <code>LlmError</code> 构造报告 code 不能赋值给 <code>BuiltinLlmFailureCode</code>。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

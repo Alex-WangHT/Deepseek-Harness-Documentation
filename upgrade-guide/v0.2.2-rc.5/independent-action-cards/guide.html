@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Action 卡片在后续轮次仍可操作 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="action-卡片在后续轮次仍可操作">Action 卡片在后续轮次仍可操作</h1>
+<h2 id="变更">变更</h2>
+<p>过去，新提案会把早先尚未开始的卡片标记为 <code>replaced</code>。重新打开会话后，这些卡片会再次提供操作。每张卡片都保留自己的决定记录，包括已忽略的提案和已开始的任务。每轮仍只接纳第一个合法的 <code>action-card</code> 代码块。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>打开一个在不同轮次收到过两张提案卡片的会话。Host 遇到版本 3 的检查点时会从会话日志重建 <code>actionCards</code> 投影，无需编辑会话文件。</li>
+<li>确认每张尚未操作的卡片都有相应的控件。对不再需要的提案选择<strong>暂不需要</strong>。</li>
+<li>如果插件读取 <code>ActionCardView.decisions</code>，请按提案的 <code>cardId</code> 读取决定。没有决定记录表示卡片尚未开始，可以删除对原有共享阶段 <code>replaced</code> 的处理。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

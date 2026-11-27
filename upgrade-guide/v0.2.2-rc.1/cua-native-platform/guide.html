@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>原生 CUA 应用和窗口 API · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="原生-cua-应用和窗口-api">原生 CUA 应用和窗口 API</h1>
+<h2 id="变更">变更</h2>
+<p>截图和指针输入要求显式选择窗口。App（<code>appHandle</code>）和 Window（<code>windowId</code>）对象共享所属应用句柄的最新辅助功能快照。窗口 ID 是不透明字符串，macOS 应用发现保留运行进程的 PID，权限诊断保留 <code>helper.pid</code> 和 <code>parent.pid</code>。Windows 权限诊断不提供 PID。</p>
+<p>提供方声明启动能力，并实现 <code>getGuidance(kind)</code>，不再传入 <code>guidance</code> 字符串。<code>raw</code> 选择原始 <code>cua</code> 工具的指引，<code>standalone</code> 选择 <code>cua_run_code</code> 的指引。原生 helper 返回运行时权限和会话锁定状态，Host 将其与启动能力合并到 <code>getCapabilities()</code> 中。供权限页面使用的响应带有 <code>darwin</code> 或 <code>windows</code> 平台标记。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>从 <code>app.getWindows()</code> 返回的列表选定目标，把原始字符串传给 <code>app.getWindow(windowId)</code>。曾以数字保存的窗口 ID 需要重新获取。在窗口上调用 <code>getScreenshot()</code>、<code>click()</code>、<code>scroll()</code> 和 <code>drag()</code>，将原有的 <code>hover</code> 调用改为 <code>window.mouseMove()</code>。在 macOS 上，<code>window.click(id)</code> 在元素中心发送鼠标事件。需要执行默认辅助功能动作时，改用 <code>invoke(id)</code>。需要打开控件菜单且控件声明了 <code>AXShowMenu</code> 时，调用 <code>performAction(id, "AXShowMenu")</code>。</li>
+<li>将 <code>getAXState()</code> 改为 <code>getAccessibilityTree()</code>，将 <code>getAXStateAndScreenshot()</code> 拆成读取树和截图两次调用。选择应用或窗口不读取 AX。使用元素 ID 前须显式调用 <code>getAccessibilityTree()</code>。在 TypeScript PTC 中，将返回值传给 <code>inspect</code> 即可展示这棵树。截图不要求 AX 读取成功。所有坐标输入（包括相对坐标）之前都须成功读取覆盖该窗口的 AX 或取得截图；绝对坐标要求截图。<a href="../cua-ax-read-limits/guide.html">读取上限的迁移说明</a>列出了 macOS 默认值和配置含义的变化。</li>
+<li>将数字元素索引改为从最新树中取得的字符串 ID。直接发送请求时使用 <code>elementId</code> 和 <code>snapshotId</code>。原先调用 <code>performSecondaryAction</code> 的地方，先用 <code>listActions(id)</code> 取得完整动作名，再调用 <code>performAction(id, exactName, argument?)</code>。要执行默认动作，可调用 <code>invoke(id)</code>。<code>setValue</code> 接受提供方支持的 JSON 值。 在 macOS 上，<code>performAction(id, 'AXRaise')</code> 只执行元素声明的抬起窗口动作。需要把应用切到前台时先调用 <code>app.activate()</code>。</li>
+<li>将 <code>pressKey('shift+Tab')</code> 之类的组合键写法改为 <code>pressKey('Tab', ['shift'])</code>。调用 <code>sendKeyEvent</code> 前检查 <code>(await cua.getCapabilities()).methods</code>。在 macOS 上，同一次 <code>run_code</code> 或 <code>cua_run_code</code> 中可调用此方法跨工具调用保持按键。如果需要一次重复按下，可在这次执行中对已按住的普通键再发一次 <code>down</code>。执行返回、异常退出或用户暂停时会释放仍按着的键。如果脚本用 <code>NATIVE_ERROR</code> 识别 macOS 上的未知键名，请改为处理 <code>INVALID_ARGUMENT</code>，并在重试前修正键名。</li>
+<li>从动作结果读取 <code>dispatched</code>，再观察应用确认效果。元素没有默认动作时，<code>invoke</code> 返回 <code>dispatched: false</code>。移除读取旧字段 <code>verified</code> 的代码，以及对已选对象和窗口记录中 <code>pid</code> 的读取。Windows 应用 ID 原样传递。需要选择某个 macOS 进程时，使用 <code>getApp(String(row.pid))</code>。读取权限状态时，将原先判断 <code>win32</code> 的代码改为判断 <code>windows</code>。</li>
+<li>自定义提供方将 <code>CuaBackend.description</code> 改为 <code>capabilities</code>，将 <code>guidance</code> 改为 <code>getGuidance(kind)</code>，并向 <code>installCua</code> 传入 <code>permissionParameters</code>。若 <code>getApp</code> 接受进程 ID，设置 <code>acceptsPidSelector: true</code>。按<a href="../../../../../packages/experimental/cua/src/protocol.ts">操作协议</a>和<a href="../../../../../packages/experimental/cua/src/access-types.ts">带平台标记的权限响应</a>重新构建自定义 <code>helperPath</code> 对应的 helper。重启后验证两种工具形态的指引、声明的方法、键盘输入范围及 Computer Use 权限页的平台控件。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

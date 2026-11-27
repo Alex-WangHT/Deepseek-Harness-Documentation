@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>渲染 Session 时请求 conversation 子要素 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="渲染-session-时请求-conversation-子要素">渲染 Session 时请求 <code>conversation</code> 子要素</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-api-session-controller/client</code> 中的 <code>sessions.retain()</code> 接受可选的 <code>facets</code> 记录。每个引用仍会保活 Session 的历史流，但 Conversation 组装现在只在某个引用保留了 <code>@deepseek-ai/dsh-client-ui-conversation</code> 声明的 <code>conversation</code> 子要素时才运行。原有调用签名仍可编译。若 Client 插件以自己的来源 retain Session、并在 <code>SessionProvider</code> 中渲染它，却未请求该子要素，它显示的是其他视图上次渲染该 Session 时的 Conversation 快照或空快照，quota 提示也不再出现。内置的主视图、右侧边栏 Session 视图和 subagent 侧栏聊天已经请求该子要素；仅为调用 Session 操作而 retain 的插件不受影响。</p>
+<p><code>retain()</code> 还接受 <code>connection</code>，默认 <code>true</code>；<code>false</code> 只保活 Session 对象及其本地状态（如输入框草稿），不保留事件连接和事件窗口。通过 <code>sessions.retainInfo(id)</code> 读取的 <code>SessionRetainInfo</code> 新增可选的 <code>retainedFacets</code> 与 <code>connectionCount</code> 计数，为零时字段不存在。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>
+<p>找出每个把引用交给渲染 Conversation 内容的 <code>SessionProvider</code> 的 <code>sessions.retain(target, { source: ... })</code> 调用。</p>
+</li>
+<li>
+<p>为这些调用加上该子要素：</p>
+<pre><code>sessions.retain(target, { source: 'myPanel', facets: { conversation: true } })
+</code></pre>
+</li>
+<li>
+<p><code>sessions.using()</code> 调用以及只调用 Session 操作的引用保持不变；只有在既不需要事件也不需要历史时才传 <code>connection: false</code>。</p>
+</li>
+<li>
+<p>确认迁移：在你的视图中打开一个主视图未显示的 Session，从中发送一条 prompt，确认回复会在你查看时出现；视图打开期间，<code>sessions.retainInfo(id).getSnapshot().retainedFacets?.conversation</code> 读到正数。</p>
+</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepSeek 消费方通过 ctx.deepseekAuth 鉴权 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="deepseek-消费方通过-ctxdeepseekauth-鉴权">DeepSeek 消费方通过 ctx.deepseekAuth 鉴权</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-deepseek-auth</code> 提供 <code>ctx.deepseekAuth</code>，为一次 DeepSeek 请求释放 API 密钥或账号登录凭据。<code>@deepseek-ai/dsh-llm-deepseek-api-key</code>、<code>@deepseek-ai/dsh-llm-deepseek-account</code>、<code>@deepseek-ai/dsh-web-deepseek-api</code> 和 <code>@deepseek-ai/dsh-web-search-deepseek</code> 把它声明为对等依赖（peer dependency），并且只在挂载了它的组合中启动。<code>base</code> 与 <code>sdk-minimal</code> 两个组合包挂载它。</p>
+<p><code>@deepseek-ai/dsh-llm-deepseek</code> 不再导出 <code>resolveDeepSeekApiKey</code>、<code>deepSeekApiKeyConfigured</code>、<code>resolveDeepSeekAccountToken</code> 和 <code>rejectDeepSeekAccountToken</code>。<code>DeepSeekAdapterOptions.resolveAuth(connection, endpoint)</code> 返回 <code>DeepSeekRequestAuth | undefined</code>，<code>DeepSeekRequestAuth</code> 新增可选的 <code>revoked</code> 信号，新增的 <code>missingCredential</code> 选项命名凭据缺失的失败。<code>createModelListingCache</code> 的 <code>credential(url)</code> 返回请求头，其 <code>load</code> 变为可选。</p>
+<p><code>@deepseek-ai/dsh-llm</code> 不再导出 <code>normalizeApiKey</code> 和 <code>assertUsableApiKey</code>。<code>@deepseek-ai/dsh-credentials</code> 导出 <code>normalizeApiKey(raw)</code>、<code>resolveCredentialRef(ctx, ref)</code> 和 <code>credentialRefConfigured(ctx, ref)</code>。</p>
+<p><code>@deepseek-ai/dsh-llm-deepseek-api-key</code> 不再导出 <code>plainOptions</code> 和 <code>resolveAdapterOptions</code>；<code>@deepseek-ai/dsh-llm-deepseek-account</code> 不再导出 <code>plainAccountOptions</code> 和 <code>resolveAccountOptions</code>。账号路由插件在退登后取消其运行中的 Agent，并注册运行中任务报告。</p>
+<p><code>@deepseek-ai/dsh-deepseek-account</code> 新增仅限 Host 的 <code>resolveRequestCredential(url)</code> 与 <code>registerRunningTaskReport(report)</code>，并将 <code>resolveToken(url)</code> 与 <code>rejectToken(token)</code> 改为私有；<code>hasRunningAccountTasks()</code> 根据注册的报告作答，不再读取 <code>ctx.agents</code>。退登会中止已释放凭据的 <code>revoked</code> 信号，从而结束在途的账号请求：回合之外的模型请求以 <code>ACCOUNT_SIGN_IN_REQUIRED</code> 失败，Search 与 Fetch 以 <code>WEB_PROVIDER_ERROR</code> 失败。该包移除 <code>dsh-agent</code> 与 <code>dsh-llm</code> 对等依赖，并以不变的名字从 <code>packages/credentials/</code> 移至 <code>packages/account/</code>。</p>
+<p>没有账号路由时，Search 与 Fetch API 把账号凭据发往 <code>DEEPSEEK_BASE_URL</code> 所指的 origin，并拒绝不是不含内嵌凭据的 HTTP(S) URL 的值。在 <code>auto</code> 计费下，<code>deepseek-account</code> 或 <code>deepseek-official</code> 上的会话在其路由插件未挂载时先尝试 API 密钥，再尝试账号凭据。<code>DeepSeekSearchProviderOptions</code> 用 <code>authorize(endpoint, signal)</code> 替换 <code>resolveAccountToken</code>、<code>rejectAccountToken</code> 与 <code>resolveApiKey</code>。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>凡是不经 <code>base</code> 或 <code>sdk-minimal</code> 组合包而挂载上述四个插件之一的组合，都加入 <code>- name: '@deepseek-ai/dsh-deepseek-auth'</code>。用 <code>ctx.plugin()</code> 挂载它们的代码先挂载该包的默认导出。</li>
+<li>用 <code>ctx.deepseekAuth.authorize({ consumer, accepts, destination })</code> 替换被移除的 <code>llm-deepseek</code> 辅助函数：发送返回的 <code>headers</code>，存在 <code>reject()</code> 时在 HTTP 401 之后调用它，并在 <code>revoked</code> 中止时结束请求。存在性检查使用 <code>candidates()</code>。</li>
+<li>用 <code>@deepseek-ai/dsh-credentials</code> 的 <code>normalizeApiKey</code> 替换 <code>assertUsableApiKey</code>，并依据它的 <code>reason</code> 抛出自己的错误。</li>
+<li>在自定义的 <code>DeepSeekAdapter</code> 或 <code>registerDeepSeekProvider</code> 消费方中，没有凭据时让 <code>resolveAuth</code> 返回 <code>undefined</code>，并为路由专属的失败提供 <code>missingCredential</code>。向 <code>createModelListingCache</code> 传递凭据请求头而不是 token。</li>
+<li>用路由插件自身的 <code>Config</code> 替换对其配置导出的导入。</li>
+<li>让 <code>deepseekAccount</code> 替身实现 <code>resolveRequestCredential</code> 并返回 <code>revoked</code> 信号；为 <code>hasRunningAccountTasks()</code> 提供 <code>ctx.agents</code> 的替身改为注册报告。</li>
+<li>把工作区引用更新为 <code>packages/account/deepseek-account</code>；npm 包名、Remote 命名空间和配置键均不变。</li>
+<li>把 <code>DeepSeekSearchProviderOptions</code> 中的 <code>resolveAccountToken</code>、<code>rejectAccountToken</code> 与 <code>resolveApiKey</code> 替换为 <code>authorize</code>。</li>
+<li>对调用方做类型检查，然后在每个改动过的组合里各发起一次 DeepSeek 模型请求和一次 Web 搜索。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

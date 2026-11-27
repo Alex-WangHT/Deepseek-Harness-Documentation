@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PTC 调用方取消使用标准工具错误码 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="ptc-调用方取消使用标准工具错误码">PTC 调用方取消使用标准工具错误码</h1>
+<h2 id="变更">变更</h2>
+<p>运行中的 <code>run_code</code> 被调用方取消且运行时报告 <code>abort</code> 时，其 <code>tool/result</code> 错误从 <code>CodeRunFailedError</code> / <code>CODE_RUN_FAILED</code> 变为 <code>AbortError</code> / <code>ABORTED</code>。结果内容为 <code>Error: tool call aborted</code>，取代运行时诊断、捕获输出和沙箱摘要。按这些结果分类的 SDK 客户端和 Session 消费方受到影响。</p>
+<p>Agent 继续在 <code>turn/end</code> 中记录具体取消原因，包括 hook 的 <code>reason</code>。超时、清理失败等运行时失败，以及没有调用方取消的运行时内部取消，保留 <code>CODE_RUN_FAILED</code>。取消仍等待清理完成；它不会回滚已完成的工具操作，保留的运行时变量可能被清空。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在新 <code>tool/result</code> 事件的消费方中，通过 <code>data.error.code === 'ABORTED'</code> 识别调用方取消。当对应 <code>turn/end</code> 事件的 <code>data.reason.kind === 'aborted'</code> 时，从 <code>data.reason.reason</code> 读取 Agent 取消原因。</li>
+<li>读取历史 PTC 取消结果时，继续支持 <code>CODE_RUN_FAILED</code>。已有 Session 日志不会被重写。</li>
+<li>取消运行中的 <code>run_code</code>，确认其结果错误码为 <code>ABORTED</code>，随后的 <code>turn/end</code> 事件包含原始 Agent 取消原因。确认普通运行时失败仍报告 <code>CODE_RUN_FAILED</code>。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

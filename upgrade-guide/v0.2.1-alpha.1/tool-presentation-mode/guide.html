@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>选择原生或 PTC 工具呈现方式 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="选择原生或-ptc-工具呈现方式">选择原生或 PTC 工具呈现方式</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-tools</code> 和 <code>@deepseek-ai/dsh-agent-tool-presentation</code> 的 <code>mode</code> 字段仅接受 <code>native</code> 或 <code>ptc</code>。<code>both</code> 值会被拒绝。这也影响 <code>DSH_TOOLS_MODE=both</code>，该环境变量通过随附的 profile 补丁提供工具配置。</p>
+<p><code>native</code> 将可见工具公开为直接函数调用。<code>ptc</code> 公开 <code>run_code</code>，程序通过生成的 SDK 调用可见工具。同一应用中的不同 agent preset 仍可使用不同模式。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在 <code>cordis.yml</code>、profile 的 <code>cordis.patch.yml</code> 或自定义覆盖文件中，将 <code>mode: both</code> 替换为用于直接调用的 <code>mode: native</code>，或用于程序调用的 <code>mode: ptc</code>。</li>
+<li>将 <code>DSH_TOOLS_MODE=both</code> 替换为 <code>DSH_TOOLS_MODE=native</code> 或 <code>DSH_TOOLS_MODE=ptc</code>。若需按 preset 选择，请改为更新该 preset 的 <code>@deepseek-ai/dsh-agent-tool-presentation</code> 行。</li>
+<li>将调用 <code>ctx.tools.presentAs('both')</code> 的代码改为选择 <code>native</code> 或 <code>ptc</code>。在 PTC 程序中，将调用保留在 <code>run_code</code> 内；不要将 SDK 函数名称作为模型的直接工具调用发出。</li>
+<li>启动受影响的 profile，确认配置可加载。原生请求公开获准的直接工具；PTC 请求公开 <code>run_code</code> 及其 SDK 说明。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

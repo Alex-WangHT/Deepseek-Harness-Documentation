@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“自动化任务” bundle 已移除 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="自动化任务-bundle-已移除">“自动化任务” bundle 已移除</h1>
+<h2 id="变更">变更</h2>
+<p>在 v0.2.0-rc.2 中，在插件管理页开启“自动化任务”会把 <code>@deepseek-ai/dsh-experimental-schedule-bundle</code> 追加到 <code>$DSH_HOME/profiles/&lt;name&gt;/package.json</code> 的 <code>dsh.profile.bundles</code>。该 bundle 插入 <code>time-context</code>、<code>schedule</code> 和 <code>ui-schedule</code> 三行。</p>
+<p>下一版本移除该 bundle。<code>@deepseek-ai/dsh-web-app</code> 在每个 Web profile 中挂载 <code>schedule</code> 和 <code>ui-schedule</code>，<code>standard</code>、<code>cordis</code> 和 <code>ptc</code> preset 声明时钟读数和四个 <code>schedule_*</code> 工具；<code>minimal</code> 两者都不声明（<a href="../../../subsystems/schedule.html">详情</a>）。</p>
+<p>加载 profile 时会从其 <code>dsh.profile.bundles</code> 中删除 <code>@deepseek-ai/dsh-experimental-schedule-bundle</code> 并重写 <code>package.json</code>；其他 manifest 字段保持不变。已存储的任务和投递记录仍保留在磁盘上并继续使用。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>用每个受影响的 profile 启动一次 <code>dsh</code>，无需手动编辑。由其他工具写入的 profile 目录需要自行从 <code>dsh.profile.bundles</code> 删除该条目。</li>
+<li>保留 <code>cordis.patch.yml</code> 或 <code>--patch</code> overlay 中针对 <code>schedule</code> 和 <code>ui-schedule</code> 的覆盖项；Web 组合包含这两行。顶层针对 <code>time-context</code> 的覆盖项不再匹配任何行，因为时钟行属于 preset（<a href="../../../../../packages/context/time-context/README.zh.md">time-context</a>）；请删除它。</li>
+<li>确认：<code>dsh.profile.bundles</code> 不再列出该 bundle，插件管理页不再显示异常的“自动化任务”条目，且侧栏显示“自动化任务”并列出之前存储的提醒。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

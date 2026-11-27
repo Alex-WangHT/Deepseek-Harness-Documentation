@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>更新 subagent 模型选择与控制工具 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="更新-subagent-模型选择与控制工具">更新 subagent 模型选择与控制工具</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-tool-subagent</code> 将 <code>modelSelectionSettings</code> 替换为 <code>modelSelection</code>，用于控制可选子级路由字段。发现功能要求每个工具作用域的一个实例设置 <code>modelDiscovery: true</code>。两个选项均默认 false。该包不导出 <code>/list-models</code> 插件。随附 Web 与 Desktop preset 为 spawn 启用两个选项，并为 fork 保持路由字段关闭；自定义 fork 工具可以启用选择。headless、SDK 和 ACP 的默认工具集保持不变。</p>
+<p>Host 的 <code>/model-selection-settings</code> 服务在 Agent（智能体）创建时记录授权，包括在委派工具挂载前创建的 Session。子 Session 继承策略，恢复的 Session 保留策略，之后安装工具或编辑设置均不会重新采样已有 Session。没有已记录策略时，发现和显式选择只允许当前父级路由。Host 设置启用但允许模型列表为空时，会拒绝创建所有新的顶层 Session，即使未挂载委派工具；设置界面不允许保存这种组合。</p>
+<p><code>@deepseek-ai/dsh-tool-subagent-control</code> 一起注册 <code>send_message</code>、<code>interrupt_agent</code> 和 <code>list_agents</code>，要求 <code>tools</code>、<code>subagents</code> 和 <code>agents</code>。独立的 <code>/list-agents</code> 导出已移除。模型发现随配置该选项的委派工具实例存续，与委派提供方无关；卸载该实例会移除发现，即使其他实例仍然存在。<code>llm</code> 不可用时，发现调用会失败。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在自定义 <code>cordis.yml</code>、patch 或直接插件配置中，将 <code>modelSelectionSettings: true</code> 改为 <code>modelSelection: true</code>。在每个需要 <code>list_subagent_models</code> 的工具作用域中，为一个委派实例设置 <code>modelDiscovery: true</code>；同一作用域的多个发现工具所有者会注册失败。</li>
+<li>自定义组合需要用户授权其他路由时，在创建 Agent 前将 <code>@deepseek-ai/dsh-tool-subagent/model-selection-settings</code> 挂载到 Host，并提供必需的 <code>sessions</code> 和 <code>sessionProjections</code> 服务。设置启用时，须提供非空的允许模型列表。直接调用 <code>apply(ctx, config)</code> 时不再传入 Session 参数。</li>
+<li>将 <code>/list-agents</code> 配置行替换为每个工具作用域一条 <code>@deepseek-ai/dsh-tool-subagent-control</code>，已有该行时则删除它们。移除针对已停用的 <code>tool-subagent-list-agents</code> 行的 patch。禁用共享控制行现在会禁用全部三个工具；使用工具限制隐藏单个工具。</li>
+<li>创建新 Session，确认所需工具各有一份定义。用户偏好启用时，发现必须返回授权路由，否则仅返回父级路由；显式选择未授权路由的委派必须失败。卸载负责发现的实例，确认其发现工具消失。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

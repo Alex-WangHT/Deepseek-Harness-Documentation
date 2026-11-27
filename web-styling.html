@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web UI 样式参考 · DeepSeek Harness</title>
+<link rel="stylesheet" href="help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="index.html">开发帮助</a><a href="index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="index.html">开发帮助</a><span aria-hidden="true">/</span><a href="index.html#category-1">开发与架构</a></nav><article>
+<h1 id="web-ui-样式参考">Web UI 样式参考</h1>
+<p>本文规定浏览器客户端包的样式职责归属与组件规则。当前 token 值位于 <a href="../../packages/client/ui-theme/src/styles"><code>packages/client/ui-theme/src/styles/</code></a>；本文不重复这份由源码生成的清单。</p>
+<h2 id="职责归属">职责归属</h2>
+<p><a href="../../packages/client/ui-theme/README.zh.md"><code>ui-theme</code></a> 负责 <code>--dsw-*</code> 静态色阶、语义别名、排版、动效、渐变、阴影、滚动条样式以及明暗主题偏好。<a href="../../packages/client/ui-layout/README.zh.md"><code>ui-layout</code></a> 将解析后的主题快照应用到文档。功能包使用语义别名，不得另行定义全局主题。</p>
+<p>全局样式表归 <code>ui-theme/src/styles/</code> 所有。组件样式以 CSS Modules 形式放在组件旁。当某个值属于该组件的布局或呈现约定时，组件可以定义局部自定义属性；共享颜色、排版、层级和动效属于主题包。</p>
+<p><a id="component-rules"></a></p>
+<h2 id="组件规则">组件规则</h2>
+<ul>
+<li>
+<p>重新设计控件样式之前先复用控件：<a href="../../packages/client/ui-primitives/README.zh.md#component-catalog">ui-primitives 组件目录</a>是唯一跨功能包的通道，有意的视觉差异应作为那里的一个 prop，而不是另起一份拷贝（<a href="../../packages/client/ui-primitives/README.zh.md">参考</a>）。</p>
+</li>
+<li>
+<p>使用 CSS Modules 和 <code>clsx</code>；不得添加组件库或 Tailwind。</p>
+</li>
+<li>
+<p>功能组件使用 <code>--dsw-alias-*</code> 语义 token。不得复制静态色板值或在其中写入颜色字面量。ui-theme 的 color-token spec 拒绝功能样式表中的静态色板引用与十六进制、颜色函数、<code>white</code> 和 <code>black</code> 字面量，以及功能脚本中的静态色板引用；<code>box-shadow</code> 值、遮罩属性、alpha 为 0 的字面量，以及其列出的插图和主题加载前文件不受此限制。</p>
+</li>
+<li>
+<p>功能组件 CSS 不得包含主题选择器。明暗主题覆盖属于主题所有方。</p>
+</li>
+<li>
+<p>字体大小必须与行高配对；已有角色匹配时使用主题排版变量。</p>
+</li>
+<li>
+<p>当组件约定要求保留列结构时，源码文本、终端输出和 diff 行不得换行；使用共享滚动条样式，不得定义组件专用滚动条选择器。</p>
+</li>
+<li>
+<p>呈现规则写在 CSS 中。React 内联样式可以传递组件局部自定义属性值，但不得编码主题分支。</p>
+</li>
+<li>
+<p>选择器最右侧的复合选择器用 class、id、属性或标签名作键，不靠 <code>:not()</code>、<code>:empty</code> 或 <code>:has()</code> 匹配；<code>:has()</code> 只写在被设置样式的元素上。<a href="../../scripts/verify-css-selectors.ts"><code>verify-css-selectors</code></a> 执行这条<a href="defensive-patterns/client-components.html#keyed-selectors">带键选择器规则</a>。</p>
+</li>
+<li>
+<p>插件样式表中的相对 <code>url()</code> 指向本包 <code>src/client/assets/</code> 中的文件，构建会将其改写为<a href="../../packages/client/AGENTS.md#dependency-declaration">包资源</a> URL。<code>data:</code>、<code>#fragment</code>、以 <code>/</code> 开头、带 scheme 的引用以及空 <code>url('')</code> 引用保持不变，带片段或查询串的相对文件引用会让构建失败，依赖包中的样式表不会被改写。</p>
+</li>
+<li>
+<p>将 <code>:hover</code> 选择器放在 <code>@media (hover: hover)</code> 内，不依赖视口宽度。选中、展开、按下和键盘焦点样式保留在该条件之外。无 hover 时，操作保持可见或通过明确控件访问；打开纯悬停预览的指针事件处理忽略触摸。保留清晰可见的键盘焦点和减少动态效果行为。</p>
+</li>
+<li>
+<p>支持的引擎上，圆角继承 ui-theme <code>corner-shape.css</code> 的全局超级椭圆平滑。每个正圆 <code>border-radius</code>（<code>50%</code>、<code>100%</code> 或胶囊半径）必须配对 <code>corner-shape: round</code>，使圆形与胶囊保持圆弧；ui-theme 的 corner-shape spec 强制这一配对。</p>
+</li>
+<li>
+<p>高层级表面（菜单、浮层、对话框、面板、悬浮按钮、输入框）设 <code>border: 0</code> 并使用 <code>box-shadow: var(--dsw-elevation-panel)</code>、<code>var(--dsw-elevation-prominent)</code> 或输入框专用的 <code>var(--dsw-elevation-soft)</code>（更大模糊、更低透明度）：0.5px 发丝描边是第一层投影，<code>--dsw-elevation-stroke-color</code> 可按表面或状态重绑或抑制描边。不得将 <code>--dsw-alias-border-*</code> border 与 lv/elevation 投影配对——ui-theme 的 elevation spec 会拒绝；状态色 border（warn 面板）保持真 border。</p>
+</li>
+<li>
+<p>存量和新增的下拉菜单、上下文菜单、子菜单及选择菜单使用 <code>Menu</code>，自定义内容用 <code>MenuSurface</code> 包裹。材质由主题的 <code>--dsw-menu-surface-fill</code> 和 <code>--dsw-menu-backdrop-filter</code> 组成；功能及平台 CSS 不得覆盖两者。ui-theme 菜单检查拒绝未使用共享容器的 menu/listbox 渲染、材质覆盖和 token 重定义。计划任务自有的 <code>TaskMenu</code> 与 <code>ClockPicker</code> 是明确例外，保留现有容器和材质（<a href="../../packages/client/ui-schedule/README.zh.md">所属包</a>）。</p>
+</li>
+<li>
+<p>设置、确认框等模态弹窗保留黑色半透明遮罩，不模糊背景。主题将 <code>--dsw-mask-blur</code> 设为 <code>none</code>；Desktop 自有模态浮层也不对父页面施加模糊。</p>
+</li>
+<li>
+<p>浮层在上下两侧均放不下时，保留与锚点的横向对齐。先尝试窗口内的纵向范围，再尝试同时清除横向锚定的回退位置；每个候选位置均须保留窗口边距与顶栏间距。</p>
+</li>
+<li>
+<p>菜单背景模糊绘制在独立图层上，保证嵌套菜单和 fixed 浮层的定位及背景采样。macOS 上，<code>MenuSurface</code> 仅在各菜单范围内、页面内容后方添加实色底层，使 Chromium 能在原生透明材质上模糊页面内容；CSS 锚点跟随位置及尺寸，卸载时移除底层。没有该底层的浮层使用 <code>--dsw-specific-menu</code>，主题在 macOS 上将其设为 94% 不透明度，防止下方文字透出。其他使用该填充的浮起表面也须配套同一模糊；包含 fixed 浮层时，将两者绘制在独立背景层上。</p>
+</li>
+<li>
+<p>使用中性 <code>--dsw-alias-border-*</code> token 的平面边框与分割线一律 <code>0.5px</code>——按钮、输入框、卡片、行分割线，以及以填充盒绘制的分隔线（菜单分隔、对话标题栏接缝、markdown <code>hr</code>、竖向轨道线）共用发丝线粗细，Chromium 将其绘制为一个设备像素。dashed 记号与状态色 border 保持 1px；spinner 圆环经 spec 的显式豁免保留原宽度。更宽的中性 solid border 会被 ui-theme elevation spec 拒绝。</p>
+</li>
+<li>
+<p>可点击产物链接（Markdown 锚点、正文文件引用、网页来源与抓取链接、产物 chips、workflow 成员链接）经 <code>--dsw-alias-link</code> 着色、<code>font-weight: 500</code>，默认无下划线，hover/focus 时为 3px offset 的点状下划线。紧凑 Thinking Markdown 保持 tertiary 文字色和默认点状下划线（<a href="../../packages/client/ui-primitives/README.zh.md#rendering-agent-output">紧凑展示</a>）。带文字的锚点另以 ui-primitives 的 <code>LinkIconMedium</code> 分类图形（随 <code>currentColor</code>）作前置；目的地是已知外部站点时改用该站点自己的标记而非地球；workflow 成员链接与只包图片的锚点不带图形，工具行文件链接保持其灰色点线示能。</p>
+</li>
+</ul>
+<p><a id="input-capabilities"></a></p>
+<h2 id="输入能力">输入能力</h2>
+<p><code>pointer</code> 与 <code>hover</code> 描述浏览器选定的主指针，<code>any-hover</code> 则考虑所有可用指针。三者都不检测物理键盘。</p>
+<ul>
+<li><code>(pointer: coarse)</code> 用于依赖指针精度的呈现，例如适合触摸的控件和文本框尺寸。</li>
+<li>CSS 悬停效果保留在 <code>(hover: hover)</code> 下，使以触屏为主的布局无需悬停也能使用。</li>
+<li>JavaScript 悬停预览在接受 mouse 进入事件时使用 <code>(any-hover: hover)</code>，并忽略 touch 进入事件。因此，即使触屏仍是主指针，外接鼠标也能打开预览。如果通过 <code>any-hover</code> 启用全部 CSS 悬停样式，触摸产生的 <code>:hover</code> 状态也会应用这些样式。</li>
+</ul>
+<p>混合输入设备上，鼠标预览可以出现，而基于主指针的 CSS 悬停样式保持关闭。键盘焦点和快捷键提示根据实际键盘交互显示，不依赖这些能力查询；共享行为见 <a href="../../packages/client/ui-primitives/README.zh.md#input-modality">Menu 与输入方式</a>。</p>
+<p><a id="corner-radii-and-settings-cards"></a></p>
+<h2 id="圆角与设置卡片">圆角与设置卡片</h2>
+<p>圆角尺度、组件尺寸映射、正圆与胶囊例外、嵌套 hover，以及设置卡片的底色与描边统一由 <a href="ui-radius.html">DSH 统一圆角规范</a>定义。</p>
+<h2 id="审查组装后的设计">审查组装后的设计</h2>
+<p>按 <a href="ui-design-review-cases.html#review-baseline">UI review 基准</a>，在<a href="ui-design-review-cases.html#whole-interface-review">整页或整个弹窗</a>中综合判断材质、字体、圆角、响应式行为、反馈和图案。统一比较这个范围内的所有区域与同角色元素；组件分别合规，组合后仍可能出现双描边、分组不一致或焦点被裁切。本规范与主题继续拥有样式规则。</p>
+<h2 id="变更系统">变更系统</h2>
+<p>在所属 <code>ui-theme</code> 样式表中添加或修改共享 token，然后在功能包中使用其语义别名。公共样式约定发生变化时，更新所属包的参考文档。视觉行为遵循<a href="testing.html">测试策略</a>；<a href="../../.agents/notes/archived/process/2026-07-19-web-styling-system.md">已归档的样式系统 Agent Note</a> 记录框架依据。</p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E8%81%8C%E8%B4%A3%E5%BD%92%E5%B1%9E">职责归属</a></li>
+<li class="h2"><a href="#%E7%BB%84%E4%BB%B6%E8%A7%84%E5%88%99">组件规则</a></li>
+<li class="h2"><a href="#%E8%BE%93%E5%85%A5%E8%83%BD%E5%8A%9B">输入能力</a></li>
+<li class="h2"><a href="#%E5%9C%86%E8%A7%92%E4%B8%8E%E8%AE%BE%E7%BD%AE%E5%8D%A1%E7%89%87">圆角与设置卡片</a></li>
+<li class="h2"><a href="#%E5%AE%A1%E6%9F%A5%E7%BB%84%E8%A3%85%E5%90%8E%E7%9A%84%E8%AE%BE%E8%AE%A1">审查组装后的设计</a></li>
+<li class="h2"><a href="#%E5%8F%98%E6%9B%B4%E7%B3%BB%E7%BB%9F">变更系统</a></li></ul></nav></aside></main>
+</body>
+</html>

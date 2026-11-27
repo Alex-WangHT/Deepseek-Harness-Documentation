@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>显式订阅账号身份变化 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="显式订阅账号身份变化">显式订阅账号身份变化</h1>
+<h2 id="变更">变更</h2>
+<p>公开方法 <code>DeepSeekAccount.watch(signal)</code> 原先会在资料查询首次补齐或改变缓存的 Platform 用户 ID 时发出快照。现在默认仅通知账号状态变化。通过该流刷新 <code>getPlatformSession()</code> 的插件必须显式订阅身份变化。凭证替换和登录状态变化仍会通知所有订阅者。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在刷新 Platform 会话或同步其用户 ID 的插件中查找 <code>deepseekAccount.watch(signal)</code> 调用。</li>
+<li>将这些调用改为 <code>deepseekAccount.watch(signal, true)</code>。只需要登录和凭证状态的账号界面订阅保持不变。</li>
+<li>确认 <code>getProfile()</code> 返回 ready 结果且用户 ID 首次出现或变化时，订阅被唤醒并重新读取 <code>getPlatformSession()</code>。重复读取同一 ID 不会再次发出身份通知。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

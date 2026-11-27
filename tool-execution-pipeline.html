@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工具执行流水线 · DeepSeek Harness</title>
+<link rel="stylesheet" href="help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="index.html">开发帮助</a><a href="index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="index.html">开发帮助</a><span aria-hidden="true">/</span><a href="index.html#category-1">开发与架构</a></nav><article>
+<!-- 英文源文件由 scripts/gen-doc-graphs.ts 生成；本中文文件是通过双语配对维护的经评审对侧。
+     更新时先运行 `pnpm run gen-doc-graphs` 更新英文，再更新本文件并运行 `pnpm run verify-translation-pairing --write docs/tool-execution-pipeline.md` 重新记录配对。 -->
+<h1 id="工具执行流水线">工具执行流水线</h1>
+<p>内置执行器负责原始批次解析、调度、取消和 Session 调用／结果日志。此图展示其共享调用流水线如何执行策略、钩子、沙箱、文件系统守卫、结果改写、最终结果观测和 UI 呈现，而无需改动循环。<code>tools/pre-execute</code> 瀑布先执行，然后是单调守卫，再是 <code>tools/execute</code> 和 <code>tools/post-execute</code> 瀑布；三个瀑布可以转换调用。定义拥有的 <code>projectContent</code> 在后置策略之前安装准备好的内容，<code>finalizeContent</code> 和 <code>tools/result</code> 在之后执行。</p>
+<figure class="diagram"><a href="diagrams/tool-execution-pipeline.svg"><img src="diagrams/tool-execution-pipeline.svg" alt="工具执行流水线" loading="lazy"></a><figcaption>打开图像查看细节</figcaption></figure>
+<p>文件系统的先读后编辑检查位于 <code>tool-fs</code> 之下，通过 <code>fs/*</code> 事件实现。通用的前置／后置 waterfall 承载钩子与审批策略；<code>ctx.approval</code> 在单调守卫之前处理询问，而不得重新排序的所有者策略仍作为已注册的守卫。超时等环绕分发关注点对 <code>tools/execute</code> 进行包装。注册表会对候选结果进行无损快照；如果快照失败，则会先将失败规范化，之后再由可见定义中已随快照固定的 <code>finalizeContent</code> 回调强制执行其同步且仅限内容的不变式。随后，<code>tools/result</code> 会观察不可变、可由 JSON 无损表示的结果。这样一来，钩子便可跨越不同工具系列，而无需让工具与某个策略服务耦合。PTC mode 会将保留的 <code>run_code</code> 传输及其序列化子调用都送入流水线；子调用携带父级 token、记录 <code>tool/ptc-dispatch</code>、将拒绝呈现为具有约束力的驳回，并省略 <code>additionalContexts</code>，以保持调用与结果相邻。</p>
+<p>维护模式：英文源文件包含人工维护的 Mermaid 流程图，并由生成器写出；本中文文件作为经评审对侧通过双语配对维护。确切的工具 schema 与事件签名位于生成的目录中。</p>
+</article></div></main>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>必须使用 Node.js 24.22.3 或 26.13.1 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="必须使用-nodejs-24223-或-26131">必须使用 Node.js 24.22.3 或 26.13.1</h1>
+<h2 id="变更">变更</h2>
+<p>DSH 要求 Node.js 24.22.3 或更高的 24.x 版本，或 Node.js 26.13.1 或更高版本（<code>engines.node</code> 为 <code>^24.22.3 || &gt;=26.13.1</code>）。这些是内置 undici 首次包含 2026 年 11 月安全修复的版本。上一版本支持 Node.js 24.9 及更高版本，包括所有 Node.js 26 版本。此变更影响 npm 安装、源码检出，以及 Python SDK 显式指定 <code>DSH_RUNTIME_MODE=node</code> 的开发载体。打包的桌面应用和 Python SDK 的内置可执行文件自带 Node.js 24.22.3 运行时。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>将用于启动 DSH 的 Node.js 安装升级至 24.22.3 或更高的 24.x 版本，或 26.13.1 或更高版本。更新开发环境、容器和 CI 任务中固定的 Node 版本。</li>
+<li>在同一环境中运行 <code>node --version</code>，确认版本为 24.22.3 或更高的 24.x 版本，或 26.13.1 或更高版本。</li>
+<li>对于源码检出，运行 <code>pnpm install</code>。使用平常的 profile 启动 DSH，确认它能成功启动。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

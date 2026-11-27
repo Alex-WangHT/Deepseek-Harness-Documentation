@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>产品埋点 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-5">子系统参考</a></nav><article>
+<h1 id="产品埋点">产品埋点</h1>
+<p><a href="../../../packages/host/product-telemetry-otel/README.zh.md">产品埋点插件</a> 通过 OTLP/HTTP 发送明确选定的分析事件。<code>productTelemetry</code> 服务仅负责提交；产品消费方决定事件发生时机与获准采集的字段。导出器不自动采集 Session 数据或标识。<a href="../../../packages/client/product-analytics/README.zh.md">桌面埋点消费方</a>选择交互与实时压缩事件，补充缓存的静态环境和可用的登录身份，并遵守桌面启动时的采集开关。普通 Web 客户端不采集产品事件。</p>
+<p><code>ProductTelemetryRecord</code> 要求事件名称、字符串 body 和 Unix 毫秒时间戳。属性接受字符串、数字、布尔标量，以及这些值组成的单层对象（<code>ProductTelemetryScalar</code>）。可选的严重程度使用 OTel 严重程度数字，默认为 INFO。记录入队时填写观测时间。</p>
+<p>入队同步完成，不代表送达确认。SDK 负责批量发送与重试；发送失败会产生本地诊断。配置、退出和丢失限制见包 README。</p>
+<h2 id="记录类型">记录类型</h2>
+<pre><code>/** Scalar values accepted in product attributes. */
+type ProductTelemetryScalar = OTelEventScalar
+</code></pre>
+<pre><code>/** Caller-selected ordinary analytics record. */
+type ProductTelemetryRecord = OTelEventRecord
+</code></pre>
+<p>Source: <a href="../../../packages/host/product-telemetry-otel/src/index.ts"><code>packages/host/product-telemetry-otel/src/index.ts</code></a></p>
+<!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
+<p><a id="cordis-surface"></a></p>
+<h2 id="cordis-api">Cordis 接口</h2>
+<p>以下接口从源码生成，签名保留源码注释。<a href="../cordis-primer.html#dispatch-modes">查阅事件派发模式</a>，或查看<a href="../cordis-api/inherited.html">框架继承接口</a>。</p>
+<p><a id="ctxproductanalytics--productanalytics"></a></p>
+<h3 id="ctxproductanalytics--productanalytics-1"><code>ctx.productAnalytics</code> — <code>ProductAnalytics</code></h3>
+<details class="source-note"><summary>查看接口原文说明</summary><p>Authenticated event intake; disabled instances do not inspect identity or accept new events.</p></details>
+<pre><code>/**
+ * Read the collection policy.
+ * @returns whether this Host currently accepts Desktop analytics.
+ */
+@Remote enabled(): boolean
+
+/**
+ * Stream the effective policy initially and after live configuration edits.
+ * @param signal - subscriber lifetime.
+ * @returns current policy values until cancellation or service disposal.
+ */
+@Remote({ mode: 'stream' }) async *watchPolicy(signal: AbortSignal): AsyncIterable&lt;boolean&gt;
+
+/**
+ * Submit selected Desktop fields with cached static environment and fresh identity.
+ * The first intake waits for bounded environment queries; concurrent intakes share them.
+ * Missing identity is omitted; failed environment fields carry fixed reasons.
+ * @param event - typed product event without message contents or credentials.
+ * @returns after local submission; no delivery or warehouse acknowledgement.
+ */
+@Remote async report(event: ProductEvent): Promise&lt;void&gt;
+</code></pre>
+<p>Source: <a href="../../../packages/client/product-analytics/src/index.ts"><code>packages/client/product-analytics/src/index.ts</code></a></p>
+<p><a id="ctxproducttelemetry--producttelemetry"></a></p>
+<h3 id="ctxproducttelemetry--producttelemetry-1"><code>ctx.productTelemetry</code> — <code>ProductTelemetry</code></h3>
+<details class="source-note"><summary>查看接口原文说明</summary><p>Host analytics sender. Mounting alone sends nothing; the owning fiber drains it on unload.</p></details>
+<pre><code>/**
+ * Enqueue one selected product event without waiting for network delivery.
+ * Queue admission and shutdown completion are not collector or warehouse acknowledgements.
+ * @param record - caller-owned event containing only approved analytics fields.
+ */
+emit(record: ProductTelemetryRecord): void
+</code></pre>
+<p>Source: <a href="../../../packages/host/product-telemetry-otel/src/index.ts"><code>packages/host/product-telemetry-otel/src/index.ts</code></a></p>
+<!-- END GENERATED cordis-surface -->
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E8%AE%B0%E5%BD%95%E7%B1%BB%E5%9E%8B">记录类型</a></li>
+<li class="h2"><a href="#cordis-api">Cordis 接口</a></li>
+<li class="h3"><a href="#ctxproductanalytics--productanalytics-1">ctx.productAnalytics — ProductAnalytics</a></li>
+<li class="h3"><a href="#ctxproducttelemetry--producttelemetry-1">ctx.productTelemetry — ProductTelemetry</a></li></ul></nav></aside></main>
+</body>
+</html>

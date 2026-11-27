@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepSeek 网页搜索与获取跟随 DeepSeek 模型路由 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="deepseek-网页搜索与获取跟随-deepseek-模型路由">DeepSeek 网页搜索与获取跟随 DeepSeek 模型路由</h1>
+<h2 id="变更">变更</h2>
+<p>过去，DeepSeek Search API 与 Fetch API（<code>web-deepseek-api</code>）把凭据发往同一个共享的 <code>baseURL</code>（默认 <code>https://api.deepseek.com/v1/tools</code>）：会话最近一次模型请求使用 <code>deepseek-account</code> 路由且用户已登录时发送账号令牌，否则发送 <code>apiKeyEnv</code>（默认 <code>DEEPSEEK_API_KEY</code>）下的密钥或字面 <code>apiKey</code>。现在每个能力沿用相同的路由规则，但端点取自路由：在 <code>deepseek-account</code> 上把账号令牌发往账号路由的 origin 加 <code>/v1/tools</code>；其他情况（包括未登录的账号会话）把 <code>deepseek-official</code> 路由 <code>apiKeyEnv</code> 下的密钥发往该路由的 origin 加 <code>/v1/tools</code>，因此 <code>DEEPSEEK_BASE_URL</code> 现在也会改变 Search 与 Fetch 的端点。没有 <code>deepseek-official</code> 路由时，把 <code>DEEPSEEK_API_KEY</code> 发往 <code>https://api.deepseek.com/v1/tools</code>；已挂载的路由设置无法解析时，操作直接失败。<code>baseURL</code>、<code>apiKeyEnv</code> 与 <code>apiKey</code> 字段已移除；已保存的值可以正常加载，但会被忽略。只要设置 <code>searchBaseURL</code> 或 <code>searchApiKeyEnv</code> 中的任一项（Fetch 为 <code>fetchBaseURL</code> 或 <code>fetchApiKeyEnv</code>），就会把该能力固定到其自己的端点（默认 <code>https://api.deepseek.com/v1/tools</code>）和密钥（默认 <code>DEEPSEEK_API_KEY</code>），且从不发送账号令牌。这些字段只能在 YAML 中设置。没有设置这些 YAML 字段、没有设置 <code>DEEPSEEK_BASE_URL</code>、也没有自定义模型基础地址的用户不受影响。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在 <code>web-deepseek-api</code> 条目上设置过 <code>baseURL</code>、<code>apiKeyEnv</code> 或字面 <code>apiKey</code> 的用户：对 Search 与 Fetch 分别比较原端点和密钥与路由现在发送的值，即 DeepSeek 模型提供方基础地址的 origin 加 <code>/v1/tools</code>，以及该提供方的 <code>apiKeyEnv</code>。两者都一致时，删除旧字段。否则把成对字段 <code>searchBaseURL</code> 与 <code>searchApiKeyEnv</code>（Fetch 为 <code>fetchBaseURL</code> 与 <code>fetchApiKeyEnv</code>）设为原端点和原密钥引用；即使其中一个原值与路由的值相同，也要两个字段都设置：成对字段中未设置的一项回退到 <code>https://api.deepseek.com/v1/tools</code> 或 <code>DEEPSEEK_API_KEY</code>，不会继承路由的值。设置过字面 <code>apiKey</code> 时，把该值以某个引用存入凭据存储或启动环境，并使用该引用。单独配置的能力从不发送账号令牌。确认：<code>dsh</code> 正常启动，且搜索和抓取都到达预期端点，没有凭据错误。</li>
+<li>设置了 <code>DEEPSEEK_BASE_URL</code> 或为 DeepSeek 模型提供方设置了自定义基础地址、且该主机不提供 <code>/v1/tools</code> 的用户：把同一对字段设为 <code>https://api.deepseek.com/v1/tools</code> 和该端点接受的密钥引用。确认：搜索返回结果。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

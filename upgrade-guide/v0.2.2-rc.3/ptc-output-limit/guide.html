@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PTC 输出截断 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="ptc-输出截断">PTC 输出截断</h1>
+<h2 id="变更">变更</h2>
+<p>Node PTC 运行时在耗尽 <code>maxOutputBytes</code> 后丢弃后续展示输出，执行仍遵循原有超时和取消规则。截断本身不再终止进程或清空保留变量，环境初始化也适用。</p>
+<p><code>PtcRunResult.outputTruncated</code> 标记捕获输出或诊断被截断，与 <code>error</code> 独立。后续异常、超时或取消保留实际失败类型。要求返回的 JSON 完成值优先于捕获输出，并保持无损；无法容纳的完成值仍以 <code>output-limit</code> 失败。</p>
+<p><code>run_code</code> 和通过 <code>createRunCodeTool</code> 创建的工具在程序正常结束时返回成功，携带 <code>outputTruncated: true</code> 和可见的截断提示。失败执行保留原有错误码，并说明输出截断。历史 Session 记录保持不变。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>将截断视为输出不完整，而非执行停止的证据。需要遗漏信息时读取当前状态；不要仅为恢复日志而重复已完成的动作。</li>
+<li>更新运行时消费者，分别检查 <code>outputTruncated</code> 和 <code>error</code>。即使捕获输出被截断，成功返回的必需完成值仍然完整。</li>
+<li>自定义 Node bootstrap 部署需与宿主一起更新：私有协议版本为 5，包含不取消执行的输出抑制操作。声明版本 3 或 4 的 bootstrap 会在程序分发前被拒绝。</li>
+<li>验证超限前后的动作均会完成，保留变量仍可使用，且后续异常、超时和取消仍报告原来的结果。展示 CUA 截图时使用 <code>inspect(await window.getScreenshot())</code>。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

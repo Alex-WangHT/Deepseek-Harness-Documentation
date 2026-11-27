@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>共享搜索过滤器取代 rankByName 和 searchMode · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="共享搜索过滤器取代-rankbyname-和-searchmode">共享搜索过滤器取代 rankByName 和 searchMode</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-client-ui-primitives</code> 曾导出 <code>rankByName(items, query)</code>，它按 <code>name</code> 或 <code>label</code> 的有序子序列对条目排序。该函数已移除。<code>@deepseek-ai/dsh-client-ui-commands</code> 曾在 <code>popupSelect</code> 命令规格上接受 <code>searchMode: 'substring' | 'fuzzy-label'</code>，并导出 <code>PopupSearchMode</code> 类型；两者均已移除。现在每个弹窗都用同一种方式过滤选项：标签模糊匹配，详情按子串匹配，选项在各自分组内排序。共享搜索是 <code>@deepseek-ai/dsh-util-text-search</code> 中的 <a href="../../../../../packages/util/text-search/README.zh.md"><code>TextSearchIndex</code></a>。受影响的是导入 <code>rankByName</code>、设置 <code>searchMode</code> 或导入 <code>PopupSearchMode</code> 的插件作者。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>把 <code>rankByName(items, query)</code> 替换为从 <code>@deepseek-ai/dsh-util-text-search</code> 导入的 <code>TextSearchIndex</code>：列表变化时构建 <code>new TextSearchIndex(items, item =&gt; ({ fuzzy: [item.name, item.label] }))</code>，每次查询时调用 <code>index.search(query)</code>。把该包加入插件的依赖：Client 插件加入 <code>devDependencies</code>，Host 插件加入 <code>dependencies</code>。把描述或其他长文本放进 <code>substring</code>，并通过 <code>localizedValues</code> 传入 <code>LocalizedText</code> 的所有语言。</li>
+<li>从每个 <code>popupSelect</code> 规格中删除 <code>searchMode</code>，并移除所有 <code>PopupSearchMode</code> 导入。</li>
+<li>确认插件通过类型检查，并确认在其弹窗中键入选项标签的一部分仍能找到该选项。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

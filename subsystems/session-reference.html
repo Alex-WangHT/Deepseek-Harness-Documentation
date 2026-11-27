@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>会话引用 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-5">子系统参考</a></nav><article>
+<h1 id="会话引用">会话引用</h1>
+<p>由 Host 支撑的文件发现，以及结构化的跨会话引用请求与准备后的消息上下文。<a href="../../../packages/context/file-reference">文件引用约定</a>负责仅含路径的补全记录与语法；<a href="../../../packages/context/session-reference">会话引用约定</a>定义规范 URI、当前表层投影、标签安全的 JSON 与字节保留、稳定错误和不可信的模型提示词。宿主适配器使用这些类型，而不会把各自 UI 的提及语法传入 agent（智能体）核心。</p>
+<p>来源：<a href="../../../packages/context/file-reference/src/types.ts"><code>packages/context/file-reference/src/types.ts</code></a> · <a href="../../../packages/context/session-reference/src/types.ts"><code>packages/context/session-reference/src/types.ts</code></a></p>
+<h2 id="文件候选项">文件候选项</h2>
+<p><code>FileReferenceCandidate</code> 是仅含路径的发现结果。被寻址的 agent 提供工作目录范围；提供方负责排序和命名空间访问，但不会读取文件内容。</p>
+<pre><code>/** One path-only completion candidate inside the target session cwd. */
+interface FileReferenceCandidate {
+  /** User-facing path accepted by normal prompts and filesystem tools. */
+  path: string
+  /** Directories keep completion open; files finish the mention. */
+  kind: 'file' | 'directory'
+}
+</code></pre>
+<h2 id="输入与候选项">输入与候选项</h2>
+<p><code>SessionReferenceInput</code> 是与宿主无关的选择。id 具有权威性；label 是随快照携带的显示元数据。</p>
+<pre><code>/** One source session selected by a host. */
+interface SessionReferenceInput {
+  /** Opaque source session identity. */
+  sessionId: SessionId
+  /** Optional user-facing mention label. */
+  label?: string
+}
+</code></pre>
+<p><code>SessionReferenceCandidate</code> 是面向宿主的发现输出。存在最新 Session 标题时，它的 <code>label</code> 使用该标题；可选显示文本则优先使用 subagent 的持久创建 label。筛选会同时搜索两者、Session id 与 cwd，绝不搜索 transcript（文本记录）。Remote 候选在 <code>displayTitle</code> 存在时用它标记规范 mention。</p>
+<pre><code>/** One host-facing candidate from exact session metadata. */
+interface SessionReferenceCandidate {
+  /** Opaque source session identity. */
+  sessionId: SessionId
+  /** Latest log-backed title, falling back to the opaque session id. */
+  label: string
+  /** Display and canonical-mention text, preferring a subagent's durable creation label over {@link label}. */
+  displayTitle?: string
+  /** Source session working directory, when recorded. */
+  cwd?: string
+  /**
+   * True when {@link SessionReferenceCandidate.cwd} is recorded and equals the
+   * requesting agent's. Hosts that only surface a distinguishing location
+   * read this instead of comparing paths they never received.
+   */
+  sameWorkspace: boolean
+  /** Source session creation time in Unix epoch milliseconds. */
+  createdAt: number
+}
+</code></pre>
+<p><code>sessionReferenceResolver/candidates</code> Remote 方法向浏览器消费方提供同一发现能力，并为每个候选附上规范提示词 mention。</p>
+<pre><code>/** One discovery candidate carrying its canonical prompt mention. */
+interface SessionReferenceMentionCandidate extends SessionReferenceCandidate {
+  /** Canonical `@[label](dsh-session:…)` mention serialized into the prompt draft. */
+  mention: string
+}
+</code></pre>
+<h2 id="准备后的消息">准备后的消息</h2>
+<p>准备过程保留可读的当前消息内容，并最多返回一个聚合上下文。其持久 source 记录会把 <code>capturedThroughSeq</code> 保留为被引用 Session 原始 generation 中的坐标，绝不会把它重新解释为所在 Session 的 seq。<code>capturedFormatVersion</code> 记录该 generation；缺失表示已发布格式 v0。</p>
+<pre><code>/** Durable source session, cited event seqs, and snapshot facts for prepared cross-session context. */
+interface SessionReferenceSource {
+  kind: 'session-reference'
+  /** Material lifted out of another session's log (`recall` context form). */
+  form: 'recall'
+  version: 1
+  references: {
+    sessionId: string
+    label: string
+    /** Source Session format generation; absence identifies version 0. */
+    capturedFormatVersion?: number
+    capturedThroughSeq: OptionalSessionSeq
+    compacted: boolean
+    originalMessages: number
+    retainedMessages: number
+    omittedMessages: number
+    omittedBytes: number
+    truncated: boolean
+    inputIndex: number
+  }[]
+}
+</code></pre>
+<pre><code>/** Direct message content and optional referenced-session context. */
+interface PreparedReferencedMessage {
+  /** Readable message content after host mention tokens are removed. */
+  content: ContentBlock[]
+  /** Aggregated untrusted snapshot, absent when the message has no references. */
+  additionalContext?: UserMessage
+}
+</code></pre>
+<h2 id="错误">错误</h2>
+<p><code>SessionReferenceError.code</code> 区分无效配置或输入、自引用、数量限制、源读取失败、预算失败和取消。宿主协议会把这些 code 映射到各自的错误封装，无需检查提示词字节。</p>
+<pre><code>/** Stable failure codes exposed to host adapters. */
+type SessionReferenceErrorCode =
+  | 'SESSION_REFERENCE_INVALID_CONFIG'
+  | 'SESSION_REFERENCE_INVALID_REFERENCE'
+  | 'SESSION_REFERENCE_SELF_REFERENCE'
+  | 'SESSION_REFERENCE_TOO_MANY'
+  | 'SESSION_REFERENCE_READ_FAILED'
+  | 'SESSION_REFERENCE_BUDGET_EXCEEDED'
+  | 'SESSION_REFERENCE_CANCELLED'
+</code></pre>
+<!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
+<p><a id="cordis-surface"></a></p>
+<h2 id="cordis-api">Cordis 接口</h2>
+<p>以下接口从源码生成，签名保留源码注释。<a href="../cordis-primer.html#dispatch-modes">查阅事件派发模式</a>，或查看<a href="../cordis-api/inherited.html">框架继承接口</a>。</p>
+<p><a id="ctxfilereferences--filereferenceservice-abstract-seam"></a></p>
+<h3 id="ctxfilereferences--filereferenceservice-abstract-seam-1"><code>ctx.fileReferences</code> — <code>FileReferenceService</code> (abstract seam)</h3>
+<details class="source-note"><summary>查看接口原文说明</summary><p>Host capability for cancellable file-reference discovery.</p></details>
+<pre><code>/**
+ * List file and directory candidates for one agent's working directory.
+ * @param agent - target agent whose session cwd bounds discovery.
+ * @param query - path text following `@` or `@"`.
+ * @param signal - caller cancellation.
+ * @returns deterministic path-only candidates.
+ */
+abstract list( agent: Agent, query: string, signal: AbortSignal, ): Promise&lt;FileReferenceCandidate[]&gt;
+</code></pre>
+<p>Types: <a href="core.html">Agent</a></p>
+<p>Source: <a href="../../../packages/context/file-reference/src/index.ts"><code>packages/context/file-reference/src/index.ts</code></a></p>
+<p><a id="ctxsessionfilereferences--sessionfilereferences"></a></p>
+<h3 id="ctxsessionfilereferences--sessionfilereferences-1"><code>ctx.sessionFileReferences</code> — <code>SessionFileReferences</code></h3>
+<details class="source-note"><summary>查看接口原文说明</summary><p>Host Remote adapter over the composed file-reference provider.</p></details>
+<pre><code>/**
+ * List file and directory candidates for one Agent's working directory.
+ * @param agent - target Agent resolved from the Session identity on the wire.
+ * @param query - path text following `@` or `@"`.
+ * @param signal - caller cancellation.
+ * @returns deterministic path-only candidates from the composed provider.
+ */
+@Remote list( agent: Agent, query: string, signal: AbortSignal, ): Promise&lt;FileReferenceCandidate[]&gt;
+</code></pre>
+<p>Types: <a href="core.html">Agent</a></p>
+<p>Source: <a href="../../../packages/api/session-controller/src/file-references.ts"><code>packages/api/session-controller/src/file-references.ts</code></a></p>
+<p><a id="ctxsessionreferenceresolver--sessionreferenceresolver"></a></p>
+<h3 id="ctxsessionreferenceresolver--sessionreferenceresolver-1"><code>ctx.sessionReferenceResolver</code> — <code>SessionReferenceResolver</code></h3>
+<details class="source-note"><summary>查看接口原文说明</summary><p>Exact-read consumer that prepares immutable cross-session message context.</p></details>
+<pre><code>/**
+ * List reference candidates, ranked by working-directory affinity.
+ *
+ * Discovery runs at keystroke rate, so titles and subagent labels only ever
+ * come from projection reads; sessions without either fall back to their id.
+ *
+ * The list names every Session the session index holds, whatever identity the
+ * caller acts for; it is not narrowed to Sessions that caller else can read.
+ * A share viewer therefore learns the id, title, and working-directory path of
+ * each Session on the owner Host, and {@link prepare} reads the snapshot of a
+ * cited Session without asking who cited it. That exposure is a recorded
+ * LiveShare limitation, not a grant: narrowing the list is deferred.
+ * @param agent - target agent; self is excluded and its cwd drives ranking.
+ * @param query - optional search text: label and display title match
+ * fuzzily, session id and working directory as substrings. Matches keep the
+ * working-directory affinity order; relevance breaks ties within it.
+ * @param limit - optional positive result cap.
+ * @param signal - optional cancellation boundary for host autocomplete teardown.
+ * @returns candidates with canonical mention labels and presentation titles.
+ */
+async listCandidates( agent: Agent, query: string = '', limit: number = this.config.candidateLimit, signal?: AbortSignal, ): Promise&lt;SessionReferenceCandidate[]&gt;
+
+/**
+ * Remote face of {@link listCandidates}: the configured candidate limit
+ * applies, and every candidate carries the canonical mention a host inserts
+ * into the prompt draft.
+ * @param agent - target agent; self is excluded and its cwd drives ranking.
+ * @param query - optional search text, matched as {@link listCandidates} matches it.
+ * @param signal - caller cancellation.
+ * @returns mention-carrying candidates in rank order.
+ */
+@Remote('candidates') async remoteExportCandidates( agent: Agent, query: string, signal: AbortSignal, ): Promise&lt;SessionReferenceMentionCandidate[]&gt;
+
+/**
+ * Snapshot all references for one accepted direct message and return one aggregated durable context.
+ * Automatic budgets use the context capacity of `route`.
+ * Missing model capacity or adapter uses 64 KiB; other metadata lookup failures and cancellation reject preparation.
+ * Truncated previews include omission facts and a full-snapshot spill locator, or an explicit unavailable notice.
+ * Cancellation prevents context publication, including when storage completes after cancellation.
+ * @param agent - target agent; references to it are rejected.
+ * @param content - already host-normalized readable message content.
+ * @param references - structured source sessions in mention order.
+ * @param route - provider and model whose context capacity sizes the previews.
+ * @param signal - optional cancellation boundary for the active turn.
+ * @returns detached content and optional referenced-session context.
+ */
+async prepare( agent: Agent, content: ContentBlock[], references: SessionReferenceInput[], route: Readonly&lt;Pick&lt;LlmCallConfig, 'provider' | 'model'&gt;&gt;, signal?: AbortSignal, ): Promise&lt;PreparedReferencedMessage&gt;
+</code></pre>
+<p>Types: <a href="core.html">Agent</a> · <a href="llm-streaming.html">ContentBlock</a> · <a href="llm-streaming.html">LlmCallConfig</a></p>
+<p>Source: <a href="../../../packages/context/session-reference/src/index.ts"><code>packages/context/session-reference/src/index.ts</code></a></p>
+<!-- END GENERATED cordis-surface -->
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E6%96%87%E4%BB%B6%E5%80%99%E9%80%89%E9%A1%B9">文件候选项</a></li>
+<li class="h2"><a href="#%E8%BE%93%E5%85%A5%E4%B8%8E%E5%80%99%E9%80%89%E9%A1%B9">输入与候选项</a></li>
+<li class="h2"><a href="#%E5%87%86%E5%A4%87%E5%90%8E%E7%9A%84%E6%B6%88%E6%81%AF">准备后的消息</a></li>
+<li class="h2"><a href="#%E9%94%99%E8%AF%AF">错误</a></li>
+<li class="h2"><a href="#cordis-api">Cordis 接口</a></li>
+<li class="h3"><a href="#ctxfilereferences--filereferenceservice-abstract-seam-1">ctx.fileReferences — FileReferenceService (abstract seam)</a></li>
+<li class="h3"><a href="#ctxsessionfilereferences--sessionfilereferences-1">ctx.sessionFileReferences — SessionFileReferences</a></li>
+<li class="h3"><a href="#ctxsessionreferenceresolver--sessionreferenceresolver-1">ctx.sessionReferenceResolver — SessionReferenceResolver</a></li></ul></nav></aside></main>
+</body>
+</html>

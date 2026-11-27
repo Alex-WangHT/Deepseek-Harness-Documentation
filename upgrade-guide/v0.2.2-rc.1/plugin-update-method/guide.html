@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BundleInfo.update 取代 BundleInfo.updatable · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="bundleinfoupdate-取代-bundleinfoupdatable"><code>BundleInfo.update</code> 取代 <code>BundleInfo.updatable</code></h1>
+<h2 id="变更">变更</h2>
+<p><code>pluginManager.listBundles()</code> 不再返回 <code>BundleInfo.updatable: boolean</code>，改为返回可选的 <code>BundleInfo.update</code>：<code>listVersions</code> 能读取其较新版本的组合包为 <code>'registry'</code>，从固定到完整提交的 Git spec 安装的组合包为 <code>'git'</code>，<code>updateBundle</code> 无法替换的组合包不含此字段。此前标记为 <code>updatable: true</code> 的组合包现在为 <code>update: 'registry'</code>。当 <code>options.spec</code> 指向同一仓库目录的较新提交时，<code>updateBundle</code> 也接受 <code>'git'</code> 组合包。</p>
+<p><code>ManagementError['code']</code> 新增 <code>unexpected-package</code>：带 <code>InstallBundleOptions.expected</code> 运行的安装（<code>updateBundle</code> 总会传入该选项）在 spec 安装了其他包或其他版本时以此错误码失败。</p>
+<p>受影响的代码包括：通过 Host API、<code>@deepseek-ai/dsh-plugin-manager/types</code> 或 <code>@deepseek-ai/dsh-api-remotes/client</code> 中的远端客户端读取 <code>listBundles()</code> 的代码，以及对 <code>ManagementError['code']</code> 做穷尽 switch 的代码。<code>plugin_manager</code> 工具从未返回该字段，保持不变。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>替换每一处对 <code>updatable</code> 的读取。要判断 <code>listVersions</code> 能否列出组合包的版本，检查 <code>bundle.update === 'registry'</code>；要判断 <code>updateBundle</code> 是否能以任何方式替换它，检查 <code>bundle.update !== undefined</code>。</li>
+<li>如果代码对 <code>ManagementError['code']</code> 做穷尽 switch，需要处理 <code>unexpected-package</code>。</li>
+<li>运行类型检查；当不再有对 <code>updatable</code> 的读取，也没有未处理的 <code>ManagementError</code> 错误码时，类型检查通过。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

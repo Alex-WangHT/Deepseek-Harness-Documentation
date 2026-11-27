@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>按指令链设定 @deepseek-ai/dsh-agent-instructions 的 maxBytes · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="按指令链设定-deepseek-aidsh-agent-instructions-的-maxbytes">按指令链设定 <code>@deepseek-ai/dsh-agent-instructions</code> 的 <code>maxBytes</code></h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-agent-instructions</code> 的 <code>maxBytes</code> 原先限制完整的工作区指令基线和每条对账消息。现在它分别限制用户全局指令链（<code>$DSH_HOME/AGENTS.md</code> 与共享 agents 根目录）和项目指令链，因此同时包含两条链的消息最多可达配置值的两倍。导出的 <code>loadBaselineInstructions</code> 与 <code>renderAgentInstructions</code> 遵循同一上限。把 <code>maxBytes</code> 当作总提示词预算设定的部署会看到更大的上限。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>
+<p>若仍须遵守原来的总量，在部署的 <code>cordis.yml</code> 或 patch 中 <code>@deepseek-ai/dsh-agent-instructions</code> 配置行里把 <code>maxBytes</code> 减半；<code>dsh-base</code> 保持 <code>65536</code>。<code>maxBytes</code> 属于基线标识，因此修改后恢复的每个会话都会收到一次完整的替代基线。</p>
+<pre><code>- name: '@deepseek-ai/dsh-agent-instructions'
+  config:
+    maxBytes: 32768
+</code></pre>
+</li>
+<li>
+<p>启动新会话，在其会话日志中读取第一条 <code>source.kind</code> 为 <code>agent-instructions</code> 的 <code>user/message</code>：其文本不超过 <code>maxBytes</code> 的两倍，且一行 <code>Workspace instruction budget ...</code> 会指名所有被省略或截断的文件。</p>
+</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

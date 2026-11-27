@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ctx[Context.root] 取代 ctx.root，服务拦截元数据 API 重命名 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="ctxcontextroot-取代-ctxroot服务拦截元数据-api-重命名"><code>ctx[Context.root]</code> 取代 <code>ctx.root</code>，服务拦截元数据 API 重命名</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/cordis</code> 现在包含上游 Cordis 4.0.0-rc.12。针对上一版本编写的第三方插件和服务会受到以下影响：</p>
+<ul>
+<li><code>ctx.root</code> 不再存在。根上下文改为 <code>ctx[Context.root]</code>；<code>Context.root</code> 是 <code>Context</code> 类上导出的 symbol。在插件内读取 <code>ctx.root</code> 会抛出 <code>cannot get property "root" without inject</code>。</li>
+<li><code>Service.config</code> 改为 <code>Service.metadata</code>。服务用 <code>declare [Service.metadata]: T</code> 声明其拦截类型。</li>
+<li><code>[Service.resolveConfig](base?, head?)</code> 改为不带参数的 <code>[Service.resolveIntercept]()</code>。</li>
+<li>全局 symbol <code>Symbol.for('cordis.metadata')</code> 现在对应 <code>Service.metadata</code>。<code>@Inject()</code> 等装饰器存储的方法元数据改用 <code>symbols.decorator</code>（<code>Symbol.for('cordis.decorator')</code>）。</li>
+<li>服务的 <code>Config.merge</code> 钩子不再被调用。改为重写 <code>[Service.mergeIntercept](...values)</code>；它按优先级从低到高接收各个值。</li>
+<li>插件在对象形式的 <code>inject</code> 中声明的元数据现在优先级最低，用 <code>ctx.intercept()</code> 添加的拦截会覆盖它；此前是注入的值覆盖拦截。</li>
+<li>用 <code>ctx.isolate(name)</code> 创建的上下文不再回退到外层插件注入的 <code>name</code>。在其下启动的插件，以及在其自身提供撤回后的读取，都会抛出 <code>cannot get property "&lt;name&gt;" without inject</code>。</li>
+<li><code>ctx.parallel()</code> 失败时抛出的 <code>AggregateError</code> 的消息会注明事件名；在非活动状态下被销毁的 fiber（例如失败的 fiber）现在会进入 <code>FiberState.DISPOSED</code>。</li>
+</ul>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>将所有 <code>ctx.root</code> 替换为 <code>ctx[Context.root]</code>，并从 <code>@deepseek-ai/cordis</code> 以值的形式导入 <code>Context</code>。无法导入的纯 JavaScript 可以读取 <code>ctx[Symbol.for('cordis.root')]</code>。</li>
+<li>在服务类中，将 <code>declare [Service.config]</code> 改为 <code>declare [Service.metadata]</code>，将对 <code>[Service.resolveConfig]()</code> 的调用改为 <code>[Service.resolveIntercept]()</code>。原来的 <code>base</code> 参数改为在 <code>inject</code> 中声明，<code>head</code> 参数改为用 <code>ctx.intercept()</code> 添加。</li>
+<li>如果代码通过 <code>symbols.metadata</code> 或 <code>Symbol.for('cordis.metadata')</code> 读写装饰器的方法元数据，改用 <code>symbols.decorator</code>。</li>
+<li>将 <code>Config.merge</code> 的实现移到服务类的 <code>[Service.mergeIntercept](...values)</code> 方法中。</li>
+<li>如果插件依赖其 <code>inject</code> 元数据覆盖祖先的 <code>ctx.intercept()</code>，改为在该插件的上下文上用 <code>ctx.intercept()</code> 设置该值。</li>
+<li>如果 <code>ctx.isolate(name)</code> 之下的代码需要外层插件的服务，在隔离的上下文中提供该服务，或从未隔离的上下文启动这段代码。</li>
+<li>运行 TypeScript 构建：引用 <code>ctx.root</code>、<code>Service.config</code> 和 <code>Service.resolveConfig</code> 的代码会编译失败。启动插件，确认服务可以解析，日志名称保持不变。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

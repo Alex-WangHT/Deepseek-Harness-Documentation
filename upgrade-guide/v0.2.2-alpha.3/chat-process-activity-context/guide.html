@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat ProcessActivity 新增 context · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="chat-processactivity-新增-context">Chat <code>ProcessActivity</code> 新增 <code>context</code></h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-client-ui-chat/client</code> 导出的 <code>ProcessActivity</code> 新增成员 <code>context</code>。成员全部为上下文注入的已结束过程组以它作为唯一类别。<code>ProcessActivitySummary.running</code> 的类型改为新导出的 <code>RunningProcessActivity</code>，该类型不含 <code>context</code>。对 <code>ProcessActivity</code> 做穷尽 switch 或为每个成员映射文案、图标的扩展受影响。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在处理全部 <code>ProcessActivity</code> 成员的位置补上 <code>context</code> 分支，例如 <code>Record&lt;ProcessActivity, …&gt;</code> 或以 <code>assertNever</code> 结尾的 <code>switch</code>。</li>
+<li>读取 <code>summary.running</code> 且无需覆盖 <code>context</code> 的值，类型改为 <code>RunningProcessActivity</code>。</li>
+<li>运行扩展的类型检查，确认没有缺少成员的编译错误。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

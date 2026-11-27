@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CUA 系统输入 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="cua-系统输入">CUA 系统输入</h1>
+<h2 id="变更">变更</h2>
+<p>CUA 将 <code>useSystemPointer</code> 改为 <code>useSystemInput</code>，能力字段 <code>systemPointer</code> 改为 <code>systemInput</code>，配置项 <code>requireSystemPointerApproval</code> 改为 <code>requireSystemInputApproval</code>。macOS 的 <code>mouseMove</code>、<code>toggleMouse</code>、<code>click</code>、<code>drag</code>、<code>pressKey</code> 和 <code>sendKeyEvent</code> 支持此选项。显式系统点击和拖动同时发送鼠标事件及键盘修饰键的按下、松开事件。省略或传 <code>false</code> 保留默认输入方式。Windows 暂不开放此能力。</p>
+<p>系统输入授权覆盖键盘和鼠标操作。错误码由 <code>MOUSE_CONTROL_*</code>、<code>MOUSE_APPROVAL_*</code> 改为 <code>SYSTEM_INPUT_*</code>、<code>SYSTEM_INPUT_APPROVAL_*</code>。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>将 CUA 程序和原始请求中的 <code>useSystemPointer</code> 替换为 <code>useSystemInput</code>。单独按下和松开时使用相同选项。键盘选项放在 <code>pressKey(key, modifiers, options)</code> 或 <code>sendKeyEvent(key, direction, options)</code> 的第三个参数。</li>
+<li>将 profile 或 home patch 中的 <code>requireSystemPointerApproval</code> 改为 <code>requireSystemInputApproval</code>，能力检查改为 <code>systemInput</code>，并更新错误码前缀。</li>
+<li>随 Host 一起重建或升级 macOS helper。选择系统输入前确认 <code>cua.getCapabilities().systemInput</code>，激活并观察目标，验证一次带修饰键的点击或按键并检查结果。<code>typeText</code>、<code>paste</code>、<code>scroll</code> 和 AX 方法不接受此选项。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

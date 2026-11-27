@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepSeek 网页搜索与获取按计费方式选择凭据 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="deepseek-网页搜索与获取按计费方式选择凭据">DeepSeek 网页搜索与获取按计费方式选择凭据</h1>
+<h2 id="变更">变更</h2>
+<p>DeepSeek Search 与 Fetch API（<code>web-deepseek-api</code>）过去只在 <code>deepseek-account</code> 会话中使用已登录账号；其他会话需要 API 密钥。新增的 <code>searchBilling</code> 与 <code>fetchBilling</code> 设置接受 <code>auto</code>（默认）、<code>account</code> 或 <code>api-key</code>。在 <code>auto</code> 下，DeepSeek 模型路由的行为不变；其他会话与会话之外的操作在没有密钥时改用已登录账号。<code>account</code> 只使用账号，<code>api-key</code> 只使用密钥。非空的 <code>*BaseURL</code> 或 <code>*ApiKeyEnv</code> 设置仍然优先。其他提供方（包括本地 HTTP 抓取）不受影响。</p>
+<p>在 TypeScript 中，<code>DeepSeekSearchApiOptions</code> 与 <code>DeepSeekFetchApiOptions</code> 移除了顶层 <code>baseURL</code>。其 <code>auth</code> 改为 <code>{ sources, missingCredentialMessage? }</code>。每个账号或 API 密钥来源携带自己的地址；列表顺序替代隐式的账号优先顺序。直接调用提供方构造函数的代码需要迁移。</p>
+<p>传入 <code>AbortSignal</code> 时，凭据读取错误现在保留原始 <code>Error</code> 作为 <code>cause</code>，诊断也保留其名称，不再额外包装一层 <code>Error:</code>。解析函数抛出名为 <code>AbortError</code> 的 DOMException 时，即使该 signal 未取消，现在也返回 <code>WEB_ABORTED</code>，而非 <code>WEB_PROVIDER_ERROR</code>。未传 signal 的路径原本就采用此行为。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>
+<p>要禁用新增的账号回退，在 <code>web-deepseek-api</code> 行把两个能力都设为 <code>api-key</code>；也可以在<strong>插件 &gt; 内置插件配置 &gt; 网页搜索与获取</strong>中，选中相应的 DeepSeek API 后选择 <strong>DeepSeek API Key</strong>：</p>
+<pre><code>- name: '@deepseek-ai/dsh-web-deepseek-api'
+  config:
+    searchBilling: api-key
+    fetchBilling: api-key
+</code></pre>
+<p>这也会禁用账号会话中的账号计费，并不能完全恢复原来按路由选择的行为。</p>
+</li>
+<li>
+<p>迁移直接调用 <code>DeepSeekSearchApiProvider</code> 与 <code>DeepSeekFetchApiProvider</code> 构造函数的代码。下表描述 TypeScript 选项，而非 YAML 设置：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>原选项</th>
+<th>替换方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>baseURL: base</code>、<code>auth.apiKey: key</code></td>
+<td><code>auth.sources: [{ kind: 'api-key', baseURL: base, key }]</code></td>
+</tr>
+<tr>
+<td><code>auth.resolveApiKey</code>、<code>auth.apiKeyEnv</code></td>
+<td>API 密钥来源的 <code>key: { ref, configured, resolve }</code>。保留原引用（省略时为 <code>DEEPSEEK_API_KEY</code>）；<code>configured()</code> 只检查是否存在，不读取值，<code>resolve()</code> 读取值。</td>
+</tr>
+<tr>
+<td><code>auth.account</code></td>
+<td><code>{ kind: 'account', ...account }</code>；保留其地址和回调。放在 Key 来源之前可保留账号优先行为。</td>
+</tr>
+<tr>
+<td><code>auth.missingKeyMessage</code></td>
+<td><code>auth.missingCredentialMessage</code></td>
+</tr>
+<tr>
+<td><code>auth.invalidRoute</code></td>
+<td>在无效来源的位置放置 <code>{ kind: 'misconfigured', message }</code>；只有轮到该项才失败。</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p>更新错误处理，将解析函数的 <code>AbortError</code> 识别为取消。不要依赖额外的错误包装层或其诊断前缀。</p>
+</li>
+<li>
+<p>确认迁移后的构造代码通过类型检查。选中 DeepSeek API 并使用 <code>api-key</code> 计费时，缺少密钥会隐藏相应工具；配置密钥后可以发请求。本地 HTTP 抓取不受影响。</p>
+</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

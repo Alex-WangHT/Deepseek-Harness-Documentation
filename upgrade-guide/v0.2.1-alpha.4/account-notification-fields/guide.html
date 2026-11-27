@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>更新账号通知使用方 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="更新账号通知使用方">更新账号通知使用方</h1>
+<h2 id="变更">变更</h2>
+<p><code>DeepSeekAccount.getUnnotifiedBonuses()</code> 和 <code>account/getUnnotifiedBonuses</code> 返回的公开类型 <code>AccountBonusNotification</code> 保留 <code>campaign</code>、<code>amount</code>、<code>currency</code> 和 <code>grantedAt</code>，作为类型为 <code>JsonValue</code> 的可选元数据，不做校验。通知保留 <code>orderId</code>、<code>message</code> 和 <code>expiresAt</code>，并新增可选的 <code>title</code>。空字符串 <code>expiresAt</code> 表示通知永不过期。<code>orderId</code> 接受任意字符串，不再要求 UUID 格式。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>使用可选元数据前先收窄类型；这些值不再保证存在或符合原有格式。展示 <code>message</code>，在 <code>title</code> 缺省时使用客户端默认标题。</li>
+<li>解析时间戳前，将空字符串 <code>expiresAt</code> 视为永不过期。确认通知时原样传递 <code>orderId</code>。</li>
+<li>更新提供者测试夹具以使用当前字段。确认非 UUID 标识、空过期时间的通知可以展示并确认。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

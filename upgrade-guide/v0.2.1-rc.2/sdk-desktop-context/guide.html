@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDK 桌面工具与上下文 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="sdk-桌面工具与上下文">SDK 桌面工具与上下文</h1>
+<h2 id="变更">变更</h2>
+<p>现有 <code>sdk</code> profile 现在包含 <code>present</code>、<code>ask_user_question</code>、定时任务工具、文件引用说明和时间上下文。它不启动 Web server。默认仍使用原生工具执行；通过<a href="../tool-executor-plugins/guide.html">执行器 overlay</a> 选择 PTC。<code>sdk-minimal</code> 保持不变。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>继续选择 <code>sdk</code>。通过 <code>onUserQuestion</code>（TypeScript）或 <code>on_user_question</code>（Python）使用原生协议回答内建问题，或保留进程内的 <code>user-questions/request</code> 回答方；没有回答方时，工具报告 <code>NO_PROVIDER</code>。</li>
+<li>工作目录和模型仍来自 SDK 初始化。SDK profile 不挂载 Web 专用的 checkout 和 GUI 开发上下文。</li>
+<li>需要保留之前模型可见工具/上下文组合的自定义配置，可以禁用 <code>present</code>、<code>tool-ask-user</code>、<code>tool-schedule</code>、<code>file-reference-local</code>、<code>deliverable-file-references</code> 和 <code>time-context</code> 配置项。升级前请检查固定的提示词和工具 schema。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

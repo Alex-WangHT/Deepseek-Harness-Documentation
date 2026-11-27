@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Office Kit · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-5">子系统参考</a></nav><article>
+<h1 id="office-kit">Office Kit</h1>
+<p><a href="../../../packages/document/README.zh.md">document 包族</a> 在 Node 宿主上渲染、转换 Office 文件并重算工作簿。消费者负责源文件读取授权与展示；共享提供方负责引擎、有界准入、临时输出复用和私有输出存储。<a href="../../../packages/document/tool-office/README.zh.md"><code>office_render</code>、<code>office_convert</code> 和 <code>office_recalculate</code> 工具</a>是面向模型的消费者；提供方本身不创建 Session 事件。</p>
+<h2 id="所有权">所有权</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>所有者</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../../packages/document/office-kit/README.zh.md">office-kit</a></td>
+<td><code>ctx.officeKit</code>：共享 LibreOffice 渲染、转换与重算，有界准入、输出缓存和按 Session 划分的输出存储；解析提供方自身的 Kit 入口、从该安装定位的引擎清单，以及映射到 ASAR 解包目录的原生路径</td>
+</tr>
+<tr>
+<td><a href="../../../packages/document/tool-office/README.zh.md">tool-office</a></td>
+<td>按需激活的 <code>office_render</code>、<code>office_convert</code> 和 <code>office_recalculate</code> 工具：工具结果中的渲染图片，以及供 shell 复制的转换或重算文件</td>
+</tr>
+<tr>
+<td><a href="../../../packages/bundle/web-app/README.zh.md">Web bundle</a>与 <a href="../../../packages/bundle/sdk-app/README.zh.md">SDK bundle</a></td>
+<td>由宿主消费者共享的单个可配置提供方及 <code>tool-office</code></td>
+</tr>
+<tr>
+<td><a href="../../../packages/client/ui-sidebar-documentpreview/README.zh.md#office-preview">Office 预览 Client</a></td>
+<td>Office 扩展名选择、PDF 复用和缺失字体提示</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="请求和结果">请求和结果</h2>
+<p><a href="../../../packages/document/office-kit/src/types.ts"><code>OfficeKitRequest</code></a>包含已授权的源键与版本、可选 stat 大小、延迟的 <code>read(signal, maxBytes)</code> 回调、前台或后台优先级以及 <code>OfficeExtension</code>：<code>doc</code>、<code>docx</code>、<code>xls</code>、<code>xlsx</code>、<code>ppt</code> 或 <code>pptx</code>。<code>OfficeKit.convert(request, signal?)</code> 返回一个完整 PDF 结果。<code>renderImages()</code> 返回选定页、幻灯片或工作表区域的有界 PNG 图片；<code>convertTo()</code> 与 <code>recalculate()</code> 把输出按请求的属主保存在提供方的 <code>outputDirectory</code> 下并返回其 Host 路径。它们的请求类型接受 OpenDocument 输入，图片渲染还接受 PDF。所有方法共用准入和缓存。取消遵循调用方和提供方生命周期；校验、输出和引擎失败以分类的 <code>OfficeKitError</code> 拒绝。</p>
+<p><code>OfficeKitPriority</code> 对请求的预览或 QA 使用 <code>foreground</code>，对推测工作使用 <code>background</code>。<code>OfficeSourceKey</code> 为调用方拥有的已授权源定位符增加品牌类型。<code>OfficeKitGeneration</code> 表示提供方生命周期，<code>OfficeKitKey</code> 表示其内容身份；消费者不解析这两种不透明值。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>结果字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pdf</code></td>
+<td>调用方拥有的 <code>Uint8Array</code>，包含完整 PDF</td>
+</tr>
+<tr>
+<td><code>missingFonts</code></td>
+<td>本次转换无法使用的文档请求字体名称</td>
+</tr>
+<tr>
+<td><code>cacheKey</code></td>
+<td>不透明的转换 generation 加扩展名与源内容身份</td>
+</tr>
+<tr>
+<td><code>generation</code></td>
+<td>提供方生命周期；替换后缓存 PDF 不再可复用</td>
+</tr>
+</tbody>
+</table></div>
+<p>提供方先准入延迟读取，再分配源文件字节；按内容身份共享转换，并在返回前删除私有临时目录。返回的 PDF 字节在提供方释放后仍有效。源文件和 PDF 字节不会进入 Session 存储。消费者可通过<a href="../../../packages/api/workspace-files/README.zh.md">工作区文件</a>执行已授权的有界读取。</p>
+<h2 id="预览读取">预览读取</h2>
+<p><code>RenderedDocumentBytes</code> 携带工作区文件元数据、原生 PDF <code>data</code>、<code>missingFonts</code> 和 <code>generation</code>；转换后的 PDF 附带原始源文件身份。</p>
+<p><code>officeKit.render</code> Remote 方法通过 Session 的<a href="../../../packages/api/workspace-files/README.zh.md">工作区文件</a>服务检查源文件授权与版本。取得转换容量后，<code>fs.readBytes</code> 在预留字节容量内提供原始输入；该读取受 Office 输入上限约束。二进制 Remote 将 PDF 投影为 multipart 附件，并在 Client 恢复为由 <code>ArrayBuffer</code> 支撑的 <code>Uint8Array</code>。源访问失败直接传递；大小和引擎失败只暴露分类原因，不含诊断信息。转换不激活 Agent 或追加事件。</p>
+<p><code>api/remotes</code> 挂载转换服务生成的 Remote 描述符。共享文档预览包使用完整字节加载和现有 PDF.js Worker 注册 Office 格式。每次预览读取都会重新检查渲染 generation、源文件授权和版本，再共享进行中的转换或缓存 PDF。连接重置和插件卸载会取消请求并清空缓存字节。缺少服务时显示本地化配置引导。</p>
+<h2 id="引擎选择和限制">引擎选择和限制</h2>
+<p>外部 <a href="https://github.com/deepseek-ai/dsh-libreoffice-kit"><code>@deepseek-ai/libreoffice-kit</code></a> Node API 选择其预编译引擎。kit 独立维护版本和发布流程，具体归属由<a href="../../../.agents/notes/implemented/architecture/2026-09-14-independent-libreoffice-kit.zh.md">发布归属决策</a>定义。应用构建时安装已发布的 npm 包。应用打包要求目标已声明的原生引擎；kit 未为该目标声明原生引擎时使用 Node WASM。<a href="../../../packages/document/office-kit/README.zh.md">平台引擎参考</a>定义安装和打包规则。元数据无效、必需资源缺失和转换错误都会拒绝请求，不切换引擎。提供方的 Kit 缺失或导入失败时，提供方仍会注册，并以 <code>unavailable</code> 拒绝转换。转换在 Host 使用磁盘输入输出路径，不使用浏览器转换引擎或字体 RPC。</p>
+<p><a href="../../../packages/document/office-kit/README.zh.md#use-this-package">Host 提供方配置</a>负责并发、期限、输入输出上限、归档上限、图像分辨率和字体访问。原生/WASM 实现和资产分发属于 kit 工作区。系统 LibreOffice 探测、运行时引擎下载、持久输出缓存、写入工作区和面向模型的展示不属于此提供方。</p>
+<!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
+<p><a id="cordis-surface"></a></p>
+<h2 id="cordis-api">Cordis 接口</h2>
+<p>以下接口从源码生成，签名保留源码注释。<a href="../cordis-primer.html#dispatch-modes">查阅事件派发模式</a>，或查看<a href="../cordis-api/inherited.html">框架继承接口</a>。</p>
+<p><a id="ctxofficekit--officekit"></a></p>
+<h3 id="ctxofficekit--officekit-1"><code>ctx.officeKit</code> — <code>OfficeKit</code></h3>
+<details class="source-note"><summary>查看接口原文说明</summary><p>A provider lifetime owns all converters, queued calls, and temporary files.</p></details>
+<pre><code>/**
+ * Convert Office bytes to PDF without modifying the source or writing Session events.
+ * @param request - authorized metadata and deferred bounded source read.
+ * @param signal - caller cancellation; provider disposal also stops active work.
+ * @returns caller-owned PDF bytes after conversion and scratch cleanup settle; canceled readers reject independently.
+ * @throws {OfficeKitError} Invalid input, unusable output, or engine failure; cancellation rejects with its reason.
+ */
+async convert(request: OfficeKitRequest, signal?: AbortSignal): Promise&lt;OfficeKitResult&gt;
+
+/**
+ * Render selected pages, slides, or worksheet areas of one document as PNG images. Requests share the admission
+ * queue, concurrency, source-byte reservation, and cache with previews, and run at foreground priority.
+ * @param request - authorized metadata, deferred bounded source read, selection, and complete-result limits.
+ * @param signal - caller cancellation; provider disposal also stops active work.
+ * @returns caller-owned images in document order whose count, per-image size, and total bytes satisfy the limits.
+ * @throws {OfficeKitError} `invalid-request` for a selection the engine rejects, `output-too-large` when the
+ * selection exceeds a limit, and the other conversion codes; cancellation rejects with its reason.
+ */
+async renderImages(request: OfficeImagesRequest, signal?: AbortSignal): Promise&lt;OfficeImagesResult&gt;
+
+/**
+ * Convert one document to another format at foreground priority, sharing admission, concurrency, and cache with
+ * previews, and save the result in the provider's output store.
+ * @param request - authorized metadata, deferred bounded source read, target format, and output owner and name.
+ * @param signal - caller cancellation; provider disposal also stops active work.
+ * @returns the saved file's absolute Host path and size; the file is deleted after `outputRetentionMs`, when older
+ * outputs need `maxOutputStoreBytes`, when the Session whose id is `output.owner` is disposed, or when the provider is disposed.
+ * @throws {OfficeKitError} `invalid-request` for a format or sheet the engine rejects and the other conversion
+ * codes; cancellation rejects with its reason.
+ */
+async convertTo(request: OfficeConversionRequest, signal?: AbortSignal): Promise&lt;OfficeFileResult&gt;
+
+/**
+ * Recalculate every formula of one workbook at foreground priority and save formulas with refreshed cached results, sharing admission,
+ * concurrency, and cache with previews, and save the workbook in the provider's output store. This does not validate
+ * formulas or business data.
+ * @param request - authorized workbook metadata, deferred bounded source read, output format, and output owner and name.
+ * @param signal - caller cancellation; provider disposal also stops active work.
+ * @returns the saved workbook's absolute Host path and size, retained like {@link convertTo} outputs.
+ * @throws {OfficeKitError} Invalid input, unusable output, or engine failure; cancellation rejects with its reason.
+ */
+async recalculate(request: OfficeRecalculationRequest, signal?: AbortSignal): Promise&lt;OfficeFileResult&gt;
+
+/**
+ * Read and convert one Office file using the Session's ordinary filesystem authorization.
+ * @param workspaceFileScope - Session header lookup shared with workspaceFiles.
+ * @param path - absolute or workspace-relative Office path.
+ * @param priority - foreground preview or speculative background work.
+ * @param signal - Remote cancellation; disposal also cancels outstanding reads and conversions.
+ * @returns complete PDF bytes with original source identity and missing font families.
+ */
+@Remote async render( workspaceFileScope: WorkspaceFileScope, path: string, priority: OfficeKitPriority, signal: AbortSignal, ): Promise&lt;RenderedDocumentBytes&gt;
+
+/**
+ * Read the current rendering generation before reusing a Client PDF.
+ * @param signal - Remote caller cancellation.
+ * @returns provider lifetime, replaced with rendering, font, or engine configuration.
+ */
+@Remote('generation') getGeneration(signal: AbortSignal): OfficeKitGeneration
+</code></pre>
+<p>Source: <a href="../../../packages/document/office-kit/src/index.ts"><code>packages/document/office-kit/src/index.ts</code></a></p>
+<!-- END GENERATED cordis-surface -->
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E6%89%80%E6%9C%89%E6%9D%83">所有权</a></li>
+<li class="h2"><a href="#%E8%AF%B7%E6%B1%82%E5%92%8C%E7%BB%93%E6%9E%9C">请求和结果</a></li>
+<li class="h2"><a href="#%E9%A2%84%E8%A7%88%E8%AF%BB%E5%8F%96">预览读取</a></li>
+<li class="h2"><a href="#%E5%BC%95%E6%93%8E%E9%80%89%E6%8B%A9%E5%92%8C%E9%99%90%E5%88%B6">引擎选择和限制</a></li>
+<li class="h2"><a href="#cordis-api">Cordis 接口</a></li>
+<li class="h3"><a href="#ctxofficekit--officekit-1">ctx.officeKit — OfficeKit</a></li></ul></nav></aside></main>
+</body>
+</html>

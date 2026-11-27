@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>持久终端改为在 Web 侧栏打开 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="持久终端改为在-web-侧栏打开">持久终端改为在 Web 侧栏打开</h1>
+<h2 id="变更">变更</h2>
+<p><strong>持久终端</strong> bundle（<code>@deepseek-ai/dsh-experimental-terminal-bundle</code>）原先通过 <code>@deepseek-ai/dsh-terminal-bash</code> 运行 Agent 终端：POSIX 上是不加载配置文件的 Bash，Windows 上是 PowerShell，人看不到这些终端，而且有终端打开时会拒绝切换沙箱模式。现在它的 <code>optional-persistent-terminals</code> 分组改为挂载 <a href="../../../../../packages/experimental/terminal-panel/README.zh.md"><code>@deepseek-ai/dsh-terminal-panel</code></a>。每次 <code>terminal_open</code> 都会成为一个侧栏标签页，运行执行环境的默认 shell 并加载人的启动文件，Windows 上依次优先 <code>pwsh</code> 和 <code>powershell</code>；人可以在其中输入并接管。该 bundle 还会注册 <code>user_terminal_list</code> 和 <code>user_terminal_read</code>，并且需要挂载终端控制器的 Web 或 Desktop 组合。</p>
+<p>针对已移除的 <code>optional-terminal-bash</code> 或 <code>optional-terminal-pwsh</code> 行的 profile patch，以及借这些行配置 <code>@deepseek-ai/dsh-terminal-bash</code> 选项（例如 <code>pollIntervalMs</code>）的 patch，都不再生效。没有终端控制器的 headless 或其他组合，不再能从这个 bundle 得到可用的 <code>shell</code> 后端。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在 profile patch（<code>cordis.patch.yml</code>）中删除针对 id <code>optional-terminal-bash</code> 和 <code>optional-terminal-pwsh</code> 的条目。如需调整新后端，请以 <code>optional-terminal-panel</code> 为目标，使用<a href="../../../../../packages/experimental/terminal-panel/README.zh.md#use-this-package">它的配置字段</a>，例如 <code>config: { timeoutMs: 60000 }</code> 或 <code>config: { readUserTerminals: false }</code>。</li>
+<li>在 headless 中使用时，不要启用该 bundle，而是在自己的 patch 中挂载 <code>@deepseek-ai/dsh-terminal</code>、<code>@deepseek-ai/dsh-terminal-bash</code> 和 <code>@deepseek-ai/dsh-tool-terminal</code>。</li>
+<li>确认 <code>$DSH_HOME/profiles/&lt;name&gt;/package.json</code> 的 <code>dsh.profile.bundles</code> 中保留 <code>@deepseek-ai/dsh-experimental-terminal-bundle</code>，重启该 profile，再让 Agent 打开一个终端，侧栏中出现带 <strong>Agent</strong> 徽标的标签页，即说明迁移完成。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

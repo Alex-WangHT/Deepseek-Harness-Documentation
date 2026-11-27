@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>账号登录错误码 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="账号登录错误码">账号登录错误码</h1>
+<h2 id="变更">变更</h2>
+<p><code>SignInErrorCode</code> 新增 <code>no-response</code>。当 fetch 在返回 Response 前失败（包括单次请求超时）时，<code>account/getState</code>、<code>account/startSignIn</code> 和 <code>account/watch</code> 返回的账号状态报告此代码。这些失败此前报告 <code>network</code>。HTTP 响应错误仍报告 <code>network</code>；授权尝试到期仍报告 <code>expired</code>。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在账号 API 或 <code>@deepseek-ai/dsh-deepseek-account</code> 的客户端中，为 <code>SignInAttemptView.errorCode</code> 的校验器和穷尽处理逻辑添加 <code>no-response</code>。</li>
+<li>对 <code>no-response</code> 提示检查网络。对 <code>network</code> 保留通用失败处理；该代码也涵盖 HTTP 和账号详情获取失败。</li>
+<li>确认客户端接受 <code>errorCode: 'no-response'</code> 的登录失败状态并提供重试，同时 HTTP 错误响应仍使用通用失败处理。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

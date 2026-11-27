@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“个性化推荐” bundle 已移除 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="个性化推荐-bundle-已移除">“个性化推荐” bundle 已移除</h1>
+<h2 id="变更">变更</h2>
+<p>在 0.2.2-rc.4 中，在插件管理页开启“个性化推荐”会把 <code>@deepseek-ai/dsh-personalized-recommendations</code> 追加到 <code>$DSH_HOME/profiles/&lt;name&gt;/package.json</code> 的 <code>dsh.profile.bundles</code>。该 bundle 插入 <code>action-cards</code>、<code>client-ui-action-cards</code>、<code>creation-recommendations</code>、<code>client-ui-creation-recommendations</code>、<code>plugin-recommendations</code> 和 <code>client-ui-plugin-recommendations</code> 六行；没有开启它的 profile 不显示卡片。</p>
+<p>下一版本移除该 bundle。<code>@deepseek-ai/dsh-web-app</code> 在每个 Web 和桌面端 profile 中以相同的 id 挂载这六行，因此默认会提供卡片。“设置 → 通用设置 → 个性化推荐”写入 <code>action-cards</code> 行的 <code>enabled</code>：关闭后，之后的请求不再列出这两个卡片 Skill，已经显示的卡片照常可用（<a href="../../../../../packages/interaction/action-cards/README.zh.md">操作卡片</a>）。</p>
+<p>加载 profile 时会从其 <code>dsh.profile.bundles</code> 中删除 <code>@deepseek-ai/dsh-personalized-recommendations</code> 并重写 <code>package.json</code>；其他 manifest 字段保持不变。已有会话中的卡片保持原状态。</p>
+<p><code>cordis.patch.yml</code> 和 <code>--patch</code> overlay 中的行级覆盖继续生效。例如，<code>creation-recommendations</code> 上的 <code>disabled: true</code> 会阻止它注册 Skill，即使通用设置里的总开关已经开启。操作总开关不会启用被禁用的组件，插件管理页也不再提供旧 bundle 的组件开关。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>启动升级后的 profile 前，检查 <code>$DSH_HOME/profiles/&lt;name&gt;/cordis.patch.yml</code> 和所有 <code>--patch</code> overlay 中针对上述六个行 id 的覆盖项。如需恢复全部组件，并通过通用设置的总开关控制推荐，移除其中旧的 <code>disabled: true</code> 字段。只有覆盖项仅含 <code>id</code>、可选的 <code>name</code> 和 <code>disabled</code> 时，才删除整个覆盖项；否则保留其他字段及 <code>config</code>。</li>
+<li>恢复组件后如需继续关闭推荐，在已有 <code>action-cards</code> 覆盖项中设置 <code>config.enabled: false</code>；没有该覆盖项时，再向 profile 的 <code>cordis.patch.yml</code> 加入 <code>- {id: action-cards, config: {enabled: false}}</code>。启动后，“设置 → 通用设置 → 个性化推荐”控制的就是这个值。</li>
+<li>用每个受影响的 profile 启动一次 <code>dsh</code>，自动移除已退役的 bundle 选项。由其他工具写入的 profile 目录需要自行从 <code>dsh.profile.bundles</code> 删除该条目。</li>
+<li>确认：<code>dsh.profile.bundles</code> 不再列出该 bundle，插件管理页不再显示异常的“个性化推荐”条目，且“通用设置”中显示“个性化推荐”开关。六个组件均已启用且总开关开启时，新建的普通模式对话能加载 <code>official-plugins</code> 和 <code>personalized-pages</code> 两个 Skill。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

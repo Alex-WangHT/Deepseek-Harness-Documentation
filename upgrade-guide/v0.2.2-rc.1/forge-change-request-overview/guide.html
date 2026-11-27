@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forge 快照携带变更请求概览，操作报告结果不明 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="forge-快照携带变更请求概览操作报告结果不明">Forge 快照携带变更请求概览，操作报告结果不明</h1>
+<h2 id="变更">变更</h2>
+<p><code>ChangeRequestSnapshot</code> 新增七个必填字段：<code>reviewers</code> 与 <code>reviewersTruncated</code>、<code>closingIssues</code> 与 <code>closingIssuesTruncated</code>、<code>branchUpdates</code>、<code>canRequestReviews</code>，以及 <code>canRerunChecks</code>。<code>ChangeRequestCheck</code> 新增必填的 <code>rerun: ForgeCheckId | null</code>，指出提供方如何重跑该检查。变更请求卡片读取这些字段，列出评审者、关联 issue 与分支更新，并提供重跑失败检查、请求评审与更新分支。</p>
+<p><code>ForgeActionFailure['code']</code> 新增 <code>unknown</code>：主机的答复无法确认结果，改动可能已经生效。GitHub 提供方在 GitHub 未确认已审阅标记、评审请求与分支更新的结果时返回它；<code>ctx.forge.markReady</code> 与 <code>ctx.forge.merge</code> 只在提供方返回它时才会返回。</p>
+<p><code>ForgeProvider</code> 还新增可选的 <code>viewedFiles</code> 与 <code>setViewed</code>、<code>rerunChecks</code>、<code>requestReviews</code> 与 <code>reviewerCandidates</code>，以及 <code>updateBranch</code>；未实现它们的提供方照常工作，卡片不提供对应操作。</p>
+<p>受影响的是通过 <code>ctx.forge.register</code> 注册的第三方 <code>ForgeProvider</code> 实现，以及其他构造 <code>ChangeRequestSnapshot</code> 或 <code>ChangeRequestCheck</code> 值的代码。所有类型都来自 <code>@deepseek-ai/dsh-experimental-forge</code>。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在提供方构造的每个 <code>ChangeRequestCheck</code> 中设置 <code>rerun: null</code>，除非提供方实现了 <code>rerunChecks</code>；实现了的提供方为每个可重跑的检查给出能再次解析的品牌化 <code>ForgeCheckId</code>，GitHub Actions 运行的做法见 <a href="../../../../../packages/experimental/forge-github/src/graphql.ts"><code>actionsRun</code></a>。</li>
+<li>在每个 <code>ChangeRequestSnapshot</code> 中设置托管平台报告的概览字段。没有平台数据时，使用 <code>reviewers: []</code>、<code>reviewersTruncated: false</code>、<code>closingIssues: []</code>、<code>closingIssuesTruncated: false</code>、<code>branchUpdates: []</code>、<code>canRequestReviews: false</code> 与 <code>canRerunChecks: false</code>；卡片随后只显示评审结论，不提供概览操作。</li>
+<li>可选地实现新的提供方方法；<a href="../../../../../packages/experimental/forge-github/src/provider.ts"><code>GitHubProvider</code></a> 展示了每个方法，契约见 <a href="../../../subsystems/forge.html#overview-and-viewed-marks">forge 子系统页面</a>。</li>
+<li>在所有对 <code>ForgeActionFailure['code']</code> 做穷举的地方处理 <code>unknown</code>：提示需要到主机上核对结果，核对之前不要再次尝试该改动。</li>
+<li>运行类型检查；提供方构造的每个快照与检查都设置了新字段、且没有未处理的 <code>ForgeActionFailure</code> 代码时即通过。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

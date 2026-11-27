@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实操手册：添加 Session 日志格式版本 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-2">开发操作手册</a></nav><article>
+<h1 id="实操手册添加-session-日志格式版本">实操手册：添加 Session 日志格式版本</h1>
+<h2 id="概述">概述</h2>
+<p>本教程介绍如何添加下一个 Session 日志格式版本，同时不改写已发布数据。阅读<a href="../session-format-status.html">版本与发布状态真源</a>，确定工作区写入器与最新已发布格式。令 N 表示经核实的已发布格式，N+1 表示目标版本；名称与元数据中的这些占位符须替换为数字。开始前，请准备可用的贡献者工作区，并阅读<a href="adding-a-package.html">包检查清单</a>、<a href="../../../packages/session/session-format/README.zh.md">格式库</a>和<a href="../../../.agents/notes/implemented/architecture/2026-08-31-released-session-format-migrations.zh.md">已发布格式决策</a>。</p>
+<h2 id="目录">目录</h2>
+<ul>
+<li><a href="#choose-the-version">1. 选择版本与发布基线</a></li>
+<li><a href="#add-an-identity-edge">2. 添加恒等迁移边</a></li>
+<li><a href="#stages-and-validation">3. 实现每份产物独占的 Stage 与校验</a></li>
+<li><a href="#current-version-consumers">4. 更新当前版本消费方</a></li>
+<li><a href="#snapshot-successors">5. 创建快照后继代际</a></li>
+<li><a href="#validate">6. 验证集成结果</a></li>
+<li><a href="#v4-corpus-trial">开发者 V4 日志集试迁移</a></li>
+<li><a href="#dev-note">开发备注</a></li>
+</ul>
+<p><a id="choose-the-version"></a></p>
+<h2 id="1-选择版本与发布基线">1. 选择版本与发布基线</h2>
+<p>只有有效判别信息无法阻止不安全解释时，才提升格式版本。头、事件封装、事件语义或重建的结构变更需要按<a href="../../../.agents/notes/implemented/process/2026-10-08-session-reader-compatibility-review.zh.md">读取器兼容性规则</a>评估，不会自动升版本。通过<a href="reviewing-persistence-type-changes.html">类型变更流程</a>记录安全的同版本演进。区分 Session 格式整数与包发布版本、SQLite schema 版本、投影单元版本及协议包装层版本。</p>
+<p>确定需要升版本时，N 取<a href="../session-format-status.html">版本／状态</a>中的已接受或已发布版本。已接受 V4 之后，即使尚未记录 V4 发布，此次升版本也需要 V5；经评审的同版本演进不需要这一步。</p>
+<p>为 N+1 使用共享的 <code>release/*</code> 集成基线。基线变更添加写入器、codec、catalog 接线、恒等迁移与验证。从该基线创建各个独立子分支，并将其 PR（Pull Request）的目标设为发布分支，而非另一个独立子分支。每个子分支在同一个相邻迁移包内添加自身的结构变换、校验器、消费方和测试。不要只为表示评审顺序而分配额外版本。通过 PR 将评审后的子分支合入发布分支，并在发布前验证组合结果。遵守发布分支的强制推送与删除保护；不要强制同步该分支。</p>
+<p>已发布 codec 保留已接受的解释。当前版本 codec 可以接纳有明确判别信息的分支，同时保留历史可读性；不要为了接纳当前功能而放宽旧 codec。N+1 发布后，只要输出仍兼容 N+1，N→N+1 转换器就可以修复或增加历史场景支持。修复只影响之后的转换，不影响已有 N+1 后继文件。记录映射变化及已有输出如何继续得到支持；任何新的目标表示都须应用读取器兼容性规则。</p>
+<p>同版本日志跳过相邻迁移，恢复后可以混合历史与较新的记录分支。因此，每个整数标识一组受支持表示，而非一个固定 schema。所属读取器必须保留并区分这些分支；下一条向外迁移必须处理它们。不要添加同版本迁移，也不要仅依赖 <code>restoreCurrent</code> 进行归一化：使用 transformed 校验的当前版本 JSONL 读取会跳过该 hook。中间集成格式使用可丢弃、相互隔离的 Harness home；相邻转换发生变化时，从未变更的历史输入重新运行，不得改写已提交代际或使用真实用户 home。</p>
+<p>变更写入器之前，使用<a href="../persistence-changes/historical-formats/README.html#maintenance">归档命令</a>保留其完整持久化 schema，再在 <code>docs/persistence-changes/historical-formats/vN.*</code> 下添加双语格式参考。保留所有更早的记录。格式覆盖检查要求低于新写入器的每个整数版本都有独立文档；当前生成的目录只覆盖新写入器。</p>
+<p><a id="add-an-identity-edge"></a></p>
+<h2 id="2-添加恒等迁移边">2. 添加恒等迁移边</h2>
+<p>按照包检查清单为 N→N+1 创建库，而非挂载插件。恒等正文转换仅是最初的接线骨架。<a href="../../../packages/session/session-format-v2-to-v3/README.zh.md#v2-to-v3-specification">V2 到 V3 规范</a>是明确转换与保留规则的固定示例，而不是可继续扩展或视为恒等转换的迁移边。</p>
+<p>在 manifest（元数据清单）中声明 <code>dsh.sessionFormatMigration</code>，包含数值 <code>from: N</code> 和 <code>to: N+1</code>、导出路径，以及导出的迁移、源 codec、目标 codec、目标 header 校验器和目标恢复器。复用前一条迁移边所属包导出的源 codec，并依赖该包；不要复制或重新定义已发布 codec。从新包导出目标 codec 和校验器。将迁移边加入 catalog 的直接依赖，并添加工作区的 TypeScript 路径与项目引用。</p>
+<p>在添加新迁移边声明的同时，将<a href="../../../packages/core/session/src/types.ts">核心 Session 类型</a>中的 <code>SESSION_FORMAT_VERSION</code> 设为 N+1，然后生成 catalog。下面的命令只生成已声明的迁移链；它不会实现新版本：</p>
+<pre><code>pnpm run gen-session-format-catalog
+</code></pre>
+<p><a href="../../../scripts/gen-session-format-catalog.ts">生成器</a>要求从零到写入器版本的每一步恰好有一个相邻迁移包，目录与包名匹配、相邻 codec 导出匹配，并声明所需依赖。它拒绝缺口、重复或多余的迁移边、未知元数据成员，以及未通过对等依赖（peer dependency）加开发依赖共享 Session 的 catalog。请修复声明，而非手改 <code>generated.ts</code>。Catalog 在构建时静态确定；插件挂载不得决定历史数据是否可读。</p>
+<p><a id="stages-and-validation"></a></p>
+<h2 id="3-实现每份产物独占的-stage-与校验">3. 实现每份产物独占的 Stage 与校验</h2>
+<p>使用 <a href="../../../packages/session/session-format/src/types.ts">Stage 接口</a>，不要使用整份产物的数组到数组迁移器。不可变的 <code>SessionFormatMigration</code> 声明提供 <code>migrateHeader</code>、<code>validateTargetHeader</code> 和 <code>createStage</code>。每次调用 <code>createStage</code> 都为一份源产物创建独立状态。计数器、待处理事件和引用映射归该状态所有；不同 Session 之间绝不共享可变 Stage。</p>
+<p>实现 <code>transformEvent(event, context)</code>、<code>transformRun(run, context)</code> 和 <code>finish(context)</code>。通过 <code>context.emitEvent</code> 或 <code>context.emitRun</code> 同步输出；一次调用可以产生零个、一个或多个输出。让 Stage 直接消费 codec 所有的紧凑 run，或者迭代 <code>run.expand()</code>，而不物化中间数组。调用方负责调度，迁移链先结束上游 Stage，再结束下游 Stage。</p>
+<p>继承截点是逻辑事件数量，不是物理行数。只有在 EOF 前已知时才公开 <code>headerInheritedEventCount</code>；<code>finish</code> 返回精确的目标截点。前一条改变事件数量的迁移边可能使该数量在构造时不可知。必要时从已校验的种子标记推导它，并测试从每个受支持历史代际到 N+1 的有种子多跳恢复，而非仅测试直接 N 输入。绝不以零替代未知截点。</p>
+<p>显式定义新迁移边的事件准入与变换规则。<a href="../../../packages/session/session-format-v2-to-v3/README.zh.md#source-audit">V2 到 V3 源审计</a>和 <a href="../../../.agents/notes/implemented/architecture/2026-08-31-alpha-historical-unknown-event-refusal.zh.md">Alpha V0→V1 规则</a>分别负责对应已发布迁移边的策略，而非新迁移边的策略。不要将任一策略推广到所有迁移边。结构或事件位置变化时，必须分类源事件、载荷成员与引用，并显式判断不透明数据能否保持有效。<a href="../../../.agents/notes/implemented/architecture/2026-08-30-retain-ignorable-external-session-events.zh.md">同版本保留</a>本身不能证明结构变换安全。校验目标语义，并为每个新增可接受案例提供一个被拒绝的反例；绝不放宽旧迁移边来掩盖不受支持的转换。</p>
+<p><code>appendPluginRecord()</code> 写入的插件记录是 <code>plugin:</code> 命名空间中的 ignorable 事件，实验性包按类型把它们读回。目标格式能够表示它们时，以原名称继续携带；否则在迁移边 README 中说明它丢弃哪些记录。<a href="../../../.agents/notes/implemented/architecture/2026-08-30-retain-ignorable-external-session-events.zh.md">ignorable 事件决策</a>以尽力而为的方式保留这些记录。即使已存记录在<a href="../experimental-persistence-catalog.html">实验性持久化目录</a>中没有声明，也适用这一策略。</p>
+<p>以原生 writer 输出作为转换对照：用相同录制的 LLM 消息、工具输出和其他输入回放旧 writer 与目标 writer。任何格式归一化 helper 运行前，比较迁移后的旧输出与目标原始输出，只屏蔽已说明的易变字段。V4 的普通工具结果变为包含普通内容块的平铺 tool-role 消息。旧类型理论上允许某种结构，本身不足以支持新增核心内容类型。</p>
+<p>Alpha 转换器可以明确拒绝尚无已实现、有证据映射的历史场景，包括原本有效的日志。源文件保持不变，且不发布部分 successor。扩展支持时优先使用真实语料和可复现 writer；只读检查用户语料，并创建脱敏回归 fixture。</p>
+<p>在迁移边 README 中只记录目标格式所需的标识符与字段映射，并逐项说明原因。不要仅因可扩展就给直接 source kind 或普通 metadata 添加命名空间。保留不透明嵌套数据。Alpha 转换器可以拒绝在目标格式中会获得新语义的意外源字段，而不是为其虚构解释。</p>
+<p>参照 <a href="../../../packages/session/session-format-v2-to-v3/README.zh.md#v2-to-v3-specification">V2 到 V3 规范</a>，将新迁移边的 README 维护为唯一完整的转换与接纳目录。枚举每个被转换的 header、事件、消息槽和载荷字段，精确重命名或冲突规则，保留的 id、坐标、引用与继承截点，外部前置证据，拒绝与不透明数据策略，以及不支持或延后的行为。将历史源转换与原生目标接纳分开，说明每项检查由哪个 codec、restorer、已安装校验器和恢复策略执行。记录刻意窄于声明 schema 的校验范围。代码变更必须同时更新此目录；生成的 schema 库存或 PR 描述不能替代它。</p>
+<p>通过 <code>sessionFormatCatalog.createRestore(header, { recovery: 'strict', validation: 'current' })</code> 验证严格恢复，按顺序传入各行并调用 <code>finish()</code>。这会执行物理解码、完整迁移链与已安装当前 Session 校验。生产环境的 recoverable/transformed 策略不能替代 fixture（测试前置数据）和发布验证所需的严格校验。保留已记录的历史校验例外，不要宣称源校验比迁移边实际执行的更严格。</p>
+<p><a id="current-version-consumers"></a></p>
+<h2 id="4-更新当前版本消费方">4. 更新当前版本消费方</h2>
+<p>追踪每个当前版本消费方，包括 Session 创建与恢复、JSONL 文件名选择与发布、catalog 的当前编码器与恢复器、投影缓存的代际身份、回放与快照归一化、<a href="../../../scripts/session-fixture-layout.ts">物理 fixture 布局校验</a>，以及 TypeScript/Python SDK 录制。当值表示当前版本时使用写入器常量；在已发布 codec 和历史 fixture 中保留字面历史版本。通过各自所有者更新当前文档与生成参考。</p>
+<p>不要自动提升无关版本。请求包装层的 <code>sessionFormatVersion</code> 标识嵌入的 Session 代际；外层 schema 版本有自己的含义。投影单元状态版本同样不能替代缓存的 Session 代际身份。</p>
+<p>验证读取与写入两条路径。仅 header 的列表操作不得读取正文或发布。历史读取打开可以直接返回迁移后的内存产物而不写入；写入打开必须先校验并发布唯一的最终当前后继代际，再允许追加。源路径、字节与 inode 保持不变。所选代际高于当前版本或无效时，不得回退到前代。<a href="../../../.agents/notes/implemented/architecture/2026-09-05-read-only-session-migration-preparation.zh.md">准备阶段决策</a>负责发布时序。</p>
+<p><a id="snapshot-successors"></a></p>
+<h2 id="5-创建快照后继代际">5. 创建快照后继代际</h2>
+<p>阅读<a href="../../../snapshots/AGENTS.md">快照所有权</a>和<a href="../../../packages/test-support/session-snapshot/README.zh.md">快照库</a>。<a href="../../../scripts/session-snapshot-corpus-policy.ts">语料策略</a>保留其声明的 baseline 作为回放输入，让升级实际经过相邻迁移链；提高 writer 版本不要求 refresh 该语料。需要当前代际后继时，选择拥有数据的场景，保留每份历史文件，并使用目标版本的规范父子文件名。绝不将前代重命名为目标文件名，或仅修改其 header。</p>
+<p>如果回放输入不变，在所有者上执行无密钥 refresh，再执行不写回的 replay。以下 SDK 命令使用 <code>text-turn</code> 和工作区的写入器版本。先实现并接入 N+1，才能用它们生成该版本；功能变更应选择实际受影响的所有者：</p>
+<pre><code>pnpm run test:snapshot:refresh snapshots/sdk/sdk.snapshot.ts -t text-turn
+pnpm run test:snapshot snapshots/sdk/sdk.snapshot.ts -t text-turn
+</code></pre>
+<p>一起审查新代际、请求伴随文件与协议输出。验证每个前代的字节保持相同，且父子角色连续。选择规则采用数值最高的代际，因此应将共享引用更新为所有者选中的父代际。不要把 packed 布局迁移器当作版本升级器。如果模型 transcript（文本记录）必须变化，由场景所有者按照<a href="../testing.html">测试策略</a>使用所需提供方密钥进行实时录制。</p>
+<p>通过 <code>snapshot.yml</code> 的 <code>sessionFormat.version</code> 与受支持的 <code>coverage</code> 名称显式保留早于 baseline 的案例；record 和 refresh 不改动已 pin 的 Session fixture。更新<a href="../../../scripts/session-snapshot-corpus-policy.ts">语料策略</a>以采用当前代际，同时保留聚焦的直接迁移边、多跳、packed row、重试/失败及交付 profile 覆盖。检查语料和两个 SDK 投影；不要仅为消除校验失败而批量 refresh 无关场景。</p>
+<p><a id="validate"></a></p>
+<h2 id="6-验证集成结果">6. 验证集成结果</h2>
+<p>从仓库根目录运行。以下命令检查 catalog 声明、Stage 组合、已发布的 V2→V3 迁移边与代际选择。它们是基线检查；需为新迁移边添加聚焦覆盖：</p>
+<pre><code>pnpm run verify-session-format-catalog
+pnpm exec vitest run scripts/gen-session-format-catalog.spec.ts packages/session/session-format/tests packages/session/session-format-v2-to-v3/tests packages/session/session-format-catalog/tests
+pnpm run test:snapshot scripts/session-snapshot-corpus.corpus.ts
+</code></pre>
+<p>实现新迁移边后，将其实际测试路径加入聚焦的 Vitest 命令。根据实际 diff 添加受影响的 JSONL、回放、投影与 SDK 测试；发布 Worker 路径变化时还需构建产物冒烟测试。要求严格迁移成功、骨架保持恒等、拒绝格式错误与未知必需事件、重复恢复确定、并发 Stage 状态独立、有种子的多跳截点正确、前代不变且无回退。报告确切命令与失败，不要推断整个测试套件的结果。</p>
+<p>更新<a href="../../../.agents/notes/implemented/architecture/2026-08-31-released-session-format-migrations.zh.md">所属 Agent Note</a>，而非添加重复决策记录。发布前保持<a href="../session-format-status.html#updating-the-record">发布记录</a>不变；发布后，使用已核实的发布证据更新它。审计相关活跃记录的取代关系；保留独立理由，并保持归档记录冻结。一起更新双语正文，通过仓库工具重新记录每个变更的配对，然后运行文档检查：</p>
+<pre><code>pnpm run verify-translation-pairing --write docs/cookbook/adding-a-session-format-version.md
+pnpm run test:docs
+pnpm run doc-sync
+pnpm run lint
+git diff --check
+</code></pre>
+<p><a id="v4-corpus-trial"></a></p>
+<h3 id="开发者-v4-日志集试迁移">开发者 V4 日志集试迁移</h3>
+<p>在已安装依赖、写入器为 V4 的贡献者工作区中使用这个一次性<a href="../../../scripts/migrate-sessions-to-v4.ts">迁移脚本</a>。开始前停止使用目标根目录的 DSH 进程，避免写入锁及变化中的子日志阻止迁移。在仓库根目录运行：</p>
+<pre><code>pnpm run migrate:sessions-to-v4
+</code></pre>
+<p>默认根目录是 <code>~/.dsh/sessions</code>。可用 <code>--sessions-dir /path/to/sessions-copy</code> 指定其他日志集，或用 <code>--help</code> 查看用法。默认并发数取可用 CPU 数且最多为 16；<code>--jobs N</code> 接受任意正安全整数，专家用户可指定更大的值，<code>--jobs 1</code> 则串行运行。有界队列只同时打开指定数量的 Session，不随日志集大小增加。每个历史 Session 都通过正常的加锁、校验和发布流程，在未修改的源文件旁创建 V4 后继。已有 V4 Session 仅以只读方式打开；重复运行不会重新转换它们。脚本不发起模型请求，也不改变转换或拒绝规则。</p>
+<p>终端逐个报告 Session 选中的文件、版本、进度、结果和耗时。单个错误不会阻止后续 Session。最终摘要列出全部失败项及系统临时目录中的完整诊断日志；存在任何失败时返回非零退出状态。同时打印 JSON，并把相同报告保存为 <code>migration.log</code> 旁的 <code>summary.json</code>：包含按源版本和结果统计的数量、失败原因分组、逐项诊断、运行时信息和两份报告路径。已知诊断提取事件类型、非预期字段、是否涉及子日志及序号；未知错误保留消息，不推断原因。报告迁移问题时，请附上这些报告。本次转换成功的 Session 与运行前已为 V4 的 Session 分开统计。</p>
+<p>并发转换时，子 Session 发布 V4 可能使父 Session 使用的子日志证据失效。只有这种源变化错误会在全部首次任务结束后串行重试一次；损坏、不支持的格式和已持有的写入锁会立即报告。完成行保留原始输入编号，并单独显示已完成数量，使乱序结果仍易于阅读。</p>
+<p><a id="final-v3-vocabulary"></a></p>
+<h3 id="发布-v4-前确认最终-v3-事件词汇">发布 V4 前确认最终 V3 事件词汇</h3>
+<p>当已发布格式仍为 V3、集成写入方为 V4 时，master 仍可能新增有效的 V3 事件类型。每次集成 master 后及首次发布 V4 前，都要把迁移所有的 <code>RELEASED_V3_EVENT_TYPES</code> 与该次刷新使用的最新 V3 写入方提交比较。在已于本地核验的 <code>origin/master</code> 仍写入 V3 时，记录其完整、不可变的提交 id：</p>
+<pre><code>V3_SOURCE_REF="$(git rev-parse --verify 'origin/master^{commit}')"
+pnpm run verify-v3-event-vocabulary --source-ref "$V3_SOURCE_REF"
+</code></pre>
+<p>校验器只读取该本地提交，并要求事件名完全一致。它拒绝遗漏的 V3 名称、额外复制的名称，以及不写入 V3 的源提交。尤其不能把 V4 专有的 <code>developer/message</code> 放入冻结的 V3 集合。逐项核对 V3 payload、必要转换、目标接纳及消费方；只添加名称不能证明迁移完整。接受新源事件前要补上相应迁移回归。</p>
+<p>此命令不会 fetch，也不能证明远端新鲜度。发布操作者必须确认所选提交是此次集成包含的最新 V3 写入方；陈旧的远端跟踪 ref 或旧 pin 的通过结果均不足。把核验过的 id 记入发布验证。如果 master 已写入 V4，应复用已记录的最终 V3 提交，而不再解析当前 master。V4 发布后，V3 词汇仍绑定该历史源码；后续 V4 事件新增不更新它。常规静态 CI 不依赖可变的 master ref。</p>
+<p><a id="dev-note"></a></p>
+<h2 id="开发备注">开发备注</h2>
+<p>无。</p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E6%A6%82%E8%BF%B0">概述</a></li>
+<li class="h2"><a href="#%E7%9B%AE%E5%BD%95">目录</a></li>
+<li class="h2"><a href="#1-%E9%80%89%E6%8B%A9%E7%89%88%E6%9C%AC%E4%B8%8E%E5%8F%91%E5%B8%83%E5%9F%BA%E7%BA%BF">1. 选择版本与发布基线</a></li>
+<li class="h2"><a href="#2-%E6%B7%BB%E5%8A%A0%E6%81%92%E7%AD%89%E8%BF%81%E7%A7%BB%E8%BE%B9">2. 添加恒等迁移边</a></li>
+<li class="h2"><a href="#3-%E5%AE%9E%E7%8E%B0%E6%AF%8F%E4%BB%BD%E4%BA%A7%E7%89%A9%E7%8B%AC%E5%8D%A0%E7%9A%84-stage-%E4%B8%8E%E6%A0%A1%E9%AA%8C">3. 实现每份产物独占的 Stage 与校验</a></li>
+<li class="h2"><a href="#4-%E6%9B%B4%E6%96%B0%E5%BD%93%E5%89%8D%E7%89%88%E6%9C%AC%E6%B6%88%E8%B4%B9%E6%96%B9">4. 更新当前版本消费方</a></li>
+<li class="h2"><a href="#5-%E5%88%9B%E5%BB%BA%E5%BF%AB%E7%85%A7%E5%90%8E%E7%BB%A7%E4%BB%A3%E9%99%85">5. 创建快照后继代际</a></li>
+<li class="h2"><a href="#6-%E9%AA%8C%E8%AF%81%E9%9B%86%E6%88%90%E7%BB%93%E6%9E%9C">6. 验证集成结果</a></li>
+<li class="h3"><a href="#%E5%BC%80%E5%8F%91%E8%80%85-v4-%E6%97%A5%E5%BF%97%E9%9B%86%E8%AF%95%E8%BF%81%E7%A7%BB">开发者 V4 日志集试迁移</a></li>
+<li class="h3"><a href="#%E5%8F%91%E5%B8%83-v4-%E5%89%8D%E7%A1%AE%E8%AE%A4%E6%9C%80%E7%BB%88-v3-%E4%BA%8B%E4%BB%B6%E8%AF%8D%E6%B1%87">发布 V4 前确认最终 V3 事件词汇</a></li>
+<li class="h2"><a href="#%E5%BC%80%E5%8F%91%E5%A4%87%E6%B3%A8">开发备注</a></li></ul></nav></aside></main>
+</body>
+</html>

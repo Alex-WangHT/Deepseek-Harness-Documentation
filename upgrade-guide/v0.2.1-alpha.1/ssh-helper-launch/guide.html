@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSH helper 与 PTC 启动配置 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="ssh-helper-与-ptc-启动配置">SSH helper 与 PTC 启动配置</h1>
+<h2 id="变更">变更</h2>
+<p>自定义 SSH 组合必须一起更新 <code>cordis.yml</code> 和已安装的 helper。<code>dsh-ssh</code> 将顶层 <code>node</code>、<code>bootstrapPath</code> 和 <code>bootstrapHash</code> 替换为 <code>launch</code>，并要求 SSH 协议 2。<code>dsh-ptc-runtime-node</code> 将 <code>nodeExecutable</code> 和 <code>bootstrapPath</code> 替换为 <code>launch</code>。连接的 <code>nodeExecutable</code> 和 <code>bootstrapPath</code> getter 替换为 <code>ptcLaunch</code>。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>使用脚本 helper 时，将 <code>node</code>、<code>bootstrapPath</code> 和 <code>bootstrapHash</code> 移入 <code>launch: { kind: node-script }</code>。<code>helper</code>、<code>helperHash</code>、<code>host</code> 和 <code>workspace</code> 保持原位置。安装匹配的 helper 脚本并更新 <code>helperHash</code>；配置了 bootstrap 时，一起更新该文件及其摘要。</li>
+<li>使用打包后的 helper 时，解压完整发行包，设置 <code>launch: { kind: executable }</code>，将 <code>helper</code> 设为可执行文件的远端绝对路径，将 <code>helperHash</code> 设为 <code>manifest.json</code> 中该文件的摘要。</li>
+<li>在组合现有的 JavaScript 配置中，通过 <code>launch: ctx.ssh.ptcLaunch</code> 配置远端 PTC 提供方。显式配置本地 Node worker 时，使用 <code>launch: { kind: 'node-script', executable: previousNodeExecutable, bootstrapPath: previousBootstrapPath }</code>。省略本地启动配置时，仍选择当前进程的运行时。</li>
+<li>启动配置好的 profile，执行一次远端文件读取、进程命令和 PTC 调用。出现协议或摘要不匹配时，需要一起更新已安装的 helper 及其配置。参见 <a href="../../../../../packages/ssh/ssh/README.zh.md#use-this-package">SSH 部署要求</a>。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

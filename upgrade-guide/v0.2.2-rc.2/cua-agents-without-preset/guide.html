@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CUA 为未组合 preset 的 Agent 提供 cua_run_code · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="cua-为未组合-preset-的-agent-提供-cua_run_code">CUA 为未组合 preset 的 Agent 提供 <code>cua_run_code</code></h1>
+<h2 id="变更">变更</h2>
+<p>原生 CUA 提供方的 <code>agentPreset</code> 为 preset ID（包括默认值 <code>ptc</code>）时，以前不为未组合 Agent preset 的 Agent 注册工具，在不包含 preset 注册表的组合中则完全不注册。这类 Agent 现在获得 <code>cua_run_code</code> 及其操作指引。使用所配置 preset 的 Agent 仍获得原始 <code>cua</code>，使用其他 preset 的 Agent 仍获得 <code>cua_run_code</code>，<code>agentPreset: false</code> 仍全局注册原始 <code>cua</code>。</p>
+<p>受影响的是创建 Agent 时不组合 preset 的 Host：<code>sdk</code>、<code>sdk-minimal</code>、<code>headless</code> 和 <code>acp</code> profile，以及自定义组合。Web 和 Desktop 会话都会组合 preset，行为不变。受影响的组合如果直接或通过 Computer Use 组合包以 preset ID 挂载该提供方，会观察到：</p>
+<ul>
+<li>模型请求增加 <code>cua_run_code</code> 的 schema 和 CUA 指引。</li>
+<li>创建 Agent 时等待提供方的专用程序运行时；该运行时或 <code>workingDirectory</code> 服务不可用时创建失败，例如报告 <code>CUA program tool is unavailable</code>。</li>
+<li>Host 挂载 <code>@deepseek-ai/dsh-tool-executor-ptc</code> 时，程序在 <code>run_code</code> 中看到 <code>tools.cua_run_code</code>。</li>
+</ul>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>如需保留原始 <code>cua</code>（直接调用，或在 PTC 工具执行器下作为 <code>tools.cua</code> 调用），在 profile patch 或 overlay 的提供方条目 <code>config</code> 下设置 <code>agentPreset: false</code>，保留其他字段。</li>
+<li>如需让这些 Agent 不使用 Computer Use，禁用提供方条目，或在该 profile 取消选择 Computer Use 组合包。</li>
+<li>启动一个会话，确认模型的工具列表：默认包含 <code>cua_run_code</code>，执行第 1 步后包含 <code>cua</code>，执行第 2 步后两者都没有。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

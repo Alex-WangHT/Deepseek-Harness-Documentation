@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>会话标题栏入口移入会话面板 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="会话标题栏入口移入会话面板">会话标题栏入口移入会话面板</h1>
+<h2 id="变更">变更</h2>
+<p>Web 与 Desktop 的会话标题栏此前显示后台任务按钮、子智能体按钮（其菜单末尾是 <code>conversation.session.header.actions.subagent.footer</code> slot），以及启用 forge 套件时打开 <code>forge-panel</code> 右侧边栏标签页的变更请求按钮。这些入口现在位于由标题栏开关打开的<a href="../../../../../packages/client/ui-session-panel/README.zh.md">会话面板</a>中：</p>
+<ul>
+<li><a href="../../../../../packages/client/ui-jobs/README.zh.md"><code>dsh-client-ui-jobs</code></a> 与 <a href="../../../../../packages/client/ui-subagent/README.zh.md"><code>dsh-client-ui-subagent</code></a> 注册“后台任务”与“子智能体”分栏；子智能体页脚 slot 已移除，原来填充它的共享任务板现在是独立的“共享任务”分栏。</li>
+<li><a href="../../../../../packages/experimental/client-ui-forge/README.zh.md"><code>dsh-experimental-client-ui-forge</code></a> 注册“变更请求”分栏、“环境”分栏中的检出行与本地变更行，以及开关上的提醒标记。它不再注册 <code>forge-panel</code> 标签页类型及其标题，也不再注册 <code>conversation.session.header.utilities</code> 条目；变更视图仍使用 <code>forge-changes</code> 标签页类型。</li>
+<li>forge 变更视图扩展 API 中，<code>ctx.forgeChanges.kinds</code> 只保留 <code>changes</code>，因为 <code>panel</code> 指的是已退役的标签页类型；<code>forge.change-request.card.actions</code> slot 的 owner props 不变，改为渲染在“变更请求”分栏每张卡片的操作菜单之前。</li>
+<li>类型导出随组件改名：<code>JobsSection*</code> 取代 <code>JobListAction*</code>/<code>JobListInjected</code>，<code>SubagentsSection*</code> 取代 <code>SubagentCatalogAction*</code>，forge 的 <code>ChangeRequestsSection*</code>、<code>ChangeRequestsActions*</code>、<code>CheckoutRow*</code>、<code>LocalChangesRow*</code> 与 <code>AttentionIndicator*</code> 类型取代 <code>ForgeTab*</code>、<code>HeaderButton*</code> 与 <code>LocalChangesCardProps</code>。</li>
+</ul>
+<p>注册到旧页脚 slot、打开 <code>forge-panel</code> 标签页类型、读取 <code>ctx.forgeChanges.kinds.panel</code> 或导入已移除类型的 Client 插件与运行时扩展会受影响。恢复右侧边栏时，<code>forge-panel</code> 标签页不再显示。Session 数据与配置键不变。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在 Client 插件与运行时扩展中，把对 <code>conversation.session.header.actions.subagent.footer</code> 的注册改为带自己的 <code>id</code>、<code>order</code> 和 <code>label</code> 的 <code>conversation.session.panel.section</code> 注册，并移除旧 slot 的子 slot 声明。</li>
+<li>把 <code>ctx.sidebarRight.openTab('forge-panel')</code> 之类的调用与对 <code>ctx.forgeChanges.kinds.panel</code> 的读取改为提示用户打开会话面板；如需在变更请求旁放置内容，按<a href="../../../../../packages/client/ui-session-panel/README.zh.md">会话面板 README</a> 的说明注册 <code>conversation.session.panel.section</code> 条目。</li>
+<li>按“变更”中列出的名称更新类型导入。</li>
+<li>运行 <code>pnpm run typecheck</code>，然后在 Web 中打开一个 Session，点击标题栏中的会话面板开关，在其独立分栏中找到这些内容，即确认迁移完成。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

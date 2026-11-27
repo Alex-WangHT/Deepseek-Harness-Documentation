@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>持久化版本回溯: dsh-v0.1.5-alpha.2 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../index.html">开发帮助</a><a href="../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../index.html#category-9">持久化格式与变更记录</a></nav><article>
+<h1 id="持久化版本回溯-dsh-v015-alpha2">持久化版本回溯: dsh-v0.1.5-alpha.2</h1>
+<h2 id="概述">概述</h2>
+<p>新增 deliverables/presented 和 subagent/catalog。反馈记录新增可选字段 category，feedback/record 的 text 改为可选字段；写入格式仍为 3。</p>
+<h2 id="目录">目录</h2>
+<ul>
+<li><a href="#evidence">发行来源</a></li>
+<li><a href="#declaration">声明</a></li>
+<li><a href="#changes">结构变化</a></li>
+<li><a href="#verification">校验</a></li>
+<li><a href="#dev-note">开发备注</a></li>
+</ul>
+<hr>
+<p><a id="evidence"></a></p>
+<h2 id="发行来源">发行来源</h2>
+<p>这是供阅读和格式校验的近似回填，不是当时的兼容性确认。提取方法和覆盖限制见<a href="README.html">归档说明</a>。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>记录值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>源码 tag</td>
+<td><code>dsh-v0.1.5-alpha.2</code></td>
+</tr>
+<tr>
+<td>源码日期</td>
+<td>2026-09-09T14:13:03.000Z</td>
+</tr>
+<tr>
+<td>发行记录</td>
+<td>有 release 对象。</td>
+</tr>
+<tr>
+<td>前一版本</td>
+<td><a href="dsh-v0.1.5-alpha.1.html">dsh-v0.1.5-alpha.1</a></td>
+</tr>
+<tr>
+<td>Session 写入版本</td>
+<td>3</td>
+</tr>
+<tr>
+<td>完整重建清单</td>
+<td><!-- persistence-release-inventory:start -->59 个根类型 / 462 种类型<!-- persistence-release-inventory:end --></td>
+</tr>
+<tr>
+<td>本条快照</td>
+<td><a href="../../../persistence-changes/releases/dsh-v0.1.5-alpha.2.schema.json">dsh-v0.1.5-alpha.2.schema.json</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>写入版本常量在该 tag 中的源码证据：</p>
+<ul>
+<li><code>packages/core/session/src/types.ts</code>: <code>export const SESSION_FORMAT_VERSION = 3</code></li>
+</ul>
+<p><a id="declaration"></a></p>
+<h2 id="声明">声明</h2>
+<pre><code>schemaVersion: 1
+tag: dsh-v0.1.5-alpha.2
+previous: dsh-v0.1.5-alpha.1
+sessionFormatVersion: 3
+changes:
+  - root: event:deliverables/presented
+    before: null
+    after: 13d3d180f977bf78081d487ffa0ecb75857349bcab29a5a3fb48189fca2a6176
+  - root: event:feedback/message-put
+    before: 3b04fde0dc763cf84fbde7b6611b3194dd56d95d0c0bf0204311640468d586e1
+    after: b5086d249e8502e9ead1d39156bb8d559bde7951cac0f14ce150345b4e42a2bf
+  - root: event:feedback/record
+    before: fb9df8180a202f3c845d5aa6a81697b2f7213f6735abc17535a55656be60a575
+    after: b54940ff095c17e874c5be03815f4c2145a256cf3a1d34dae4ab2f7769dfffe8
+  - root: event:subagent/catalog
+    before: null
+    after: ae1f7110feeec697b8cab42b68f7709aa7b3279764099dfb53c25890d2e5c871
+</code></pre>
+<p><a id="changes"></a></p>
+<h2 id="结构变化">结构变化</h2>
+<!-- persistence-release-changes:start -->
+<p>检测到 4 个根类型变化、5 项结构差异。下表的审查要求按当前规则计算，只用于比较；不表示旧版本曾遵守这些规则，也不证明迁移或运行时兼容性。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>路径</th>
+<th>变化</th>
+<th>审查要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>event:deliverables/presented</code></td>
+<td><code>root-added</code></td>
+<td><code>not-required</code></td>
+</tr>
+<tr>
+<td><code>event:feedback/message-put.data.item.category</code></td>
+<td><code>optional-property-added</code></td>
+<td><code>not-required</code></td>
+</tr>
+<tr>
+<td><code>event:feedback/record.data.text</code></td>
+<td><code>property-made-optional</code></td>
+<td><code>not-required</code></td>
+</tr>
+<tr>
+<td><code>event:feedback/record.data.category</code></td>
+<td><code>optional-property-added</code></td>
+<td><code>not-required</code></td>
+</tr>
+<tr>
+<td><code>event:subagent/catalog</code></td>
+<td><code>root-added</code></td>
+<td><code>not-required</code></td>
+</tr>
+</tbody>
+</table></div>
+<!-- persistence-release-changes:end -->
+<p><a id="verification"></a></p>
+<h2 id="校验">校验</h2>
+<p>提取结果已通过规范图、根摘要和全部可达类型摘要校验；仅对历史 surface 事件允许源码原有的可选 <code>surfaceOp</code>。仓库内检查从前驱重建每个 tag，核对 before/after、快照覆盖和双语机器声明。</p>
+<pre><code>pnpm run verify-persistence-releases
+</code></pre>
+<p><a id="dev-note"></a></p>
+<h2 id="开发备注">开发备注</h2>
+<p>无。</p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E6%A6%82%E8%BF%B0">概述</a></li>
+<li class="h2"><a href="#%E7%9B%AE%E5%BD%95">目录</a></li>
+<li class="h2"><a href="#%E5%8F%91%E8%A1%8C%E6%9D%A5%E6%BA%90">发行来源</a></li>
+<li class="h2"><a href="#%E5%A3%B0%E6%98%8E">声明</a></li>
+<li class="h2"><a href="#%E7%BB%93%E6%9E%84%E5%8F%98%E5%8C%96">结构变化</a></li>
+<li class="h2"><a href="#%E6%A0%A1%E9%AA%8C">校验</a></li>
+<li class="h2"><a href="#%E5%BC%80%E5%8F%91%E5%A4%87%E6%B3%A8">开发备注</a></li></ul></nav></aside></main>
+</body>
+</html>

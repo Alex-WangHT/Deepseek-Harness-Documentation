@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>更新账号通知使用方 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="更新账号通知使用方">更新账号通知使用方</h1>
+<h2 id="变更">变更</h2>
+<p><code>DeepSeekAccount.getNotifications()</code> 和 <code>account/getNotifications</code> 替换 <code>getUnnotifiedBonuses()</code>，返回的 <code>AccountNotificationBatch.notifications</code> 包含不透明字符串 <code>id</code>、<code>createdAt</code>、可为 null 的 <code>displayUntil</code>、本地化的 <code>title</code> 与 <code>body</code>、有序的 <code>actions</code>，以及可选 JSON <code>data</code>。批次还要求提供 <code>nextPollAfterSeconds</code>，由接口字段 <code>next_poll_after</code> 投影。赠金元数据放入 <code>data</code>；赠金专用类型和字段移除。<code>reportNotificationEvent()</code> 替换 <code>ackBonusNotified()</code>，接收 <code>(id, event, client)</code>，以通知 ID 上报 <code>displayed</code>、<code>cta_clicked</code> 或 <code>dismissed</code> 事件。<code>getNotificationContent()</code> 按通知 ID 读取本地化内容，支持已消费通知，不改变消费状态。</p>
+<p><code>DeepSeekAccount.watch()</code> 和 <code>account/watch</code> 发出包含 <code>type</code> 和完整 <code>state</code> 的 <code>AccountUpdate</code>。首次订阅和登录进度使用 <code>snapshot</code>；凭据写入和删除使用 <code>credentials-changed</code>。</p>
+<p>账号提供者新增 <code>harnessOrigin</code>，默认值为 <code>https://harness.deepseek.com</code>，用于通知 list、content 和 events。<code>platformOrigin</code> 保留 <code>https://platform.deepseek.com</code> 默认值，用于登录、资料、余额、退出登录、外部导航和原生内嵌页面。授权来源仍按 <code>platformOrigin</code> 校验。</p>
+<p><code>ui-account-notifications</code> 负责通知；<code>ui-settings-account</code> 提供已有账号状态、刷新事件和展示插槽。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>从 <code>update.state</code> 读取账号状态。收到 <code>credentials-changed</code> 事件或 Remote 流进入新一代连接时，清空通知状态，已登录时重启轮询；进度快照保留当前轮询。更新提供者、Remote 使用方和测试夹具，使用新字段、不透明字符串 ID 和必填的秒数间隔。列表解码逐条跳过格式错误或不支持的通知；列表外层格式错误仍使请求失败。</li>
+<li>移除通知方法的账号 ID 参数和批次的 accountId 字段。<code>getNotificationContent(id, client)</code> 和 <code>reportNotificationEvent(id, event, client)</code> 直接使用当前 token，不前置查询资料。凭据变化后终止旧请求、卡片与轮询，并丢弃迟到的响应。每次事件只上报一次；有效的 <code>acked: true</code> 和 <code>acked: false</code> 均结束本次尝试。上报失败保留本地卡片状态，不重试。展示后上报 <code>displayed</code>，所有非 dismiss 操作点击都上报 <code>cta_clicked</code>，不携带 action ID，主动关闭仅上报 <code>dismissed</code>。点击业务按钮保留卡片并立即执行操作，不等待上报；尚未展示就关闭时不补报展示事件；过期和账号清理不计为主动关闭。切换语言时，通过 <code>getNotificationContent()</code> 刷新当前卡片，保留位置，不重复上报展示事件。</li>
+<li>从 <code>ui-settings-account</code> 配置中移除 <code>bonusAckRetryDelayMs</code> 和 <code>bonusAckRetryMaxDelayMs</code>；事件上报没有重试配置。上报失败不撤销当前交互，也不重试该次上报。后续列表再次返回已关闭通知时，客户端会再次展示。</li>
+<li>保留已有的 <code>platformOrigin</code> 配置。私有部署和本机测试夹具将 <code>harnessOrigin</code> 设为各自的通知服务来源。确认仅 list、content 和 events 使用该来源；登录、资料、余额、退出登录和页面保留 <code>platformOrigin</code>。</li>
+<li>在账号设置旁加载 <code>@deepseek-ai/dsh-client-ui-account-notifications</code>。初始十分钟间隔不适用时，设置其新增的 <code>notificationPollIntervalMs</code> 选项。将通知状态及上报使用方迁移到新插件。确认两个插件共用一条账号流，包括重载通知插件之后。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

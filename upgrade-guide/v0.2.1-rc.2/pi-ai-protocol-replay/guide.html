@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi-ai 1.3.0 协议与回放变更 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="pi-ai-130-协议与回放变更">pi-ai 1.3.0 协议与回放变更</h1>
+<h2 id="变更">变更</h2>
+<p>pi-ai 从 1.1.0 升级到 1.3.0 时改变了以下默认行为。显式 profile 覆盖值仍然优先。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>路由或行为</th>
+<th>新行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kimi-coding</code></td>
+<td>使用 <code>https://api.kimi.com/coding/v1</code> 上的 <code>openai-completions</code>，替代 <code>/coding</code> 上的 <code>anthropic-messages</code></td>
+</tr>
+<tr>
+<td><code>opencode</code>、<code>opencode-go</code></td>
+<td>端点将 <code>/zen</code> 替换为 <code>/inference</code>；<code>/go</code> 和 <code>/v1</code> 后缀仍由模型决定</td>
+</tr>
+<tr>
+<td>Xiaomi MiMo 目录，包括 token-plan 路由</td>
+<td>只提供 <code>off</code> 和 <code>high</code> 推理选项</td>
+</tr>
+<tr>
+<td><code>kimi-coding/kimi-for-coding-highspeed</code></td>
+<td>不提供推理 <code>off</code> 选项</td>
+</tr>
+<tr>
+<td>assistant 推理历史</td>
+<td>发出的请求会省略来自另一提供方、API 或模型的思考，而不再将其转换为文本；缺少原生元数据的降级回放也会省略思考</td>
+</tr>
+<tr>
+<td>已完成调用的工具参数无效</td>
+<td>本次尝试以 <code>MALFORMED_RESPONSE</code> 失败，不执行任何工具，也不发布成功的回放状态。默认的普通重试策略不重试此错误码</td>
+</tr>
+</tbody>
+</table></div>
+<p>存储的历史保持不变。切回原模型时会恢复其有效的原生回放元数据。达到 token 限制而截断的输出仍会丢弃未完成的工具调用，并可正常续写。凭据无需迁移。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>检查 <code>cordis.patch.yml</code> 中的 <code>providers.&lt;provider&gt;.baseURL</code>、<code>api</code> 和 <code>compat</code> 覆盖配置。对于跟随上游 Kimi Coding 端点的覆盖配置，使用 Completions 协议和 <code>/v1</code> 路径。自定义网关必须显式保留其实际协议和路径。按需将 OpenCode URL 更新为 <code>/inference</code>。若希望使用目录默认值，请省略覆盖配置。</li>
+<li>将 profile、preset 和 Session 中不受支持的推理选项替换为当前模型元数据列出的级别。</li>
+<li>将切换模型后仍需要的事实放入用户消息或普通 assistant 回复；不要依赖先前的私有推理转换为可见文本。</li>
+<li>出现 <code>MALFORMED_RESPONSE</code> 时，检查诊断中的无效参数，并修正模型或网关输出。用一个简短提示和一次工具调用验证受影响的路由。参见<a href="../../../../../packages/llm/llm-pi-ai/README.zh.md">配置参考</a>。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

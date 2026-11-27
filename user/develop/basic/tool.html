@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>开发一个工具 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-8">使用指南与插件开发</a></nav><article>
+<h1 id="开发一个工具">开发一个工具</h1>
+<p>本教程会在 Web UI 中添加一个 <code>greet</code> 工具。请先完成<a href="index.html">第一个插件</a>，并保留其中的 <code>scratch-plugin</code> 目录。</p>
+<h2 id="创建工具插件">创建工具插件</h2>
+<p>将 <code>scratch-plugin/src/my-plugin.ts</code> 替换为：</p>
+<pre><code>import type { Context } from '@deepseek-ai/cordis'
+import { defineTool } from '@deepseek-ai/dsh-tools'
+
+export const name = 'greet-tool'
+export const inject = ['tools']
+
+export function apply(ctx: Context) {
+  ctx.tools.register(defineTool({
+    name: 'greet',
+    description: 'Greet someone by name.',
+    parameters: {
+      name: { type: 'string', required: true, description: 'The name to greet' },
+    },
+    output: {
+      schema: { type: 'string' },
+      render: (_args, value) =&gt; [{ type: 'text', text: value }],
+    },
+    async execute(args) {
+      return `Hello, ${args.name}!`
+    },
+  }))
+}
+</code></pre>
+<p><code>inject</code> 让 Cordis 等待工具注册表就绪。<code>defineTool</code> 根据 <code>parameters</code> 推导并校验 <code>args</code>；<code>execute</code> 返回 <code>output.schema</code> 声明的规范值，<code>output.render</code> 再将该值转换为面向模型的内容。</p>
+<h2 id="运行并调用工具">运行并调用工具</h2>
+<p>如果开发命令未在运行，请重新启动：</p>
+<pre><code>pnpm dsh web --patch ./scratch-plugin/cordis.yml
+</code></pre>
+<p>打开 <code>http://127.0.0.1:3080</code>，然后输入：<code>Use the greet tool to greet Ada.</code> 模型可以调用 <code>greet</code>，并收到 <code>Hello, Ada!</code> 这一工具结果。</p>
+<h2 id="下一步">下一步</h2>
+<ul>
+<li><a href="config.html">插件配置</a> — 让问候语可配置。</li>
+<li><a href="../../../cookbook/adding-a-tool.html">工具编写参考</a> — 查阅嵌套 schema、规范值、后台工作、策略钩子、PTC mode 和 UI 卡片。</li>
+<li><a href="../practice/index.html">能力分层</a> — 将可替换能力拆分为 Service Definition、Service Provider 和 Consumer 三类包。</li>
+</ul>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%88%9B%E5%BB%BA%E5%B7%A5%E5%85%B7%E6%8F%92%E4%BB%B6">创建工具插件</a></li>
+<li class="h2"><a href="#%E8%BF%90%E8%A1%8C%E5%B9%B6%E8%B0%83%E7%94%A8%E5%B7%A5%E5%85%B7">运行并调用工具</a></li>
+<li class="h2"><a href="#%E4%B8%8B%E4%B8%80%E6%AD%A5">下一步</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>子代理 activation 选项 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="子代理-activation-选项">子代理 activation 选项</h1>
+<h2 id="变更">变更</h2>
+<p>调用 <code>ctx.subagents.startActivation()</code> 的插件代码必须将 <code>prompt</code>、<code>parent</code> 和可选执行设置直接放在 <code>SubagentActivationSpec</code> 上。嵌套的 <code>request</code> 字段已移除。类型名称、提供方请求、取消和结果投递保持不变。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在每个 <code>startActivation()</code> 调用中，将 <code>request</code> 内的字段移到外层对象。已有任务对象时，将 <code>request: task</code> 替换为 <code>...task</code>；将 activation 的 <code>label</code> 和 <code>signal</code> 放在展开操作之后，以确保它们优先生效。</li>
+<li>将 <code>spec.request.prompt</code> 等读取替换为 <code>spec.prompt</code>。保持后端的 <code>SubagentStartRequest</code> 实现不变。</li>
+<li>对插件运行类型检查和委派测试，验证更新后的调用。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2. 生命周期与 effect · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-3">Cordis 教程</a></nav><article>
+<h1 id="2-生命周期与-effect">2. 生命周期与 effect</h1>
+<p>Cordis 插件可能因修改配置、热重载、显式资源释放或所需服务消失而卸载。通过 Cordis API 建立的注册属于 effect，会在所属插件卸载时撤销；在这些 API 之外管理的资源必须包装在 <code>ctx.effect()</code> 中。</p>
+<h2 id="effect">Effect</h2>
+<p>对于 Cordis 尚未管理的资源，例如定时器、连接或 watcher，应将其包装在 <code>ctx.effect()</code> 中并返回 disposer（资源释放函数）：</p>
+<p>创建 <code>lifecycle.ts</code>，将它放在 <code>tmp/cordis-tutorial</code> 中：</p>
+<pre><code>import type { Context } from '@deepseek-ai/cordis'
+
+export const name = 'lifecycle-demo'
+
+function heartbeat(ctx: Context) {
+  console.log('heartbeat plugin loading')
+  ctx.effect(() =&gt; {
+    const timer = setInterval(() =&gt; console.log('tick'), 200)
+    return () =&gt; {
+      clearInterval(timer)
+      console.log('heartbeat cleaned up')
+    }
+  })
+}
+
+export function apply(ctx: Context) {
+  // Mount a child plugin and keep its fiber to dispose it later.
+  const fiber = ctx.plugin(heartbeat)
+  // The demo timer is itself an effect: if THIS plugin is unloaded first,
+  // the pending callback is cancelled instead of firing on a dead app.
+  ctx.effect(() =&gt; {
+    const timer = setTimeout(async () =&gt; {
+      await fiber.dispose()
+      console.log('disposed')
+      process.exit(0)
+    }, 700)
+    return () =&gt; clearTimeout(timer)
+  })
+}
+</code></pre>
+<p>让 <code>cordis.yml</code> 指向该文件：</p>
+<pre><code>- name: './lifecycle.ts'
+</code></pre>
+<p>运行（<code>node --import tsx ../../vendor/cordis/bin.js</code>）后会得到：</p>
+<pre><code>heartbeat plugin loading
+tick
+tick
+tick
+heartbeat cleaned up
+disposed
+</code></pre>
+<p>请留意三点：</p>
+<ul>
+<li><code>ctx.plugin(heartbeat)</code> 会把一个<strong>来自代码</strong>的函数挂载为插件，这与 YAML loader 为每个配置项执行的操作相同。函数插件不需要 <code>apply</code> 方法：Cordis 会直接调用该函数，其名称只用于诊断。只有对象形态才要求 <code>apply</code> 方法，例如 <code>ctx.plugin({ apply(ctx) { /* ... */ } })</code>。调用会返回一个 <strong>fiber</strong>，即一个已加载插件实例的运行时句柄。</li>
+<li>effect 主体在加载期间运行；它返回的 disposer 在卸载期间运行。对于生命周期与插件一致的资源，你绝不需要自行调用 disposer。</li>
+<li><code>fiber.dispose()</code> 会等该插件的所有清理工作（包括异步 disposer）完成后才结束，并递归卸载它挂载的所有子插件。</li>
+</ul>
+<h2 id="fiber-状态机">Fiber 状态机</h2>
+<p>每个已加载插件实例都拥有一个 fiber，并在以下状态之间转换：</p>
+<pre><code>PENDING → LOADING → ACTIVE → UNLOADING → DISPOSED
+                 ↘ FAILED
+</code></pre>
+<ul>
+<li><strong>PENDING</strong>：已经声明，但所需服务（第 3 章）尚不可用。</li>
+<li><strong>LOADING / ACTIVE</strong>：<code>apply</code> 正在运行／已经完成。</li>
+<li><strong>FAILED</strong>：<code>apply</code> 或配置校验抛出异常。</li>
+<li><strong>UNLOADING / DISPOSED</strong>：disposer 正在运行／一切均已拆除。</li>
+</ul>
+<p>你会在<a href="06-composition-and-hmr.html">第 6 章</a>再次遇到 PENDING，它通常就是「为什么我的插件没有输出」的答案。</p>
+<h2 id="已经属于-effect-的操作">已经属于 effect 的操作</h2>
+<p>你很少需要亲自编写 <code>ctx.effect()</code>，因为内置注册 API 本身已经是 effect：</p>
+<ul>
+<li><code>ctx.on(event, listener)</code>：监听器会在卸载时移除（<a href="04-events.html">第 4 章</a>）。</li>
+<li><code>ctx.plugin(child)</code>：子插件会随父插件一同 dispose（资源释放）。</li>
+<li>服务注册属于 effect。<code>ctx.tools.register(...)</code> 等 harness 注册表也会把返回的 disposer 附着到调用插件上，因此会自动撤销（<a href="07-into-the-harness.html">第 7 章</a>）。</li>
+</ul>
+<p>对于 Cordis 不管理的资源，应在 <code>ctx.effect()</code> 内获取它，并返回用于释放资源的 disposer。此后 Cordis 会在卸载期间调用该释放逻辑，热重载时也不例外。</p>
+<p>有一项顺序注意事项：disposer 会按注册顺序的逆序启动，但多个<strong>异步</strong> disposer 会并发运行。如果拆除步骤必须按顺序执行，请把它们放在同一个 disposer 中，并在其中依次等待每步完成。</p>
+<p>下一章：<a href="03-services.html">服务</a>：插件如何共享功能。</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&amp;logo=deepseek&amp;logoColor=white" alt="" loading="lazy"></a></p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#effect">Effect</a></li>
+<li class="h2"><a href="#fiber-%E7%8A%B6%E6%80%81%E6%9C%BA">Fiber 状态机</a></li>
+<li class="h2"><a href="#%E5%B7%B2%E7%BB%8F%E5%B1%9E%E4%BA%8E-effect-%E7%9A%84%E6%93%8D%E4%BD%9C">已经属于 effect 的操作</a></li></ul></nav></aside></main>
+</body>
+</html>

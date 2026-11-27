@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Todo · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-5">子系统参考</a></nav><article>
+<h1 id="todo">Todo</h1>
+<p>本页记录 <a href="../../../packages/todo/tool-todo/README.zh.md"><code>@deepseek-ai/dsh-tool-todo</code></a> 拥有的持久 todo 词汇。面向模型的工具会整体替换一个 agent（智能体）会话的列表；该包还拥有事件声明和回放投影。工具行为与配置见<a href="../../../packages/todo/tool-todo/README.zh.md">包 README</a>。</p>
+<p>源码：<a href="../../../packages/todo/tool-todo/src/types.ts"><code>packages/todo/tool-todo/src/types.ts</code></a></p>
+<h2 id="todoitem一条列表项"><code>TodoItem</code>：一条列表项</h2>
+<pre><code>/**
+ * One entry in an agent's todo list — the unit of the `todo/write`
+ * whole-list snapshot declared by this package.
+ *
+ * Deliberately minimal: a human-readable `content` line and a three-state
+ * `status`. No id, priority, or `activeForm` — the list is replaced wholesale
+ * on every write (last-write-wins), so entries need no stable identity. The
+ * three statuses describe the complete portable lifecycle needed by model and
+ * UI consumers.
+ */
+interface TodoItem {
+  /** What this task is — a short imperative line shown in the UI. */
+  content: string
+  /** Lifecycle state. `in_progress` marks a task being worked now; parallel work may mark several. */
+  status: 'pending' | 'in_progress' | 'completed'
+}
+</code></pre>
+<h2 id="持久事件">持久事件</h2>
+<p>该包通过声明合并把 <code>todo/write: { todos: TodoItem[] }</code> 加入 <code>SessionEventMap</code>。此事件仅写入日志，并携带完整替换列表；生成的<a href="../persistence-catalog.html#todowrite--log-only">持久化目录</a>会记录其声明位置。</p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#todoitem%E4%B8%80%E6%9D%A1%E5%88%97%E8%A1%A8%E9%A1%B9">TodoItem：一条列表项</a></li>
+<li class="h2"><a href="#%E6%8C%81%E4%B9%85%E4%BA%8B%E4%BB%B6">持久事件</a></li></ul></nav></aside></main>
+</body>
+</html>

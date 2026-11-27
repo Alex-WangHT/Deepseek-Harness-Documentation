@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dsh plugin 选项位置 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="dsh-plugin-选项位置"><code>dsh plugin</code> 选项位置</h1>
+<h2 id="变更">变更</h2>
+<p><code>dsh plugin</code> 只在被转发的 pnpm 参数之前读取 <code>--profile</code>，被转发的参数从它无法识别的第一个 token 开始；它还提供自己的帮助。此前它接受出现在命令行任意位置的 <code>--profile &lt;name&gt;</code>，没有自己的帮助，并且无论 <code>-h</code> 和 <code>--help</code> 位于何处都会转发给 pnpm。</p>
+<p>被转发的参数以 pnpm 命令开头时，该命令之后的所有内容现在都会原样交给 pnpm，包括 <code>-h</code>、<code>--help</code> 和 <code>--profile</code>。在其他任何位置，包括位于 <code>--filter &lt;selector&gt;</code> 等开头的 pnpm 选项之后，<code>-h</code> 或 <code>--help</code> 都会打印 <code>dsh plugin</code> 的帮助并以 0 退出。把 <code>--profile</code> 写在 pnpm 命令或开头的 pnpm 选项之后的脚本会因 <code>required option '--profile &lt;name&gt;' not specified</code> 而失败，<code>dsh plugin --profile &lt;name&gt; --help</code> 也不再打印 pnpm 的帮助。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>把 <code>--profile &lt;name&gt;</code> 移到所有 pnpm 参数之前：将 <code>dsh plugin add &lt;package&gt; --profile &lt;name&gt;</code> 改为 <code>dsh plugin --profile &lt;name&gt; add &lt;package&gt;</code>。</li>
+<li>查看某个 pnpm 命令的帮助时，把帮助选项和其他 pnpm 选项都写在该命令之后，例如 <code>dsh plugin --profile &lt;name&gt; add --help</code>。查看 pnpm 的总体帮助时转发 <code>help</code>：<code>dsh plugin --profile &lt;name&gt; help</code>。</li>
+<li>确认 <code>dsh plugin --help</code> 打印 <code>Usage: dsh plugin [options] [args...]</code>，并且第 1、2 步中的命令能够到达 pnpm。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

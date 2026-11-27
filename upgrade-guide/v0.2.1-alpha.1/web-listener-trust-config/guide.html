@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web 监听与信任配置迁移到 webStartup · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="web-监听与信任配置迁移到-webstartup">Web 监听与信任配置迁移到 <code>webStartup</code></h1>
+<h2 id="变更">变更</h2>
+<p>Web profile 不再提供 <code>webRuntime</code> 服务，<code>web-runtime</code> 行也不再声明 <code>trustedHosts</code> 配置值。仍注入 <code>webRuntime</code> 的 profile、overlay 或 <code>--patch</code> 文件会等待一个永不挂载的服务，读取 <code>ctx.webRuntime.trustedHosts</code> 的表达式则会求值失败，导致必需的 Connection 无法启动。</p>
+<p><code>web-startup</code> 行提供唯一的 <code>webStartup</code> 服务，携带本次调用的 <code>--trusted-host</code> authority；<code>connection</code> 行通过 <code>ctx.webStartup.trustedHosts</code> 读取它们。监听 host 现在也必须是本机网卡的一个具体 IPv4 或 IPv6 地址：<code>host: 0.0.0.0</code>、<code>--host ::</code> 及其他未指定地址都会在加载时被拒绝，因为绑定所有接口会把端口暴露到网络。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>
+<p>将所有需要调用信任的行的 <code>inject: [webRuntime]</code> 换成 <code>inject: [webStartup]</code>。</p>
+</li>
+<li>
+<p>将 <code>ctx.webRuntime.trustedHosts</code> 表达式换成 <code>ctx.webStartup.trustedHosts</code>，并删除已不存在的 <code>ctx.webRuntime.lanAddresses</code>。</p>
+</li>
+<li>
+<p>按 <code>webStartup</code> 改写 <code>connection</code> overlay，并把原先由 <code>web-runtime</code> 行携带的 <code>trustedHosts</code> 值并入其表达式。patch 会整体替换所匹配行的 <code>config</code>，因此必须完整重述该配置；数组值的 <code>!!js</code> 表达式要写成带引号的标量：</p>
+<pre><code># before
+- id: connection
+  inject: [webRuntime]
+  config:
+    trustedHosts: !!js "['app.internal', ...ctx.webRuntime.trustedHosts]"
+# after
+- id: connection
+  inject: [webStartup]
+  config:
+    trustedHosts: !!js "['app.internal', ...ctx.webStartup.trustedHosts]"
+</code></pre>
+</li>
+<li>
+<p>将通配 <code>host</code> 换成本机网卡的一个具体地址。所绑定的 IP 会被 Host 栅栏直接接受，无需 <code>--trusted-host</code>；代理或 DNS authority 仍需显式配置。</p>
+</li>
+<li>
+<p>使用迁移后的 overlay 启动：<code>dsh --profile web --patch ./extra.yml --no-open</code> 必须打印 <code>dsh web:</code> URL 行并正常服务。仍在等待 <code>webRuntime</code> 的行会让必需的 Connection 保持 pending 并报告激活失败；被拒绝的 <code>host</code> 会在加载时失败。<code>dsh --profile web --patch ./extra.yml --dump-config</code> 可在启动前打印组合后的 patch。<a href="../../../../../packages/bundle/web-app/README.zh.md">Web 组合包 README</a>说明这些行。</p>
+</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内置语言取代重复的语言包 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="内置语言取代重复的语言包">内置语言取代重复的语言包</h1>
+<h2 id="变更">变更</h2>
+<p>locale 插件注册 <code>ja</code>、<code>es</code>、<code>fr</code>、<code>de</code>、<code>ru</code> 和 <code>pt</code>，并提供 <code>common</code>、<code>settings.locale</code> 以及内置 UI 插件的字典。使用这些 id 的第三方语言包会因语言或字典已注册而加载失败，包括按此前 README 日语或法语示例编写的语言包。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>在语言包的 client 入口中，删除这些 id 的 <code>ctx.locale.addLanguage(...)</code>，以及内置插件已提供的命名空间下的字典注册。保留自己插件所拥有命名空间的翻译。</li>
+<li>如果语言包代表不同的语言变体，为语言定义及其字典注册独立的 BCP 47 风格 id，例如 <code>fr-CA</code>，代替内置 id。</li>
+<li>启用语言包并重新加载应用。确认启动时没有重复注册错误，且选择目标语言后显示对应译文。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

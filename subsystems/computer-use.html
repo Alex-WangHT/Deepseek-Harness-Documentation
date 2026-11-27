@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>计算机操作 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-5">子系统参考</a></nav><article>
+<h1 id="计算机操作">计算机操作</h1>
+<p>计算机操作让模型通过配置的提供方观察并操作本地桌面。DSH 的共享能力称为 <strong>computer use（计算机操作）</strong>；<strong>Cua Driver</strong> 是上游实现的名称。</p>
+<p><a href="../../../packages/experimental/cua-bundle/README.zh.md">Computer Use</a> 是适用于 macOS 和 Windows 的可选实验性插件组合。</p>
+<p>两个原生提供方都通过<a href="../../../packages/experimental/cua/README.zh.md#use-this-package">共享 CUA 库</a>检查配置中指定或已保存的应用授权。需要用户决定时，共享库通过 User Questions 询问用户。</p>
+<p>CUA provider 通过 <code>ctx.cuaAccess</code> 提供系统权限状态、用户主动申请和应用授权撤销。<a href="../../../packages/experimental/cua/README.zh.md">权限页面</a>投影这些控件；app/window 操作在分派前执行 provider 的授权检查。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>权限类型</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CuaApplicationId</code>、<code>CuaApplicationGrant</code></td>
+<td>平台提供的应用身份，以及显示给用户的已保存决定。</td>
+</tr>
+<tr>
+<td><code>CuaSystemPermission</code></td>
+<td>用户选择申请的辅助功能或屏幕录制权限。</td>
+</tr>
+<tr>
+<td><code>CuaPermissionProcess</code>、<code>CuaSystemPermissionState</code></td>
+<td>以 <code>darwin</code> 或 <code>windows</code> 标记的原生访问状态，包含可获取的 helper 名称和路径。macOS 包含权限检查、helper 和父进程的数字 PID，以及责任应用信息（系统无法识别时使用 helper 自身的应用包）；Windows 包含桌面锁定、截图可用性和提权状态，省略 helper 的 PID。</td>
+</tr>
+<tr>
+<td><code>CuaApplicationState</code></td>
+<td>持久授权、拒绝记录，以及能否持久保存。会话授权只保留在 provider 内部。系统权限和应用图标分别查询，页面在各项结果返回后分别显示。</td>
+</tr>
+</tbody>
+</table></div>
+<p>调用<a href="../../../packages/experimental/cua/README.zh.md">共享对象 API</a> 时，通过 <code>connectCua</code> 连接，选择应用后用 <code>app.getWindows()</code> 和 <code>app.getWindow(windowId)</code> 选择要截图或进行鼠标操作的窗口。辅助功能操作使用该应用句柄最近一次读取的树中的元素 ID。提供方通过 <code>getCapabilities()</code> 声明键盘输入支持的范围，以及是否支持应用级辅助功能。</p>
+<h2 id="向其他-harness-提供-computer-use">向其他 harness 提供 Computer Use</h2>
+<p><a href="../../../packages/experimental/cua-mcp/README.zh.md">Computer Use MCP 服务器</a>是随安装提供的可选组合包，独立组成 <code>cua-mcp</code> profile；只选它的 profile manifest 就是全部设置。<code>dsh --profile cua-mcp</code> 向一个 MCP 客户端（如 Codex 或 Claude Code）提供 <code>cua_get_api_reference</code>、<code>cua_run_code</code> 和 <code>cua_reset</code>；每个连接拥有一个 Agent，其程序保留应用与窗口对象，授权可无人值守放行或作为 elicitation 转发给客户端。该 profile 不运行模型回合，其 Session 中不记录根工具调用。</p>
+<h2 id="选择提供方">选择提供方</h2>
+<p>在同一组合中挂载 <a href="../../../packages/computer-use/computer-use/README.zh.md"><code>dsh-computer-use</code></a> 和一个提供方。Computer Use 组合会按宿主平台选择原生提供方。自定义组合也可以直接挂载提供方。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>提供方</th>
+<th>运行时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../../packages/experimental/cua-macos/README.zh.md">macOS CUA</a></td>
+<td>使用 macOS 辅助功能的 Swift helper</td>
+</tr>
+<tr>
+<td><a href="../../../packages/experimental/cua-windows/README.zh.md">Windows CUA</a></td>
+<td>使用 Windows UI Automation 的 .NET helper</td>
+</tr>
+<tr>
+<td><a href="../../../packages/experimental/computer-use-cua-driver-mcp/README.zh.md">Cua Driver MCP</a></td>
+<td>通过 MCP 连接已安装的 <code>cua-driver</code> 可执行文件</td>
+</tr>
+<tr>
+<td><a href="../../../packages/experimental/computer-use-cua-driver-native/README.zh.md">Cua Driver 原生</a></td>
+<td>随 npm 依赖安装的平台原生运行时</td>
+</tr>
+</tbody>
+</table></div>
+<p>两个 Cua Driver 提供方都是公开发布到 npm 的实验性包。显式挂载其中一个即可使用它的上游工具目录。共享服务只注册名称，并拒绝任何第二个提供方，包括使用相同名称的另一个实例。服务不包含通用桌面操作方法或模型控制的选择器。</p>
+<h2 id="生命周期和桌面共享">生命周期和桌面共享</h2>
+<p>提供方在关闭工具和自有资源期间保留注册。启动失败会释放此次尝试的注册。MCP 提供方在重连期间保留注册。</p>
+<p>一个已注册的提供方不会为某个 Session 预留桌面。调用方负责协调跨 Session 和独立 DSH 进程的完整观察、操作和验证流程。取消调用无法撤销桌面已收到的输入。</p>
+<h2 id="结果和平台要求">结果和平台要求</h2>
+<p>工具使用常规执行流程和 Session 日志。支持图像的模型路由在挂载附件存储时接收持久化截图；不支持图像的路由接收现有 MCP 图像诊断。提供方 README 负责说明安装、权限和平台限制。</p>
+<p><a href="../../../.agents/notes/implemented/architecture/2026-09-12-computer-use-provider-registration.zh.md">决策记录</a>解释只负责注册的服务和两个 Cua Driver 集成。</p>
+<!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
+<p><a id="cordis-surface"></a></p>
+<h2 id="cordis-api">Cordis 接口</h2>
+<p>以下接口从源码生成，签名保留源码注释。<a href="../cordis-primer.html#dispatch-modes">查阅事件派发模式</a>，或查看<a href="../cordis-api/inherited.html">框架继承接口</a>。</p>
+<p><a id="ctxcomputeruse--computeruseregistry"></a></p>
+<h3 id="ctxcomputeruse--computeruseregistry-1"><code>ctx.computerUse</code> — <code>ComputerUseRegistry</code></h3>
+<details class="source-note"><summary>查看接口原文说明</summary><p>Owns one optional provider registration in the shared computer-use service.</p></details>
+<pre><code>/**
+ * Reserve the sole provider slot until the contribution is disposed.
+ * A second registration fails even when it repeats the current name. Providers
+ * must stop their tools and await owned work before releasing this registration.
+ * @param name - provider-owned name used in registration diagnostics.
+ * @returns the effect disposer for this exact registration.
+ */
+register(name: ComputerUseProviderName): () =&gt; Promise&lt;void&gt;
+</code></pre>
+<p>Source: <a href="../../../packages/computer-use/computer-use/src/index.ts"><code>packages/computer-use/computer-use/src/index.ts</code></a></p>
+<p><a id="ctxcuaaccess--cuaaccess"></a></p>
+<h3 id="ctxcuaaccess--cuaaccess-1"><code>ctx.cuaAccess</code> — <code>CuaAccess</code></h3>
+<details class="source-note"><summary>查看接口原文说明</summary><p>Browser controls for provider-owned native permission and application decisions.</p></details>
+<pre><code>/** Read PTC execution state separately from native permission checks.
+ * @returns Whether the shared runtime retains memory and has an editable profile entry.
+ */
+@Remote ptcConfiguration(): { persistent: boolean; writable: boolean }
+
+/** Persist in-memory PTC execution through the existing profile editor and Loader lifecycle.
+ * @returns Completion after the shared runtime reload; already-persistent runtimes are left intact.
+ */
+@Remote async enablePersistentPtc(): Promise&lt;void&gt;
+
+/**
+ * Read fresh stored application decisions without issuing a native request.
+ * @returns Saved grants, refused applications and durable-storage availability.
+ */
+@Remote applications(): Promise&lt;CuaApplicationState&gt;
+
+/**
+ * Inspect system privileges independently of application decisions and icons.
+ * @returns Platform-tagged access observations and native process metadata.
+ */
+@Remote async systemStatus(): Promise&lt;CuaSystemPermissionState&gt;
+
+/**
+ * Load presentation icons separately from application decisions.
+ * @returns Optional native PNG icons keyed by executable path; applications without paths are skipped.
+ */
+@Remote async applicationIcons(): Promise&lt;Record&lt;string, string&gt;&gt;
+
+/**
+ * Request the selected system privilege through the native provider.
+ * @param permission macOS privilege to request.
+ * @param locale Current Client language for provider-owned permission UI.
+ * @returns Current permission observations; requesting does not establish consent.
+ */
+@Remote async requestPermission(permission: CuaSystemPermission, locale: string): Promise&lt;CuaSystemPermissionState&gt;
+
+/**
+ * Open the macOS privacy pane selected by the user.
+ * @param permission Corresponding system privilege.
+ * @param locale Current Client language for provider-owned recovery instructions.
+ * @returns Completion after macOS accepted the open request.
+ */
+@Remote async openSettings(permission: CuaSystemPermission, locale: string): Promise&lt;void&gt;
+
+/**
+ * Remove saved and session access and join affected operations.
+ * @param id Application identity displayed on the permission page.
+ * @returns Completion after persistence and cancellation; dispatched input cannot be undone.
+ */
+@Remote revoke(id: CuaApplicationId): Promise&lt;void&gt;
+
+/**
+ * Clear this application's refusals across sessions so each session may ask for access again.
+ * @param id Refused or revoked application displayed on the permission page.
+ * @returns Completion after clearing refusals; no permission is granted and no action is replayed.
+ */
+@Remote async retryApproval(id: CuaApplicationId): Promise&lt;void&gt;
+</code></pre>
+<p>Source: <a href="../../../packages/experimental/cua/src/access.ts"><code>packages/experimental/cua/src/access.ts</code></a></p>
+<p><a id="ctxcuaprograms--cuaprograms"></a></p>
+<h3 id="ctxcuaprograms--cuaprograms-1"><code>ctx.cuaPrograms</code> — <code>CuaPrograms</code></h3>
+<details class="source-note"><summary>查看接口原文说明</summary><p>Host control over the dedicated <code>cua_run_code</code> environments; registered as <code>ctx.cuaPrograms</code>.</p></details>
+<pre><code>/**
+ * Release one Agent's retained program environment with the dedicated runtime's owner release. The program
+ * process exits, a program of that Agent that is still running fails as aborted, and the next `cua_run_code`
+ * call starts a fresh process that re-creates the `cua` global. The Agent, its application grants and native
+ * connection, and the desktop applications themselves are unaffected. Held input is released. The runtime rejects that Agent's
+ * programs until the release settles, so the caller holds them back; after a failed release it rejects them
+ * until a later release succeeds. Resolves when no environment exists.
+ * @param agent - Agent whose `cua_run_code` state owner is released.
+ * @returns Completion after the process has exited, its output has drained, and held-input cleanup has settled.
+ * @throws When environment or input cleanup fails, reporting both causes if both fail.
+ */
+release(agent: Agent): Promise&lt;void&gt;
+
+/**
+ * Release the Agent's tracked input while retaining its program variables and application grants.
+ * Providers without held-input state support retain their existing cancellation behavior.
+ * @param agent - Owner of the input to release.
+ * @returns Completion after native acknowledgement, or rejection when cleanup is unconfirmed.
+ */
+releaseInputs(agent: Agent): Promise&lt;void&gt;
+
+/**
+ * Request-image target the provider delivered for a stored screenshot when `screenshotTarget` is configured.
+ * A host that forwards screenshots outside a model request reads the same request version with it, so the
+ * image a caller sees matches the coordinate space the provider mapped.
+ * @param image - Durable screenshot attachment from a `cua` result.
+ * @returns The fixed target, or undefined when the Agent's model route selects the delivered version.
+ */
+screenshotRequestTarget(image: ImageAttachmentRef): ImageRequestTarget | undefined
+</code></pre>
+<p>Types: <a href="core.html">Agent</a> · <a href="attachment.html">ImageAttachmentRef</a> · <a href="attachment.html">ImageRequestTarget</a></p>
+<p>Source: <a href="../../../packages/experimental/cua/src/tool-registration.ts"><code>packages/experimental/cua/src/tool-registration.ts</code></a></p>
+<!-- END GENERATED cordis-surface -->
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%90%91%E5%85%B6%E4%BB%96-harness-%E6%8F%90%E4%BE%9B-computer-use">向其他 harness 提供 Computer Use</a></li>
+<li class="h2"><a href="#%E9%80%89%E6%8B%A9%E6%8F%90%E4%BE%9B%E6%96%B9">选择提供方</a></li>
+<li class="h2"><a href="#%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E5%92%8C%E6%A1%8C%E9%9D%A2%E5%85%B1%E4%BA%AB">生命周期和桌面共享</a></li>
+<li class="h2"><a href="#%E7%BB%93%E6%9E%9C%E5%92%8C%E5%B9%B3%E5%8F%B0%E8%A6%81%E6%B1%82">结果和平台要求</a></li>
+<li class="h2"><a href="#cordis-api">Cordis 接口</a></li>
+<li class="h3"><a href="#ctxcomputeruse--computeruseregistry-1">ctx.computerUse — ComputerUseRegistry</a></li>
+<li class="h3"><a href="#ctxcuaaccess--cuaaccess-1">ctx.cuaAccess — CuaAccess</a></li>
+<li class="h3"><a href="#ctxcuaprograms--cuaprograms-1">ctx.cuaPrograms — CuaPrograms</a></li></ul></nav></aside></main>
+</body>
+</html>

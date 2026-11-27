@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Node PTC 默认运行 scoped REPL · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="node-ptc-默认运行-scoped-repl">Node PTC 默认运行 scoped REPL</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-ptc-runtime-node</code> 原先的 <code>executionMode</code> 默认值是 <code>per-call</code>：每个 <code>run_code</code> 程序是在新 Node 进程中运行的 async 函数体，可以使用顶层 <code>return</code>，调用之间不保留状态。现在默认值是 <code>persistent-in-memory</code>，在默认 <code>replScoped</code> 下运行 scoped REPL，并报告程序格式 <code>scoped-repl</code>。每个存活的 Agent 保留一个 Node 进程，顶层绑定带到之后的调用；顶层 <code>return</code> 会被拒绝，最后一条顶层表达式语句是完成值。模型说明描述了新语法。</p>
+<p>受影响的是所有省略 <code>executionMode</code> 的 <code>ptc-runtime</code> 条目，包括默认 profile 的 PTC 模式、在该运行时上运行的 workflow-ptc 脚本，以及不带配置挂载该提供方的直接运行时使用方。显式设置了 <code>executionMode</code> 的条目不变。对于省略该项的 profile，Computer Use 详情页显示共享 PTC 运行时已是持久模式，「设为持久化」按钮不可用。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>
+<p>如果要继续在新进程中运行函数体，在 <code>$DSH_HOME/profiles/&lt;profile&gt;/cordis.patch.yml</code> 中设置执行方式。patch 会替换该条目的整个 <code>config</code>，所以要把条目已有的字段一并写进去：</p>
+<pre><code>- id: ptc-runtime
+  config:
+    executionMode: per-call
+</code></pre>
+</li>
+<li>
+<p>为 scoped REPL 编写的程序，把末尾的 <code>return value</code> 改为末尾的 <code>value</code> 表达式语句，并用 <code>await import(...)</code> 代替 <code>require</code>。</p>
+</li>
+<li>
+<p>重启 profile，在同一会话中先运行 <code>var probe = 1</code>，再在下一次调用中运行 <code>inspect(typeof probe)</code>。scoped REPL 输出 <code>number</code>；<code>per-call</code> 输出 <code>undefined</code>。</p>
+</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

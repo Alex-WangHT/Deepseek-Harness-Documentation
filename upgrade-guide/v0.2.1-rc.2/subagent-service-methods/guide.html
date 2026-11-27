@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>子代理服务方法移除 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="子代理服务方法移除">子代理服务方法移除</h1>
+<h2 id="变更">变更</h2>
+<p><code>ctx.subagents</code> 移除 <code>drainChildren(parent, childIds)</code>、<code>listChildren(parentSessionId, signal?)</code> 和 <code>list()</code>。这会影响按 id 释放驻留子代理、通过服务读取直接子级目录或枚举已注册 provider 名称的插件。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>保留 <code>startActivation()</code> 返回的 activation，并等待其 <code>dispose()</code> 完成以释放那一次执行。旧 activation 不能释放同一 Session 后来恢复的执行。按 id 释放当前驻留子代理没有替代方法；仅在关闭整棵树时使用 <code>drainDescendants([root])</code>。<code>interrupt()</code> 停止当前工作，但保留本地 Activation。</li>
+<li>读取直接子级条目时，使用 <code>ctx.sessionQuery.observeSession(parentSessionId, { signal })</code>，读取 <code>observation.projections?.values.subagentCatalog</code>，并通过 <code>using</code> 释放观察对象。加载 Session Query 和子代理服务，并将缺失的目录投影视为不可用。递归发现继续使用 <code>listDescendants()</code>；它返回的行与直接目录条目不同。</li>
+<li>使用 <code>getProvider(name)</code> 检查已知 provider 名称。服务不再枚举全部已注册名称。</li>
+<li>根据更新后的服务声明重新构建插件，验证注册和卸载检查、指定 activation 的释放以及目录观察对象的清理。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实操手册：添加一个 vendored 包 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../index.html">开发帮助</a><a href="../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../index.html#category-2">开发操作手册</a></nav><article>
+<h1 id="实操手册添加一个-vendored-包">实操手册：添加一个 vendored 包</h1>
+<p>当 harness 需要引入另一个上游 Cordis 包（如 <code>@cordisjs/plugin-http</code>）时，应将其作为固定版本的源码 <strong>vendor</strong> 到 <code>vendor/</code> 下，而非作为 NPM 依赖添加。<a href="../../../vendor/README.md">vendor/README.md</a> 说明其原因并介绍如何<em>更新</em>已有的 vendored 包；本指南是添加<strong>新</strong> vendored 包的逐文件清单。（已对照现有 vendored 集合验证；如有偏差，请在此修正。）</p>
+<h2 id="1-复制源码">1. 复制源码</h2>
+<pre><code>vendor/&lt;dir&gt;/
+  package.json     # from upstream; rescope the name, keep exports/type (publishable release member, no private flag)
+  tsconfig.json    # extends ../../tsconfig.base.json (see configuration below)
+  src/             # the upstream src/ verbatim
+  README.md LICENSE # if upstream ships them
+</code></pre>
+<p><code>tsconfig.json</code> 与其他 vendored 包保持一致：<code>rootDir: src</code>、<code>outDir: lib/types</code>、上游代码所需的严格性放宽项，以及对所导入的每个其他 vendored 包的 <code>references</code> 条目：</p>
+<pre><code>{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src", "outDir": "lib/types",
+    "noUncheckedIndexedAccess": false, "exactOptionalPropertyTypes": false,
+    "noImplicitOverride": false, "noUnusedLocals": false, "noUnusedParameters": false
+  },
+  "include": ["src"],
+  "references": [{ "path": "../cordis" }, { "path": "../cosmokit" }]
+}
+</code></pre>
+<p><code>package.json</code> 的不变式：改写 <code>name</code> 的 scope（<a href="../rescope.html">映射</a>），保留上游的 <code>exports</code>/<code>type</code>；声明元数据指向 <code>lib/types</code>；发布 <code>.d.ts</code> 与 <code>.d.ts.map</code> 声明输出；在 <code>peerDependencies</code> 中列出其 Cordis 依赖（与上游 manifest（元数据清单）一致）。vendored 包是可发布的 release member，因此不得设置 <code>private: true</code>，且必须设置 <code>publishConfig.access: public</code>；<code>version</code> 字段跟随 harness 发布序列（见 <a href="../../../vendor/README.md">vendor/README.md</a>）。传递性上游依赖本身也必须被 vendor 或已存在于仓库中——vendor 一个包往往意味着 vendor 其整条依赖树（如 <code>@cordisjs/plugin-http</code> 会拉入 <code>@cordisjs/fetch-file</code>）。</p>
+<p>vendored TypeScript 源码中的本地相对导入/导出在复制后使用显式 <code>.ts</code> 后缀。这是仓库本地构建与上游的差异：<code>rewriteRelativeImportExtensions</code> 输出 <code>.js</code> 运行时导入，而声明文件保留显式 <code>.ts</code> 后缀，使 NodeNext/Node16 的 TypeScript 消费方能够解析。</p>
+<h2 id="2-在根配置中注册">2. 在根配置中注册</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>修改内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tsconfig.base.json</code></td>
+<td>在 <code>paths</code> 中添加 <code>"&lt;npm-name&gt;": ["./vendor/&lt;dir&gt;/src"]</code></td>
+</tr>
+<tr>
+<td><code>tsconfig.host.json</code></td>
+<td>在 <code>references</code> 中添加 <code>{ "path": "./vendor/&lt;dir&gt;" }</code>（置于 <code>packages/*</code> 条目之前；vendored 代码只经 host 聚合进图）</td>
+</tr>
+<tr>
+<td><code>vendor/README.md</code></td>
+<td>添加一行 manifest 表格行（dir、npm name、version、upstream repo、commit SHA）并记录所有本地修改</td>
+</tr>
+<tr>
+<td><code>scripts/publint-all.ts</code></td>
+<td>仅当该 vendored 包本身从此仓库发布时才需要（vendored 依赖通常不发布——跳过）</td>
+</tr>
+</tbody>
+</table></div>
+<p>以下由 glob 自动覆盖，无需手动编辑：根 <code>package.json</code> 的 workspaces（<code>vendor/*</code>）、<code>tsdown.config.ts</code>、<code>vitest.config.ts</code>、<code>.oxlintrc.json</code>。只有当构建配置与根默认值不同时（双 ESM/CJS 或多入口——参见 <code>vendor/schemastery</code> 和 <code>vendor/logger-console</code>），才需要单独的 <code>vendor/&lt;dir&gt;/tsdown.config.ts</code>；其入口应读取 <code>lib/types</code> 下输出的 JS。</p>
+<h2 id="3-注意-manifest-守卫">3. 注意 manifest 守卫</h2>
+<p><code>scripts/check-vendor-manifest.sh</code>（pre-commit 钩子）会在 <code>vendor/*/src</code> 下有暂存改动但 <code>vendor/README.md</code> 未一起暂存时失败。请将 manifest 更新与源码一起暂存，以通过提交检查。</p>
+<h2 id="4-验证">4. 验证</h2>
+<pre><code>pnpm install        # registers the workspace
+pnpm run typecheck
+pnpm run build &amp;&amp; pnpm run constraints
+</code></pre>
+<p>请运行<a href="../testing.html">测试政策</a>所选择的行为检查。源码 <code>paths</code> 映射只在 <code>tsconfig.base.json</code> 存在一份，服务所有图。重要的隔离边界是 project-reference 图：vendored 源码必须通过其自身的 <code>vendor/&lt;dir&gt;/tsconfig.json</code> 被引用，而非被拉入某个聚合项目启用严格检查的 TypeScript 程序中（<a href="../development.html#typescript-project-layout">布局</a>）。</p>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#1-%E5%A4%8D%E5%88%B6%E6%BA%90%E7%A0%81">1. 复制源码</a></li>
+<li class="h2"><a href="#2-%E5%9C%A8%E6%A0%B9%E9%85%8D%E7%BD%AE%E4%B8%AD%E6%B3%A8%E5%86%8C">2. 在根配置中注册</a></li>
+<li class="h2"><a href="#3-%E6%B3%A8%E6%84%8F-manifest-%E5%AE%88%E5%8D%AB">3. 注意 manifest 守卫</a></li>
+<li class="h2"><a href="#4-%E9%AA%8C%E8%AF%81">4. 验证</a></li></ul></nav></aside></main>
+</body>
+</html>

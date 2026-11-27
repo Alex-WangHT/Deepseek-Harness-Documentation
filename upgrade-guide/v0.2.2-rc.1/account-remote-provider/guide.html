@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>账号服务与 Remote 导入 · DeepSeek Harness</title>
+<link rel="stylesheet" href="../../../help.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div><span class="brand"><a href="../../../index.html">DeepSeek Harness</a></span><nav aria-label="主导航"><a href="../../../index.html">开发帮助</a><a href="../../../index.html#catalog">全部文档</a></nav></div></header>
+<main id="main" class="reader"><div class="document"><nav class="breadcrumbs" aria-label="当前位置"><a href="../../../index.html">开发帮助</a><span aria-hidden="true">/</span><a href="../../../index.html#category-10">版本升级指南</a></nav><article>
+<h1 id="账号服务与-remote-导入">账号服务与 Remote 导入</h1>
+<h2 id="变更">变更</h2>
+<p><code>@deepseek-ai/dsh-deepseek-account</code> 是具体的 <code>DeepSeekAccount</code> 服务，拥有浏览器登录、已存储凭证和 <code>account</code> Remote 命名空间。抽象账号类、<code>@deepseek-ai/dsh-deepseek-account-platform</code> 和 <code>@deepseek-ai/dsh-api-account-controller</code> 被移除。已有 <code>ctx.deepseekAccount</code> 和 <code>ctx.remote.account</code> 操作保留名称和参数。凭据相关的 Host 专用方法不会成为 Remote 操作。<code>/types</code> 出口仍可用，且不会加载服务实现。</p>
+<p>已存储凭证保留 <code>deepseek-account-platform/default</code> 和 <code>deepseek-account-platform/device</code> key；这次包变更不要求重新登录。</p>
+<h2 id="迁移">迁移</h2>
+<ol>
+<li>将自定义插件行和依赖中的 <code>@deepseek-ai/dsh-deepseek-account-platform</code> 替换为 <code>@deepseek-ai/dsh-deepseek-account</code>。保留现有 <code>deepseek-account</code> 行 id 和配置。移除所有 <code>account-controller</code> 行及其包依赖。</li>
+<li>将 <code>PlatformAccount</code> 导入改为 <code>DeepSeekAccount</code>。该类为具体实现；继承原抽象账号定义的自定义子类需要调整。从 <code>@deepseek-ai/dsh-deepseek-account/types</code> 导入共享类型的现有代码保持有效。</li>
+<li>将旧服务或 controller 的 <code>/remote</code>、<code>/typert</code> 导入替换为 <code>@deepseek-ai/dsh-deepseek-account/remote</code> 和 <code>@deepseek-ai/dsh-deepseek-account/typert</code>。</li>
+<li>从 <code>@deepseek-ai/dsh-deepseek-account/client-metadata</code> 导入 Platform 请求头和 Cookie 辅助函数。从 <code>DeepSeekAccount.Config</code> 读取配置 schema。不再直接调用 <code>installAccountTaskCancellation</code>：挂载服务时会安装该逻辑。<code>isRunningAccountTask</code> 为内部函数。</li>
+<li>重新构建自定义组合，验证登录、通知查询、退出和账号状态订阅取消。确认 Remote 导出不包含 <code>resolveToken</code>、<code>rejectToken</code>、<code>getPlatformSession</code> 和 <code>getDeviceIdentity</code>。</li>
+</ol>
+</article></div><aside class="toc"><nav aria-label="本页导航"><strong>本页目录</strong><ul><li class="h2"><a href="#%E5%8F%98%E6%9B%B4">变更</a></li>
+<li class="h2"><a href="#%E8%BF%81%E7%A7%BB">迁移</a></li></ul></nav></aside></main>
+</body>
+</html>
